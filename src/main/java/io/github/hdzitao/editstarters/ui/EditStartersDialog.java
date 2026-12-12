@@ -1,5 +1,6 @@
 package io.github.hdzitao.editstarters.ui;
 
+import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
@@ -7,6 +8,7 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.ui.*;
 import com.intellij.ui.components.JBList;
 import com.intellij.ui.table.JBTable;
+import com.intellij.util.ui.HTMLEditorKitBuilder;
 import com.intellij.util.ui.JBUI;
 import io.github.hdzitao.editstarters.buildsystem.BuildSystem;
 import io.github.hdzitao.editstarters.dependency.Dependency;
@@ -19,7 +21,6 @@ import io.github.hdzitao.editstarters.springboot.Starter;
 import io.github.hdzitao.editstarters.ui.swing.SelectedTableModel;
 import io.github.hdzitao.editstarters.ui.swing.StarterProcessor;
 import io.github.hdzitao.editstarters.ui.swing.StarterTableModel;
-import io.github.hdzitao.editstarters.ui.swing.WarpEditorKit;
 import io.github.hdzitao.editstarters.version.Version;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
+import javax.swing.event.HyperlinkEvent;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -106,11 +108,11 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         existDependencies = buildSystem.getDependencies();
 
         // 显示详细信息
-        descPane.setEditorKit(new WarpEditorKit());
+        configureDescPane();
         pointTextField.setBorder(JBUI.Borders.empty());
         StarterProcessor<Void> showDescListener = starter -> {
             // 详情
-            descPane.setText(StarterFormatter.description(starter));
+            descPane.setText(StarterFormatter.descriptionHtml(starter));
             descPane.setCaretPosition(0);
             // point
             pointTextField.setText(StarterFormatter.point(starter));
@@ -313,6 +315,25 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         JPanel bar = new JPanel(new BorderLayout());
         bar.add(pointTextField, BorderLayout.CENTER);
         return bar;
+    }
+
+    /**
+     * 详情面板使用 HTML，超链接可点击打开浏览器
+     */
+    private void configureDescPane() {
+        descPane.setContentType("text/html");
+        descPane.setEditorKit(HTMLEditorKitBuilder.simple());
+        descPane.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
+        descPane.addHyperlinkListener(event -> {
+            if (event.getEventType() != HyperlinkEvent.EventType.ACTIVATED) {
+                return;
+            }
+            if (event.getURL() != null) {
+                BrowserUtil.browse(event.getURL());
+            } else if (StringUtils.isNotBlank(event.getDescription())) {
+                BrowserUtil.browse(event.getDescription());
+            }
+        });
     }
 
     @Override

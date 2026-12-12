@@ -11,6 +11,7 @@ public class MetadataDependency {
     private String id;
     private String name;
     private String description;
+    private List<MetadataLink> links;
 
     private String groupId;
     private String artifactId;
@@ -44,6 +45,14 @@ public class MetadataDependency {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public List<MetadataLink> getLinks() {
+        return links;
+    }
+
+    public void setLinks(List<MetadataLink> links) {
+        this.links = links;
     }
 
     public String getGroupId() {

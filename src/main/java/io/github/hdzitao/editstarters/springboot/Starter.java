@@ -23,6 +23,7 @@ public final class Starter extends Dependency {
     private String versionRange;
 
     private final List<Repository> repositories = new ArrayList<>();
+    private final List<Link> links = new ArrayList<>();
     private Bom bom;
 
     public String getId() {
@@ -59,6 +60,16 @@ public final class Starter extends Dependency {
 
     public List<Repository> getRepositories() {
         return repositories;
+    }
+
+    public List<Link> getLinks() {
+        return links;
+    }
+
+    public void addLink(Link link) {
+        if (link != null) {
+            links.add(link);
+        }
     }
 
     public Bom getBom() {

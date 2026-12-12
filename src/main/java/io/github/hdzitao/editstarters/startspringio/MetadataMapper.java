@@ -2,17 +2,11 @@ package io.github.hdzitao.editstarters.startspringio;
 
 import io.github.hdzitao.editstarters.dependency.Bom;
 import io.github.hdzitao.editstarters.dependency.Repository;
+import io.github.hdzitao.editstarters.springboot.Link;
 import io.github.hdzitao.editstarters.springboot.Module;
 import io.github.hdzitao.editstarters.springboot.SpringBoot;
 import io.github.hdzitao.editstarters.springboot.Starter;
-import io.github.hdzitao.editstarters.startspringio.metadata.Configuration;
-import io.github.hdzitao.editstarters.startspringio.metadata.Dependencies;
-import io.github.hdzitao.editstarters.startspringio.metadata.DependenciesContent;
-import io.github.hdzitao.editstarters.startspringio.metadata.Env;
-import io.github.hdzitao.editstarters.startspringio.metadata.MetaDataBom;
-import io.github.hdzitao.editstarters.startspringio.metadata.MetadataConfig;
-import io.github.hdzitao.editstarters.startspringio.metadata.MetadataDependency;
-import io.github.hdzitao.editstarters.startspringio.metadata.MetadataRepository;
+import io.github.hdzitao.editstarters.startspringio.metadata.*;
 import io.github.hdzitao.editstarters.version.Version;
 import io.github.hdzitao.editstarters.version.Versions;
 import org.apache.commons.lang3.StringUtils;
@@ -95,6 +89,7 @@ public final class MetadataMapper {
         }
 
         addRepository(starter, content.getRepository(), env);
+        addLinks(starter, content.getLinks());
         return starter;
     }
 
@@ -120,6 +115,9 @@ public final class MetadataMapper {
         if (StringUtils.isNotBlank(mapping.getRepository())) {
             resolved.setRepository(mapping.getRepository());
         }
+        if (mapping.getLinks() != null && !mapping.getLinks().isEmpty()) {
+            resolved.setLinks(mapping.getLinks());
+        }
         return resolved;
     }
 
@@ -135,6 +133,7 @@ public final class MetadataMapper {
         copy.setScope(source.getScope());
         copy.setBom(source.getBom());
         copy.setRepository(source.getRepository());
+        copy.setLinks(source.getLinks());
         return copy;
     }
 
@@ -213,6 +212,24 @@ public final class MetadataMapper {
         repository.setUrl(source.getUrl());
         repository.setSnapshot(source.isSnapshotEnabled());
         starter.addRepository(repositoryId, repository);
+    }
+
+    private void addLinks(Starter starter, List<MetadataLink> links) {
+        if (links == null) {
+            return;
+        }
+
+        String bootVersion = StringUtils.defaultIfBlank(version.getOriginalText(), version.toString());
+        for (MetadataLink source : links) {
+            if (source == null || StringUtils.isBlank(source.getHref())) {
+                continue;
+            }
+
+            String href = source.isTemplated()
+                    ? source.getHref().replace("{bootVersion}", bootVersion)
+                    : source.getHref();
+            starter.addLink(new Link(source.getRel(), href, source.getTitle(), source.getDescription()));
+        }
     }
 
     private boolean isValid(Starter starter) {
