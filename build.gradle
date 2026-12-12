@@ -62,3 +62,10 @@ intellijPlatform {
 changelog {
     headerParserRegex = ~/\d+\.\d+\.\d+/
 }
+
+// 兼容从 1.x 构建插件升级后，IDEA Gradle 导入残留的 after_sync setupDependencies 调用。
+// 新插件的平台依赖在配置阶段解析，不再需要该任务，这里保留一个空任务避免同步报错。
+tasks.register('setupDependencies') {
+    group = 'intellij platform'
+    description = 'Legacy no-op kept for IDE Gradle sync compatibility.'
+}
