@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 这是什么
 
-IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化「Edit Starters」功能——勾选增删 starter 依赖，并直接改写 `pom.xml` / `build.gradle` / `build.gradle.kts`。纯 Java 17，基于 IDEA 2023.1（`sinceBuild 231`，`untilBuild` 无上限）。
+IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化「Edit Starters」功能——勾选增删 starter 依赖，并直接改写 `pom.xml` / `build.gradle` / `build.gradle.kts`。Java 21 字节码（用 JDK 25 编译），基于 IDEA 2026.3.1（`sinceBuild 242`，`untilBuild` 无上限）。
 
-注意：最新版 IDEA 已原生支持 edit starters（见 README 第一行），本插件主要面向旧版 IDEA 用户。
+插件已恢复维护，与 IDEA 原生 edit starters 共存。
 
 ## 常用命令
 
@@ -14,12 +14,13 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 ./gradlew build            # 编译
 ./gradlew runIde           # 启动 IDEA 沙箱实例调试插件
 ./gradlew buildPlugin      # 打插件 zip 包（build/distributions/）
-./gradlew patchPluginXml   # 按 gradle.properties 写入 sinceBuild/untilBuild 和 changeNotes
+./gradlew patchPluginXml   # 按 build.gradle 的 pluginConfiguration 写入 sinceBuild/untilBuild 和 changeNotes
 ```
 
+- 构建需 JDK 25（2026.3 平台 class 版本为 25）；本机已装 IDEA 时可用 `./gradlew -PideLocalPath="C:/Program Files/JetBrains/IntelliJ IDEA 2026.3.1" buildPlugin` 避免下载平台。
 - 仓库里**没有任何测试**：build.gradle 配了 JUnit 依赖，但不存在 `src/test`，`test` 任务实际为空。
-- 仓库用 `maven.aliyun.com` 镜像 + mavenCentral（国内网络考虑）。
-- 版本号、IDE 版本等属性集中在 `gradle.properties`（当前 `PROJECT_VERSION=4.0.0`）。
+- 仓库用 `maven.aliyun.com` 镜像 + mavenCentral + JetBrains 平台仓库（国内网络考虑）。
+- 版本号、IDE 版本等属性集中在 `gradle.properties`（当前 `PROJECT_VERSION=6.0.0`）。
 
 ## 架构（跨文件才能看懂的部分）
 
@@ -62,8 +63,8 @@ start.spring.io 升级后不再保留旧版本 metadata，本项目把旧版本 
 
 ## 备注 / 易踩坑
 
-- 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 4.0.0）。
-- 发版：改 `gradle.properties` 的 `PROJECT_VERSION`，`patchPluginXml` 会从 `CHANGELOG.md` 生成 changeNotes。
+- 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 6.0.0）。
+- 发版：改 `gradle.properties` 的 `PROJECT_VERSION`，`patchPluginXml` 会按 `build.gradle` 的 `pluginConfiguration` 写入 sinceBuild/untilBuild，并从 `CHANGELOG.md` 生成 changeNotes。
 - 拉取 metadata 是**同步** `HttpRequests` 网络调用，改动时注意不要在 EDT 上长时间阻塞。
 - `InitializrChain` 用 `chain[i++]` 推进，非线程安全，设计上每次请求只调用一次。
 - 仓库包含 `build/`（构建产物）和 `.idea/`，改动前注意区分。

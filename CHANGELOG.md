@@ -1,5 +1,11 @@
 # Change Log
 
+## 6.0.0
+
+- 支持 IDEA 2024.2 - 2026.3（最低版本 242）
+- 升级构建工具链：IntelliJ Platform Gradle Plugin 2.20.1、Gradle 9.9.4、JDK 25
+- 恢复插件维护，取消弃用标记
+
 ## 5.0.0
 
 - 版本升级
