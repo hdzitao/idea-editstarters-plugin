@@ -1,50 +1,63 @@
 plugins {
     id 'java'
-    id 'org.jetbrains.intellij' version "$INTELLIJ_PLUGIN_VERSION"
+    id 'org.jetbrains.intellij.platform' version "$INTELLIJ_PLUGIN_VERSION"
     id 'org.jetbrains.changelog' version "$CHANGELOG_VERSION"
 }
 
 group PROJECT_GROUP
 version PROJECT_VERSION
 
-sourceCompatibility = PROJECT_COMPATIBILITY
-targetCompatibility = PROJECT_COMPATIBILITY
-
 repositories {
-    maven { url = 'https://maven.aliyun.com/repository/public' }
-    //jcenter()
+    maven { url = uri('https://maven.aliyun.com/repository/public') }
     mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = PROJECT_COMPATIBILITY.toInteger()
 }
 
 dependencies {
-    // junit
     testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
+
+    intellijPlatform {
+        def ideLocalPath = project.providers.gradleProperty('ideLocalPath')
+        if (ideLocalPath.isPresent()) {
+            local(ideLocalPath.get())
+        } else {
+            intellijIdea(INTELLIJ_IDEA_VERSION)
+        }
+        bundledPlugin('com.intellij.java')
+        bundledPlugin('org.jetbrains.idea.maven')
+        bundledPlugin('com.intellij.gradle')
+        bundledPlugin('org.intellij.groovy')
+        bundledPlugin('org.jetbrains.kotlin')
+    }
 }
 
-// 兼容 Apple M1
-//if ('Mac OS X' == System.getProperty('os.name') && 'aarch64' == System.getProperty('os.arch')) {
-//    // 2019.1对应的jbr并没有M1的版本,请求下载jbr会403,改成amd64的jbr版本
-//    System.setProperty('os.arch', 'amd64')
-//}
-
-intellij {
-    version = INTELLIJ_IDEA_VERSION
-    type = INTELLIJ_IDEA_TYPE
-    plugins = INTELLIJ_IDEA_PLUGINS.split(",").toList()
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = INTELLIJ_IDEA_SINCE_BUILD
+            untilBuild = project.provider { null }
+        }
+        changeNotes = project.provider {
+            changelog.renderItem(
+                    changelog.get(PROJECT_VERSION as String),
+                    org.jetbrains.changelog.Changelog.OutputType.HTML
+            ) + '\n<a href="https://github.com/hdzitao/idea-editstarters-plugin">GitHub</a>'
+        }
+    }
 }
 
 changelog {
     headerParserRegex = ~/\d+\.\d+\.\d+/
 }
-
-patchPluginXml {
-    sinceBuild = INTELLIJ_IDEA_SINCE_BUILD
-    untilBuild = INTELLIJ_IDEA_UNTIL_BUILD
-
-    changeNotes = """
-${changelog.get(PROJECT_VERSION as String).toHTML()}
-<a href="https://github.com/hdzitao/idea-editstarters-plugin">GitHub</a>
-"""
-}
-
-//test.enabled = false
