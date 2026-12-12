@@ -3,6 +3,7 @@ package io.github.hdzitao.editstarters.ui;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
+import com.intellij.openapi.ui.Messages;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.CollectionListModel;
 import com.intellij.ui.DocumentAdapter;
@@ -222,10 +223,17 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
 
     @Override
     protected void doOKAction() {
+        List<Starter> skipped = new ArrayList<>();
         WriteCommandAction.runWriteCommandAction(project, () -> {
             buildSystem.addStarters(addStarters);
-            buildSystem.removeStarters(removeStarters);
+            skipped.addAll(buildSystem.removeStarters(removeStarters));
         });
+        if (!skipped.isEmpty()) {
+            Messages.showInfoMessage(project,
+                    "Indirect dependencies cannot be deleted:\n"
+                            + skipped.stream().map(Starter::toString).collect(Collectors.joining("\n")),
+                    "Remove Starters Info");
+        }
         super.doOKAction();
     }
 

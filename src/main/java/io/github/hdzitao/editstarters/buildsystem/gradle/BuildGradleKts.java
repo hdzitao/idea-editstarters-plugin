@@ -118,10 +118,7 @@ class BuildGradleKts extends AbstractBuildGradle<KtBlockExpression> {
      * 获取或创建顶层闭包
      */
     private KtBlockExpression getOrCreateTopBlock(String name) {
-        Pattern regex = callNameRegex(name);
-        Collection<KtScriptInitializer> statements = PsiTreeUtil.findChildrenOfAnyType(buildFile, KtScriptInitializer.class);
-        KtScriptInitializer initializer = ContainerUtil.find(statements,
-                it -> regex.matcher(it.getText()).find());
+        KtScriptInitializer initializer = findTopLevelInitializer(name);
 
         KtCallExpression expression;
         if (initializer == null) {
@@ -137,16 +134,32 @@ class BuildGradleKts extends AbstractBuildGradle<KtBlockExpression> {
      * 查找顶层闭包（不存在时返回 null，不创建）
      */
     private KtBlockExpression findTopBlock(String name) {
-        Pattern regex = callNameRegex(name);
-        Collection<KtScriptInitializer> statements = PsiTreeUtil.findChildrenOfAnyType(buildFile, KtScriptInitializer.class);
-        KtScriptInitializer initializer = ContainerUtil.find(statements,
-                it -> regex.matcher(it.getText()).find());
+        KtScriptInitializer initializer = findTopLevelInitializer(name);
         if (initializer == null) {
             return null;
         }
 
         KtCallExpression expression = PsiTreeUtil.findChildOfType(initializer, KtCallExpression.class);
         return getLambdaBodyExpression(expression);
+    }
+
+    /**
+     * 只查找脚本顶层的 initializer，避免命中 buildscript { repositories { ... } } 里的嵌套块
+     */
+    private KtScriptInitializer findTopLevelInitializer(String name) {
+        KtScript script = buildFile.getScript();
+        if (script == null) {
+            return null;
+        }
+
+        Pattern regex = callNameRegex(name);
+        for (KtDeclaration declaration : script.getDeclarations()) {
+            if (declaration instanceof KtScriptInitializer initializer
+                    && regex.matcher(initializer.getText()).find()) {
+                return initializer;
+            }
+        }
+        return null;
     }
 
     /**

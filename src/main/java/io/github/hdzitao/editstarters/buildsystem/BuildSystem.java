@@ -46,7 +46,7 @@ public abstract class BuildSystem {
         projectFile.addStarters(dependencies);
     }
 
-    public void removeStarters(Collection<Starter> dependencies) {
-        projectFile.removeStarters(dependencies);
+    public List<Starter> removeStarters(Collection<Starter> dependencies) {
+        return projectFile.removeStarters(dependencies);
     }
 }

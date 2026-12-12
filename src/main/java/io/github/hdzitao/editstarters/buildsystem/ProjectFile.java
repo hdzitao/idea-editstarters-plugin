@@ -1,8 +1,6 @@
 package io.github.hdzitao.editstarters.buildsystem;
 
-import com.intellij.openapi.ui.Messages;
 import com.intellij.psi.PsiElement;
-import com.intellij.util.containers.ContainerUtil;
 import io.github.hdzitao.editstarters.dependency.Bom;
 import io.github.hdzitao.editstarters.dependency.Dependency;
 import io.github.hdzitao.editstarters.dependency.Points;
@@ -11,14 +9,17 @@ import io.github.hdzitao.editstarters.springboot.Starter;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * pom.xml和build.gradle项目文件
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
 public abstract class ProjectFile<Psi extends PsiElement> {
     protected final static String EMPTY = "";
@@ -74,74 +75,83 @@ public abstract class ProjectFile<Psi extends PsiElement> {
     protected abstract void createRepositoryTag(Psi repositoriesTag, Repository repository);
 
     public void addStarters(Collection<Starter> dependencies) {
-        if (ContainerUtil.isEmpty(dependencies)) {
+        if (dependencies == null || dependencies.isEmpty()) {
             return;
         }
 
-        Psi dependenciesTag = findOrCreateDependenciesTag();
+        Psi existingTag = findDependenciesTag();
+        Set<String> existingPoints = existingTag == null
+                ? new HashSet<>()
+                : findAllDependencies(existingTag).stream().map(Dependency::point).collect(Collectors.toSet());
+
+        List<Starter> toCreate = new ArrayList<>();
         List<Bom> boms = new ArrayList<>();
         List<Repository> repositories = new ArrayList<>();
         for (Starter starter : dependencies) {
-            createDependencyTag(dependenciesTag, starter);
+            if (existingPoints.add(starter.point())) {
+                toCreate.add(starter);
+            }
             Points.addUniq(boms, starter.getBom());
             Points.addAllUniq(repositories, starter.getRepositories());
+        }
+
+        if (!toCreate.isEmpty()) {
+            Psi dependenciesTag = existingTag == null ? findOrCreateDependenciesTag() : existingTag;
+            for (Starter starter : toCreate) {
+                createDependencyTag(dependenciesTag, starter);
+            }
         }
 
         addBoms(boms);
         addRepositories(repositories);
     }
 
-    public void removeStarters(Collection<Starter> dependencies) {
-        if (ContainerUtil.isEmpty(dependencies)) {
-            return;
+    /**
+     * 删除 starters，返回无法删除的间接依赖
+     */
+    public List<Starter> removeStarters(Collection<Starter> dependencies) {
+        List<Starter> skipped = new ArrayList<>();
+        if (dependencies == null || dependencies.isEmpty()) {
+            return skipped;
         }
 
         Psi dependenciesTag = findDependenciesTag();
         if (dependenciesTag == null) {
             // 没有 dependencies 标签，所有目标都是间接依赖
-            showIndirectDependencies(dependencies);
-            return;
+            skipped.addAll(dependencies);
+            return skipped;
         }
 
-        // 取已存在的依赖
-        Map<String, DependencyElement<?>> extDependencyMap = findAllDependencies(dependenciesTag).stream()
-                .filter(dependency -> dependency instanceof DependencyElement)
-                .collect(Collectors.toMap(Dependency::point, dependency -> (DependencyElement<?>) dependency,
-                        (first, second) -> first));
-        // 非直接依赖项
-        List<Starter> indirectDependencies = new ArrayList<>();
-        // 遍历删除
-        for (Starter dependency : dependencies) {
-            DependencyElement<?> dependencyElement = extDependencyMap.get(dependency.point());
-            if (dependencyElement == null) {
-                // 非直接依赖项
-                indirectDependencies.add(dependency);
+        // 按坐标收集所有直接依赖，重复标签也要覆盖
+        Map<String, List<DependencyElement<?>>> elementsByPoint = new HashMap<>();
+        for (Dependency dependency : findAllDependencies(dependenciesTag)) {
+            if (dependency instanceof DependencyElement<?> element) {
+                elementsByPoint.computeIfAbsent(dependency.point(), key -> new ArrayList<>()).add(element);
+            }
+        }
+
+        for (Starter starter : dependencies) {
+            List<DependencyElement<?>> elements = elementsByPoint.get(starter.point());
+            if (elements == null || elements.isEmpty()) {
+                skipped.add(starter);
                 continue;
             }
 
-            PsiElement element = dependencyElement.getElement();
-            if (element != null) {
-                element.delete();
+            for (DependencyElement<?> element : elements) {
+                PsiElement psiElement = element.getElement();
+                if (psiElement != null) {
+                    psiElement.delete();
+                }
             }
         }
-
-        if (!indirectDependencies.isEmpty()) {
-            showIndirectDependencies(indirectDependencies);
-        }
-    }
-
-    private void showIndirectDependencies(Collection<Starter> indirectDependencies) {
-        Messages.showInfoMessage("Indirect dependencies cannot be deleted:\n" + indirectDependencies.stream()
-                        .map(Starter::toString)
-                        .collect(Collectors.joining("\n")),
-                "Remove Starters Info");
+        return skipped;
     }
 
     /**
      * 添加 bom
      */
     private void addBoms(List<Bom> boms) {
-        if (ContainerUtil.isEmpty(boms)) {
+        if (boms == null || boms.isEmpty()) {
             return;
         }
 
@@ -151,6 +161,7 @@ public abstract class ProjectFile<Psi extends PsiElement> {
         for (Bom bom : boms) {
             if (!Points.contains(allBoms, bom)) {
                 createBomTag(bomTag, bom);
+                allBoms.add(bom);
             }
         }
     }
@@ -159,7 +170,7 @@ public abstract class ProjectFile<Psi extends PsiElement> {
      * 添加 repositories
      */
     private void addRepositories(Collection<Repository> repositories) {
-        if (ContainerUtil.isEmpty(repositories)) {
+        if (repositories == null || repositories.isEmpty()) {
             return;
         }
 
@@ -168,6 +179,7 @@ public abstract class ProjectFile<Psi extends PsiElement> {
         for (Repository repository : repositories) {
             if (!Points.contains(allRepos, repository)) {
                 createRepositoryTag(repositoriesTag, repository);
+                allRepos.add(repository);
             }
         }
     }

@@ -40,11 +40,20 @@ public class GradleBuildSystem extends BuildSystem {
         }
 
         String name = psiFile.getName();
-        AbstractBuildGradle<?> buildGradle = switch (name) {
-            case GradleConstants.DEFAULT_SCRIPT_NAME -> new BuildGradle(project, (GroovyFile) psiFile);
-            case GradleConstants.KOTLIN_DSL_SCRIPT_NAME -> new BuildGradleKts(project, (KtFile) psiFile);
-            default -> throw new UnsupportedOperationException("Not support extension!");
-        };
+        AbstractBuildGradle<?> buildGradle;
+        if (GradleConstants.DEFAULT_SCRIPT_NAME.equals(name)) {
+            if (!(psiFile instanceof GroovyFile groovyFile)) {
+                throw new IllegalStateException("Not a Groovy build file.");
+            }
+            buildGradle = new BuildGradle(project, groovyFile);
+        } else if (GradleConstants.KOTLIN_DSL_SCRIPT_NAME.equals(name)) {
+            if (!(psiFile instanceof KtFile ktFile)) {
+                throw new IllegalStateException("Not a Kotlin build script.");
+            }
+            buildGradle = new BuildGradleKts(project, ktFile);
+        } else {
+            throw new UnsupportedOperationException("Not support extension!");
+        }
 
         String basePath = project.getBasePath();
         if (basePath == null) {

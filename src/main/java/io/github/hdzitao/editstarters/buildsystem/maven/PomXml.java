@@ -41,8 +41,12 @@ public class PomXml extends ProjectFile<XmlTag> {
     private final XmlTag rootTag;
 
     public PomXml(XmlFile file) {
-        XmlDocument document = Objects.requireNonNull(file.getDocument());
-        rootTag = document.getRootTag();
+        XmlDocument document = Objects.requireNonNull(file.getDocument(), "pom.xml document is null");
+        XmlTag root = document.getRootTag();
+        if (root == null) {
+            throw new IllegalStateException("pom.xml has no root tag");
+        }
+        rootTag = root;
     }
 
     @Override
