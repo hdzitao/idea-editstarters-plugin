@@ -2,7 +2,6 @@ package io.github.hdzitao.editstarters.buildsystem;
 
 import io.github.hdzitao.editstarters.dependency.Dependency;
 import io.github.hdzitao.editstarters.dependency.Points;
-import io.github.hdzitao.editstarters.springboot.EditStarters;
 import io.github.hdzitao.editstarters.springboot.Starter;
 
 import java.util.Collection;
@@ -13,7 +12,7 @@ import java.util.List;
  *
  * @version 3.2.0
  */
-public abstract class BuildSystem implements EditStarters {
+public abstract class BuildSystem {
     private final ProjectFile<?> projectFile;
     private final List<Dependency> dependencies;
     private final Dependency springbootDependency;
@@ -43,12 +42,10 @@ public abstract class BuildSystem implements EditStarters {
         return springBootProject;
     }
 
-    @Override
     public void addStarters(Collection<Starter> dependencies) {
         projectFile.addStarters(dependencies);
     }
 
-    @Override
     public void removeStarters(Collection<Starter> dependencies) {
         projectFile.removeStarters(dependencies);
     }

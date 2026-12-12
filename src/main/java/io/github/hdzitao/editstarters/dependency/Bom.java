@@ -3,13 +3,9 @@ package io.github.hdzitao.editstarters.dependency;
 /**
  * bom
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
-public class Bom implements Point {
-    protected String groupId;
-    protected String artifactId;
-    protected String version;
-
+public class Bom extends Coordinates {
     public Bom() {
     }
 
@@ -21,34 +17,5 @@ public class Bom implements Point {
 
     public Bom(String groupId, String artifactId) {
         this(groupId, artifactId, null);
-    }
-
-    public String getGroupId() {
-        return groupId;
-    }
-
-    public void setGroupId(String groupId) {
-        this.groupId = groupId;
-    }
-
-    public String getArtifactId() {
-        return artifactId;
-    }
-
-    public void setArtifactId(String artifactId) {
-        this.artifactId = artifactId;
-    }
-
-    public String getVersion() {
-        return version;
-    }
-
-    public void setVersion(String version) {
-        this.version = version;
-    }
-
-    @Override
-    public String point() {
-        return groupId + ":" + artifactId;
     }
 }

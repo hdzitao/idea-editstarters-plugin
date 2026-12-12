@@ -7,7 +7,6 @@ import io.github.hdzitao.editstarters.dependency.Bom;
 import io.github.hdzitao.editstarters.dependency.Dependency;
 import io.github.hdzitao.editstarters.dependency.Points;
 import io.github.hdzitao.editstarters.dependency.Repository;
-import io.github.hdzitao.editstarters.springboot.EditStarters;
 import io.github.hdzitao.editstarters.springboot.Starter;
 
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ import java.util.stream.Collectors;
  *
  * @version 3.2.0
  */
-public abstract class ProjectFile<Psi extends PsiElement> implements EditStarters {
+public abstract class ProjectFile<Psi extends PsiElement> {
     protected final static String EMPTY = "";
 
     /**
@@ -74,7 +73,6 @@ public abstract class ProjectFile<Psi extends PsiElement> implements EditStarter
      */
     protected abstract void createRepositoryTag(Psi repositoriesTag, Repository repository);
 
-    @Override
     public void addStarters(Collection<Starter> dependencies) {
         if (ContainerUtil.isEmpty(dependencies)) {
             return;
@@ -93,7 +91,6 @@ public abstract class ProjectFile<Psi extends PsiElement> implements EditStarter
         addRepositories(repositories);
     }
 
-    @Override
     public void removeStarters(Collection<Starter> dependencies) {
         if (ContainerUtil.isEmpty(dependencies)) {
             return;

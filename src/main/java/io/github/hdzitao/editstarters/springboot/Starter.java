@@ -5,6 +5,7 @@ import io.github.hdzitao.editstarters.dependency.Bom;
 import io.github.hdzitao.editstarters.dependency.Dependency;
 import io.github.hdzitao.editstarters.dependency.Points;
 import io.github.hdzitao.editstarters.dependency.Repository;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,17 +76,23 @@ public final class Starter extends Dependency {
         }
     }
 
+    /**
+     * 相等性标识：优先使用 metadata id，缺失时回退到 groupId:artifactId
+     */
+    private String identity() {
+        return StringUtils.isNotBlank(id) ? id : point();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Starter that = (Starter) o;
-        return Objects.equals(id, that.id);
+        if (!(o instanceof Starter starter)) return false;
+        return Objects.equals(identity(), starter.identity());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(identity());
     }
 
     @Override
