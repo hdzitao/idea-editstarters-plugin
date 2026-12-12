@@ -8,6 +8,7 @@ import com.intellij.openapi.util.ThrowableComputable;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.DocumentAdapter;
 import com.intellij.util.containers.ContainerUtil;
+import com.intellij.util.ui.JBUI;
 import io.github.hdzitao.editstarters.cache.InitializrCache;
 import io.github.hdzitao.editstarters.initializr.InitializrRequest;
 import io.github.hdzitao.editstarters.initializr.InitializrResult;
@@ -21,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
+import java.awt.*;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -34,10 +36,10 @@ import java.util.regex.Pattern;
 public class InitializrDialog extends DialogWrapper implements FlowDialog {
     private static final Logger LOG = Logger.getInstance(InitializrDialog.class);
 
-    private JPanel contentPane;
-    private JTextField urlInput;
-    private JCheckBox enableCacheCheckBox;
-    private JComboBox<OHub> oHubComboBox;
+    private final JPanel contentPane;
+    private final JTextField urlInput = new JTextField(36);
+    private final JCheckBox enableCacheCheckBox = new JCheckBox("Cached", true);
+    private final JComboBox<OHub> oHubComboBox = new JComboBox<>();
 
     private final InitializrRequest request;
     private InitializrResult result;
@@ -47,6 +49,7 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
     public InitializrDialog(InitializrRequest request) {
         super(request.getProject(), true);
         this.request = request;
+        this.contentPane = buildContentPane();
 
         setTitle("Spring Initializr Url");
 
@@ -76,6 +79,70 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
         }
 
         init();
+    }
+
+    private JPanel buildContentPane() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(JBUI.Borders.empty(10));
+
+        GridBagConstraints label = new GridBagConstraints();
+        label.gridx = 0;
+        label.gridy = 0;
+        label.anchor = GridBagConstraints.WEST;
+        label.insets = JBUI.insetsRight(8);
+        panel.add(new JLabel("URL:"), label);
+
+        GridBagConstraints field = new GridBagConstraints();
+        field.gridx = 1;
+        field.gridy = 0;
+        field.weightx = 1;
+        field.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(urlInput, field);
+
+        GridBagConstraints options = new GridBagConstraints();
+        options.gridx = 0;
+        options.gridy = 1;
+        options.gridwidth = 2;
+        options.weightx = 1;
+        options.insets = JBUI.insetsTop(8);
+        options.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(createOptionsBar(), options);
+
+        return panel;
+    }
+
+    private JPanel createOptionsBar() {
+        enableCacheCheckBox.setHorizontalAlignment(SwingConstants.LEFT);
+
+        JPanel bar = new JPanel(new GridBagLayout());
+
+        GridBagConstraints cache = new GridBagConstraints();
+        cache.gridx = 0;
+        cache.gridy = 0;
+        cache.anchor = GridBagConstraints.WEST;
+        bar.add(enableCacheCheckBox, cache);
+
+        GridBagConstraints label = new GridBagConstraints();
+        label.gridx = 1;
+        label.gridy = 0;
+        label.anchor = GridBagConstraints.WEST;
+        label.insets = JBUI.insets(0, 8, 0, 4);
+        bar.add(new JLabel("OHub:"), label);
+
+        GridBagConstraints combo = new GridBagConstraints();
+        combo.gridx = 2;
+        combo.gridy = 0;
+        combo.anchor = GridBagConstraints.WEST;
+        bar.add(oHubComboBox, combo);
+
+        GridBagConstraints filler = new GridBagConstraints();
+        filler.gridx = 3;
+        filler.gridy = 0;
+        filler.weightx = 1;
+        filler.fill = GridBagConstraints.HORIZONTAL;
+        bar.add(new JPanel(), filler);
+
+        return bar;
     }
 
     @Override

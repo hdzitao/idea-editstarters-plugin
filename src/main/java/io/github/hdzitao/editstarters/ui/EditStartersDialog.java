@@ -4,10 +4,7 @@ import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.ui.Messages;
-import com.intellij.ui.CollectionComboBoxModel;
-import com.intellij.ui.CollectionListModel;
-import com.intellij.ui.DocumentAdapter;
-import com.intellij.ui.SearchTextField;
+import com.intellij.ui.*;
 import com.intellij.ui.components.JBList;
 import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.JBUI;
@@ -30,16 +27,12 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Date;
-import java.util.LinkedHashMap;
+import java.util.*;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -48,16 +41,16 @@ import java.util.stream.Collectors;
  * @version 5.0.0
  */
 public class EditStartersDialog extends DialogWrapper implements FlowDialog {
-    private JPanel root;
-    private JComboBox<Version> versionComboBox;
-    private JBList<String> moduleList;
-    private JBTable starterList;
-    private SearchTextField searchField;
-    private JCheckBox cachedBox;
-    private JCheckBox oHubBox;
-    private JTextPane descPane;
-    private JTextField pointTextField;
-    private JBTable selectedList;
+    private final JPanel root;
+    private final JComboBox<Version> versionComboBox = new JComboBox<>();
+    private final JBList<String> moduleList = new JBList<>();
+    private final JBTable starterList = new JBTable();
+    private final SearchTextField searchField = new SearchTextField();
+    private final JCheckBox cachedBox = new JCheckBox("Cached");
+    private final JCheckBox oHubBox = new JCheckBox("OHub");
+    private final JTextPane descPane = new JTextPane();
+    private final JTextField pointTextField = new JTextField();
+    private final JBTable selectedList = new JBTable();
 
     private final Project project;
     private final BuildSystem buildSystem;
@@ -71,6 +64,17 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         super(request.getProject(), true);
         this.project = request.getProject();
         setTitle("Edit Starters");
+
+        versionComboBox.setEnabled(false);
+        cachedBox.setEnabled(false);
+        oHubBox.setEnabled(false);
+        pointTextField.setEditable(false);
+        pointTextField.setOpaque(false);
+        descPane.setEditable(false);
+        descPane.setOpaque(false);
+        descPane.setAutoscrolls(false);
+
+        this.root = createRoot();
 
         // 是否使用缓存（信息展示）
         if (result.isFromCache()) {
@@ -195,6 +199,120 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         });
 
         init();
+    }
+
+    private JPanel createRoot() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(JBUI.Borders.empty(10));
+
+        GridBagConstraints top = new GridBagConstraints();
+        top.gridx = 0;
+        top.gridy = 0;
+        top.weightx = 1;
+        top.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(createTopBar(), top);
+
+        GridBagConstraints center = new GridBagConstraints();
+        center.gridx = 0;
+        center.gridy = 1;
+        center.weightx = 1;
+        center.weighty = 1;
+        center.fill = GridBagConstraints.BOTH;
+        center.insets = JBUI.insets(8, 0, 8, 0);
+        panel.add(createCenterPanelContent(), center);
+
+        GridBagConstraints bottom = new GridBagConstraints();
+        bottom.gridx = 0;
+        bottom.gridy = 2;
+        bottom.weightx = 1;
+        bottom.fill = GridBagConstraints.HORIZONTAL;
+        panel.add(createBottomBar(), bottom);
+
+        panel.setPreferredSize(JBUI.size(900, 550));
+        return panel;
+    }
+
+    private JPanel createTopBar() {
+        searchField.setPreferredSize(JBUI.size(300, searchField.getPreferredSize().height));
+
+        JPanel status = new JPanel();
+        status.setLayout(new BoxLayout(status, BoxLayout.X_AXIS));
+        status.add(oHubBox);
+        status.add(Box.createHorizontalStrut(JBUI.scale(8)));
+        status.add(cachedBox);
+        status.add(Box.createHorizontalStrut(JBUI.scale(8)));
+        status.add(versionComboBox);
+
+        JPanel bar = new JPanel(new BorderLayout(JBUI.scale(8), 0));
+        bar.add(searchField, BorderLayout.WEST);
+        bar.add(status, BorderLayout.EAST);
+        return bar;
+    }
+
+    private JPanel createCenterPanelContent() {
+        JPanel center = new JPanel(new GridBagLayout());
+        addColumn(center, 0, createTableSection("Modules", moduleList), 1);
+        addColumn(center, 1, createTableSection("Starters", starterList), 2.5);
+        addColumn(center, 2, createRightColumn(), 2);
+        return center;
+    }
+
+    private void addColumn(JPanel panel, int index, JComponent component, double weightx) {
+        GridBagConstraints column = new GridBagConstraints();
+        column.gridx = index;
+        column.gridy = 0;
+        column.weightx = weightx;
+        column.weighty = 1;
+        column.fill = GridBagConstraints.BOTH;
+        column.insets = JBUI.insetsRight(8);
+        panel.add(component, column);
+    }
+
+    private JPanel createRightColumn() {
+        JScrollPane descScroll = new JScrollPane(descPane,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        descScroll.setBorder(JBUI.Borders.empty());
+        descScroll.setOpaque(false);
+        descScroll.getViewport().setOpaque(false);
+        descScroll.setPreferredSize(JBUI.size(0, 75));
+
+        JPanel column = new JPanel(new GridBagLayout());
+
+        GridBagConstraints desc = new GridBagConstraints();
+        desc.gridx = 0;
+        desc.gridy = 0;
+        desc.weightx = 1;
+        desc.weighty = 1;
+        desc.fill = GridBagConstraints.BOTH;
+        desc.insets = JBUI.insetsBottom(8);
+        column.add(descScroll, desc);
+
+        GridBagConstraints selected = new GridBagConstraints();
+        selected.gridx = 0;
+        selected.gridy = 1;
+        selected.weightx = 1;
+        selected.weighty = 1;
+        selected.fill = GridBagConstraints.BOTH;
+        column.add(createTableSection("Selected", selectedList), selected);
+
+        return column;
+    }
+
+    private JPanel createTableSection(String title, JComponent view) {
+        JScrollPane scrollPane = new JScrollPane(view);
+        scrollPane.setBorder(IdeBorderFactory.createBorder(SideBorder.ALL));
+
+        JPanel section = new JPanel(new BorderLayout(0, JBUI.scale(4)));
+        section.add(new JLabel(title), BorderLayout.NORTH);
+        section.add(scrollPane, BorderLayout.CENTER);
+        return section;
+    }
+
+    private JPanel createBottomBar() {
+        JPanel bar = new JPanel(new BorderLayout());
+        bar.add(pointTextField, BorderLayout.CENTER);
+        return bar;
     }
 
     @Override

@@ -62,6 +62,8 @@ start.spring.io 升级后不再保留旧版本 metadata，本项目把旧版本 
 
 ### UI
 - 对话框基于 `DialogWrapper` 并实现 `FlowDialog` 接口；使用标准 OK/Cancel，`InitializrDialog` 负责 URL 校验与调用 `InitializrService`，`EditStartersDialog` 负责 starter 增删。
+- 布局全部用代码构建（`GridBagLayout`/`BorderLayout`，尺寸用 `JBUI` 缩放），**不使用 GUI Designer `.form`**：JetBrains 已不再随
+  IDE 提供表单设计器，仅有兼容用的注入编译器。
 - 选中状态与增删 diff 由 `ui/StarterSelection` 维护（以 `groupId:artifactId` 为键）；搜索与展示文本分别在 `ui/StarterSearch`、`ui/StarterFormatter`。
 
 ## 备注 / 易踩坑
