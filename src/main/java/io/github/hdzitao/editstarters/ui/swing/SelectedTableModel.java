@@ -157,20 +157,4 @@ public class SelectedTableModel extends AbstractStarterTableModel {
         fireTableDataChanged();
         refreshHover();
     }
-
-    /**
-     * 删除
-     */
-    public void removeStarter(int row) {
-        starters.remove(row);
-        fireTableDataChanged();
-        refreshHover();
-    }
-
-    /**
-     * 包含
-     */
-    public boolean containsStarter(Starter starter) {
-        return starters.contains(starter);
-    }
 }
