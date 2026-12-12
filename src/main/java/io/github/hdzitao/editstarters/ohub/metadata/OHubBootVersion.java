@@ -38,7 +38,8 @@ public class OHubBootVersion {
         }
 
         for (OHubMetaData metaDataElement : metaDataList) {
-            if (metaDataElement.isEnable() && metaDataElement.checkVersionRange(version)) {
+            if (metaDataElement != null && metaDataElement.isEnable()
+                    && metaDataElement.checkVersionRange(version)) {
                 return metaDataElement;
             }
         }

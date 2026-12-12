@@ -2,7 +2,6 @@ package io.github.hdzitao.editstarters.ohub.metadata;
 
 import io.github.hdzitao.editstarters.version.Version;
 import io.github.hdzitao.editstarters.version.Versions;
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * oHub配置元素
@@ -42,10 +41,6 @@ public class OHubMetaData {
      * 检查版本
      */
     public boolean checkVersionRange(Version version) {
-        if (StringUtils.isEmpty(versionRange)) {
-            return false;
-        }
-
         return Versions.matchRange(versionRange, version);
     }
 }
