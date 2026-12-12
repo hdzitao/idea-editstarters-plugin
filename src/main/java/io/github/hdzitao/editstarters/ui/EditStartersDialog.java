@@ -12,7 +12,6 @@ import com.intellij.ui.components.JBList;
 import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.JBUI;
 import io.github.hdzitao.editstarters.buildsystem.BuildSystem;
-import io.github.hdzitao.editstarters.cache.MemoryCache;
 import io.github.hdzitao.editstarters.dependency.Dependency;
 import io.github.hdzitao.editstarters.dependency.Points;
 import io.github.hdzitao.editstarters.initializr.InitializrRequest;
@@ -34,7 +33,13 @@ import javax.swing.event.DocumentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -57,46 +62,27 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
     private final Project project;
     private final BuildSystem buildSystem;
 
-    // 添加/删除的starters
+    // 已经存在的依赖
     private final List<Dependency> existDependencies;
-    private final Set<Starter> addStarters = new HashSet<>(64);
-    private final Set<Starter> removeStarters = new HashSet<>(64);
-    // point缓存
-    private final MemoryCache<Starter, String> pointPaneCache = new MemoryCache<>(starter ->
-            starter.getGroupId() + " > " + starter.getArtifactId());
-    // 详情缓存
-    private final MemoryCache<Starter, String> descPaneCache = new MemoryCache<>(starter ->
-            starter.getName() + "\n\n" + starter.getDescription());
-    // 搜索缓存
-    private final MemoryCache<Starter, String> searchCache = new MemoryCache<>(starter ->
-            (starter.getGroupId() + ":" + starter.getArtifactId() + "\t" + starter.getName()).toLowerCase());
+    // 选中状态与增删 diff
+    private final StarterSelection selection;
 
     public EditStartersDialog(InitializrRequest request, InitializrResult result) {
         super(request.getProject(), true);
         this.project = request.getProject();
         setTitle("Edit Starters");
 
-        // 是否使用缓存
+        // 是否使用缓存（信息展示）
         if (result.isFromCache()) {
             cachedBox.setSelected(true);
-            cachedBox.addMouseMotionListener(new MouseAdapter() {
-                @Override
-                public void mouseMoved(MouseEvent e) {
-                    cachedBox.setToolTipText(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-                            .format(new Date(result.getCacheUpdateTime())));
-                }
-            });
+            cachedBox.setToolTipText(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+                    .format(new Date(result.getCacheUpdateTime())));
         }
 
-        // 是否启用Ohub
+        // 是否启用Ohub（信息展示）
         if (result.hasOHub()) {
             oHubBox.setSelected(true);
-            oHubBox.addMouseMotionListener(new MouseAdapter() {
-                @Override
-                public void mouseMoved(MouseEvent e) {
-                    oHubBox.setToolTipText(result.getOHub().getName());
-                }
-            });
+            oHubBox.setToolTipText(result.getOHub().getName());
         }
 
         // spring boot
@@ -120,10 +106,10 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         pointTextField.setBorder(JBUI.Borders.empty());
         StarterProcessor<Void> showDescListener = starter -> {
             // 详情
-            descPane.setText(descPaneCache.get(starter));
+            descPane.setText(StarterFormatter.description(starter));
             descPane.setCaretPosition(0);
             // point
-            pointTextField.setText(pointPaneCache.get(starter));
+            pointTextField.setText(StarterFormatter.point(starter));
             pointTextField.setCaretPosition(0);
             return null;
         };
@@ -132,32 +118,36 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         Map<String, List<Starter>> modules = springBoot.getModules().stream()
                 .collect(Collectors.toMap(Module::getName, Module::getValues, (o, n) -> o, LinkedHashMap::new));
 
-        // selected/starter列表
-        SelectedTableModel selectedTableModel = new SelectedTableModel(selectedList, modules.values().stream()
+        // 初始选中项
+        List<Starter> initialSelected = modules.values().stream()
                 .flatMap(List::stream)
-                .filter(info -> Points.contains(existDependencies, info))
-                .collect(Collectors.toList()));
+                .filter(starter -> Points.contains(existDependencies, starter))
+                .collect(Collectors.toList());
+        selection = new StarterSelection(initialSelected);
+
+        // selected/starter列表
+        SelectedTableModel selectedTableModel = new SelectedTableModel(selectedList, initialSelected);
         StarterTableModel starterTableModel = new StarterTableModel(starterList);
         // 添加/删除监听器
         // selected列表删除
         selectedTableModel.setRemoveProcessor(starter -> {
-            removeStarter(starter);
+            selection.remove(starter);
             selectedTableModel.removeStarter(starter);
             // 刷新starter列表
             starterTableModel.fireTableDataChanged();
             return null;
         });
         // starter列表checkbox是否勾选
-        starterTableModel.setCheckBoxValueProcessor(selectedTableModel::containsStarter);
+        starterTableModel.setCheckBoxValueProcessor(selection::isSelected);
         // starter列表添加
         starterTableModel.setAddProcessor(starter -> {
-            addStarter(starter);
+            selection.add(starter);
             selectedTableModel.addStarter(starter);
             return null;
         });
         // starter列表删除
         starterTableModel.setRemoveProcessor(starter -> {
-            removeStarter(starter);
+            selection.remove(starter);
             selectedTableModel.removeStarter(starter);
             return null;
         });
@@ -191,7 +181,7 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         searchField.addDocumentListener(new DocumentAdapter() {
             @Override
             protected void textChanged(@NotNull DocumentEvent e) {
-                String searchKey = searchField.getText().toLowerCase();
+                String searchKey = searchField.getText();
                 if (StringUtils.isBlank(searchKey)) {
                     String name = moduleList.getSelectedValue();
                     starterTableModel.refresh(name == null
@@ -200,11 +190,7 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
                     return;
                 }
                 moduleList.clearSelection();
-                List<Starter> result = modules.values().stream()
-                        .flatMap(Collection::stream)
-                        .filter(starter -> searchCache.get(starter).contains(searchKey))
-                        .collect(Collectors.toList());
-                starterTableModel.refresh(result);
+                starterTableModel.refresh(StarterSearch.filter(allStarters(modules), searchKey));
             }
         });
 
@@ -225,8 +211,8 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
     protected void doOKAction() {
         List<Starter> skipped = new ArrayList<>();
         WriteCommandAction.runWriteCommandAction(project, () -> {
-            buildSystem.addStarters(addStarters);
-            skipped.addAll(buildSystem.removeStarters(removeStarters));
+            buildSystem.addStarters(selection.additions());
+            skipped.addAll(buildSystem.removeStarters(selection.removals()));
         });
         if (!skipped.isEmpty()) {
             Messages.showInfoMessage(project,
@@ -241,31 +227,5 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         return modules.values().stream()
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
-    }
-
-    /**
-     * 添加starter
-     */
-    private void addStarter(Starter starter) {
-        if (Points.contains(existDependencies, starter)) {
-            // 已经存在,不删除
-            removeStarters.remove(starter);
-        } else {
-            // 不存在,需要添加
-            addStarters.add(starter);
-        }
-    }
-
-    /**
-     * 删除starter
-     */
-    private void removeStarter(Starter starter) {
-        if (Points.contains(existDependencies, starter)) {
-            // 已存在, 需要删除
-            removeStarters.add(starter);
-        } else {
-            // 不存在,不添加
-            addStarters.remove(starter);
-        }
     }
 }
