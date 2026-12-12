@@ -10,7 +10,6 @@ import org.jetbrains.idea.maven.project.MavenProject;
 import org.jetbrains.idea.maven.utils.actions.MavenActionUtil;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -28,9 +27,15 @@ public class MavenBuildSystem extends BuildSystem {
      * 构建 maven build system
      */
     public static MavenBuildSystem from(DataContext context) {
-        PsiFile psiFile = Objects.requireNonNull(context.getData(CommonDataKeys.PSI_FILE));
+        PsiFile psiFile = context.getData(CommonDataKeys.PSI_FILE);
+        if (!(psiFile instanceof XmlFile)) {
+            throw new IllegalStateException("Not a pom.xml file");
+        }
         PomXml pomXml = new PomXml((XmlFile) psiFile);
-        MavenProject mavenProject = Objects.requireNonNull(MavenActionUtil.getMavenProject(context));
+        MavenProject mavenProject = MavenActionUtil.getMavenProject(context);
+        if (mavenProject == null) {
+            throw new IllegalStateException("Maven project is not available. Please reload the Maven project.");
+        }
         List<Dependency> dependencies = mavenProject.getDependencies().stream()
                 .map(d -> new Dependency(d.getGroupId(), d.getArtifactId(), d.getBaseVersion()))
                 .collect(Collectors.toList());

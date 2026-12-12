@@ -33,7 +33,7 @@ public class OHubBootVersion {
      * 匹配版本
      */
     public OHubMetaData match(Version version) {
-        if (!masterEnable) {
+        if (!masterEnable || metaDataList == null) {
             return null;
         }
 

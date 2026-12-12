@@ -45,6 +45,6 @@ public class MetadataConfig {
             return false;
         }
 
-        return Versions.parseRange(compatibilityRange).match(version);
+        return Versions.matchRange(compatibilityRange, version);
     }
 }

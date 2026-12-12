@@ -4,8 +4,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 通用table点击事件
@@ -20,7 +20,7 @@ public class TableMouseClicker extends MouseAdapter {
     public TableMouseClicker(JTable table, int columnMax) {
         this.table = table;
         this.columnMax = columnMax;
-        this.clickedListenerMap = new ConcurrentHashMap<>(columnMax);
+        this.clickedListenerMap = new HashMap<>(columnMax);
 
         table.addMouseListener(this);
     }

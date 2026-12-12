@@ -18,6 +18,9 @@ public final class Versions {
     private static final Pattern RANGE_REGEX = Pattern.compile("([(\\[])(.*),(.*)([)\\]])");
 
     public static Version parse(String text) {
+        if (text == null) {
+            throw new IllegalArgumentException("Version text must not be null");
+        }
         Matcher matcher = VERSION_REGEX.matcher(text.trim());
         if (!matcher.find()) {
             throw new UnsupportedOperationException("Unsupported version format: " + text);
@@ -32,6 +35,9 @@ public final class Versions {
     }
 
     public static VersionRange parseRange(String text) {
+        if (text == null) {
+            throw new IllegalArgumentException("Version range text must not be null");
+        }
         Matcher matcher = RANGE_REGEX.matcher(text.trim());
         if (!matcher.matches()) {
             // 尝试单版本匹配
@@ -43,6 +49,20 @@ public final class Versions {
         Version higherVersion = parse(matcher.group(3));
         boolean higherInclusive = matcher.group(4).equals("]");
         return new VersionRange(lowerVersion, lowerInclusive, higherVersion, higherInclusive, text);
+    }
+
+    /**
+     * 版本范围是否匹配；空范围或格式错误返回 false
+     */
+    public static boolean matchRange(String range, Version version) {
+        if (StringUtils.isBlank(range) || version == null) {
+            return false;
+        }
+        try {
+            return parseRange(range).match(version);
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 
     private static Qualifier parseQualifier(Matcher matcher) {

@@ -11,6 +11,7 @@ import io.github.hdzitao.editstarters.ohub.Gitee;
 import io.github.hdzitao.editstarters.ohub.OHub;
 import io.github.hdzitao.editstarters.version.Version;
 import io.github.hdzitao.editstarters.version.Versions;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -23,7 +24,17 @@ public abstract class EditStartersButtonAction extends AnAction {
     @Override
     public void actionPerformed(@NotNull AnActionEvent e) {
         // 构建系统
-        BuildSystem buildSystem = newBuildSystem(e.getDataContext());
+        BuildSystem buildSystem;
+        try {
+            buildSystem = newBuildSystem(e.getDataContext());
+        } catch (Exception ex) {
+            Messages.showErrorDialog("Failed to read the build file: " + ex.getMessage(), "Edit Starters Error");
+            return;
+        }
+        if (buildSystem == null) {
+            Messages.showErrorDialog("Failed to read the build file.", "Edit Starters Error");
+            return;
+        }
         // 检查Spring boot
         if (!buildSystem.isSpringBootProject()) {
             Messages.showErrorDialog("Not a spring boot project!", "Edit Starters Error");
@@ -31,8 +42,23 @@ public abstract class EditStartersButtonAction extends AnAction {
         }
         // project
         Project project = e.getProject();
+        if (project == null) {
+            Messages.showErrorDialog("Project is not available.", "Edit Starters Error");
+            return;
+        }
         // spring boot version
-        Version version = Versions.parse(buildSystem.getSpringbootDependency().getVersion());
+        String versionText = buildSystem.getSpringbootDependency().getVersion();
+        if (StringUtils.isBlank(versionText)) {
+            Messages.showErrorDialog("Cannot determine the Spring Boot version from the project.", "Edit Starters Error");
+            return;
+        }
+        Version version;
+        try {
+            version = Versions.parse(versionText);
+        } catch (Exception ex) {
+            Messages.showErrorDialog("Unsupported Spring Boot version: " + versionText, "Edit Starters Error");
+            return;
+        }
         // 组装参数
         InitializrRequest request = new InitializrRequest();
         request.setProject(project);
@@ -61,10 +87,7 @@ public abstract class EditStartersButtonAction extends AnAction {
     @Override
     public void update(@NotNull AnActionEvent e) {
         PsiFile data = e.getData(CommonDataKeys.PSI_FILE);
-        if (data != null) {
-            String name = data.getName();
-            e.getPresentation().setEnabled(isMatched(name));
-        }
+        e.getPresentation().setEnabled(data != null && isMatched(data.getName()));
     }
 
     @Override

@@ -169,27 +169,38 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
 
         // Module列表
         moduleList.setModel(new CollectionListModel<>(modules.keySet()));
+        if (!modules.isEmpty()) {
+            moduleList.setSelectedIndex(0);
+            starterTableModel.refresh(modules.values().iterator().next());
+        }
         moduleList.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 searchField.setText("");
                 String name = moduleList.getSelectedValue();
+                if (name == null) {
+                    return;
+                }
                 starterTableModel.refresh(modules.getOrDefault(name, Collections.emptyList()));
             }
         });
 
         // 搜索框
+        searchField.getTextEditor().getEmptyText().setText("Search starters");
         searchField.addDocumentListener(new DocumentAdapter() {
             @Override
             protected void textChanged(@NotNull DocumentEvent e) {
                 String searchKey = searchField.getText().toLowerCase();
                 if (StringUtils.isBlank(searchKey)) {
+                    String name = moduleList.getSelectedValue();
+                    starterTableModel.refresh(name == null
+                            ? allStarters(modules)
+                            : modules.getOrDefault(name, Collections.emptyList()));
                     return;
                 }
                 moduleList.clearSelection();
                 List<Starter> result = modules.values().stream()
                         .flatMap(Collection::stream)
-                        .parallel()
                         .filter(starter -> searchCache.get(starter).contains(searchKey))
                         .collect(Collectors.toList());
                 starterTableModel.refresh(result);
@@ -216,6 +227,12 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
             buildSystem.removeStarters(removeStarters);
         });
         super.doOKAction();
+    }
+
+    private static List<Starter> allStarters(Map<String, List<Starter>> modules) {
+        return modules.values().stream()
+                .flatMap(Collection::stream)
+                .collect(Collectors.toList());
     }
 
     /**

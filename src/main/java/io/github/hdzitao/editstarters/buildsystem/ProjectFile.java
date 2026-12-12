@@ -30,6 +30,11 @@ public abstract class ProjectFile<Psi extends PsiElement> implements EditStarter
     protected abstract Psi findOrCreateDependenciesTag();
 
     /**
+     * 查找 dependencies（不存在时返回 null，不创建）
+     */
+    protected abstract Psi findDependenciesTag();
+
+    /**
      * 查找所有 dependency
      */
     protected abstract List<Dependency> findAllDependencies(Psi dependenciesTag);
@@ -94,11 +99,18 @@ public abstract class ProjectFile<Psi extends PsiElement> implements EditStarter
             return;
         }
 
-        Psi dependenciesTag = findOrCreateDependenciesTag();
+        Psi dependenciesTag = findDependenciesTag();
+        if (dependenciesTag == null) {
+            // 没有 dependencies 标签，所有目标都是间接依赖
+            showIndirectDependencies(dependencies);
+            return;
+        }
+
         // 取已存在的依赖
         Map<String, DependencyElement<?>> extDependencyMap = findAllDependencies(dependenciesTag).stream()
                 .filter(dependency -> dependency instanceof DependencyElement)
-                .collect(Collectors.toMap(Dependency::point, dependency -> (DependencyElement<?>) dependency));
+                .collect(Collectors.toMap(Dependency::point, dependency -> (DependencyElement<?>) dependency,
+                        (first, second) -> first));
         // 非直接依赖项
         List<Starter> indirectDependencies = new ArrayList<>();
         // 遍历删除
@@ -117,11 +129,15 @@ public abstract class ProjectFile<Psi extends PsiElement> implements EditStarter
         }
 
         if (!indirectDependencies.isEmpty()) {
-            Messages.showInfoMessage("Indirect dependencies cannot be deleted:\n" + indirectDependencies.stream()
-                            .map(Starter::toString)
-                            .collect(Collectors.joining("\n")),
-                    "Remove Starters Info");
+            showIndirectDependencies(indirectDependencies);
         }
+    }
+
+    private void showIndirectDependencies(Collection<Starter> indirectDependencies) {
+        Messages.showInfoMessage("Indirect dependencies cannot be deleted:\n" + indirectDependencies.stream()
+                        .map(Starter::toString)
+                        .collect(Collectors.joining("\n")),
+                "Remove Starters Info");
     }
 
     /**

@@ -37,6 +37,11 @@ class BuildGradleKts extends AbstractBuildGradle<KtBlockExpression> {
     }
 
     @Override
+    public KtBlockExpression findDependenciesTag() {
+        return findTopBlock(TAG_DEPENDENCY_MANAGEMENT);
+    }
+
+    @Override
     public List<Dependency> findAllDependencies(KtBlockExpression dependenciesTag) {
         return PsiTreeUtil.getChildrenOfTypeAsList(dependenciesTag, KtCallExpression.class).stream()
                 .map(this::getDependencyGroupArtifact)
@@ -122,9 +127,25 @@ class BuildGradleKts extends AbstractBuildGradle<KtBlockExpression> {
         if (initializer == null) {
             expression = (KtCallExpression) addExpression(buildFile, name + " {\n}");
         } else {
-            expression = Objects.requireNonNull(PsiTreeUtil.findChildOfType(initializer, KtCallExpression.class));
+            expression = PsiTreeUtil.findChildOfType(initializer, KtCallExpression.class);
         }
 
+        return requireLambdaBody(expression, name);
+    }
+
+    /**
+     * 查找顶层闭包（不存在时返回 null，不创建）
+     */
+    private KtBlockExpression findTopBlock(String name) {
+        Pattern regex = callNameRegex(name);
+        Collection<KtScriptInitializer> statements = PsiTreeUtil.findChildrenOfAnyType(buildFile, KtScriptInitializer.class);
+        KtScriptInitializer initializer = ContainerUtil.find(statements,
+                it -> regex.matcher(it.getText()).find());
+        if (initializer == null) {
+            return null;
+        }
+
+        KtCallExpression expression = PsiTreeUtil.findChildOfType(initializer, KtCallExpression.class);
         return getLambdaBodyExpression(expression);
     }
 
@@ -137,17 +158,36 @@ class BuildGradleKts extends AbstractBuildGradle<KtBlockExpression> {
             block = (KtCallExpression) addExpression(psiElement, name + " {\n}");
         }
 
-        return getLambdaBodyExpression(block);
+        return requireLambdaBody(block, name);
     }
 
     /**
      * 获取lambda体
      */
     private static KtBlockExpression getLambdaBodyExpression(KtCallExpression block) {
-        List<KtLambdaArgument> lambdaArguments = block.getLambdaArguments();
-        KtLambdaArgument ktLambdaArgument = lambdaArguments.get(0);
+        if (block == null) {
+            return null;
+        }
+
+        KtLambdaArgument ktLambdaArgument = ContainerUtil.getFirstItem(block.getLambdaArguments());
+        if (ktLambdaArgument == null) {
+            return null;
+        }
+
         KtExpression argumentExpression = ktLambdaArgument.getArgumentExpression();
-        return ((KtLambdaExpression) Objects.requireNonNull(argumentExpression)).getBodyExpression();
+        if (!(argumentExpression instanceof KtLambdaExpression)) {
+            return null;
+        }
+
+        return ((KtLambdaExpression) argumentExpression).getBodyExpression();
+    }
+
+    private static KtBlockExpression requireLambdaBody(KtCallExpression block, String name) {
+        KtBlockExpression body = getLambdaBodyExpression(block);
+        if (body == null) {
+            throw new IllegalStateException("Invalid " + name + " block in build.gradle.kts");
+        }
+        return body;
     }
 
     /**
@@ -192,7 +232,8 @@ class BuildGradleKts extends AbstractBuildGradle<KtBlockExpression> {
                 .filter(argument -> argument.getArgumentName() != null)
                 .collect(Collectors.toMap(
                         argument -> trimQuotation(argument.getArgumentName()),
-                        argument -> trimQuotation(argument.getArgumentExpression())
+                        argument -> trimQuotation(argument.getArgumentExpression()),
+                        (first, second) -> first
                 ));
 
         if (namedArguments.isEmpty()) {

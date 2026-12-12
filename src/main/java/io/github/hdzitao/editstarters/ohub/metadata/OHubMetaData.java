@@ -46,6 +46,6 @@ public class OHubMetaData {
             return false;
         }
 
-        return Versions.parseRange(versionRange).match(version);
+        return Versions.matchRange(versionRange, version);
     }
 }

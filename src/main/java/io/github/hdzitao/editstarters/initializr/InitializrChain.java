@@ -15,6 +15,10 @@ public class InitializrChain {
     }
 
     public void initialize(InitializrRequest request, InitializrResponse response) throws Exception {
+        if (i >= chain.length) {
+            // 责任链结束，没有处理者
+            return;
+        }
         chain[i++].initialize(request, response, this);
     }
 }

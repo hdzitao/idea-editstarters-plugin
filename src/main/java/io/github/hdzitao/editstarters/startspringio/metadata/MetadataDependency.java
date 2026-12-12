@@ -112,7 +112,7 @@ public class MetadataDependency extends Dependency {
         }
 
         Optional<MetadataDependency> findMapping = this.mappings.stream()
-                .filter(mapping -> Versions.parseRange(mapping.compatibilityRange).match(version))
+                .filter(mapping -> Versions.matchRange(mapping.compatibilityRange, version))
                 .findFirst();
         if (!findMapping.isPresent()) {
             return dependency;

@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 从StartSpringIO构建SpringBoot
@@ -36,8 +37,8 @@ public class StartSpringIO2SpringBoot implements SpringBootBuilder<StartSpringIO
                 if (StringUtils.isBlank(starter.getGroupId())) {
                     // 检查坐标
                     infoIterator.remove();
-                } else if ((StringUtils.isNoneBlank(starter.getVersionRange())
-                        && !Versions.parseRange(starter.getVersionRange()).match(version))) {
+                } else if (StringUtils.isNoneBlank(starter.getVersionRange())
+                        && !Versions.matchRange(starter.getVersionRange(), version)) {
                     // 版本范围检查
                     infoIterator.remove();
                 }
@@ -52,23 +53,41 @@ public class StartSpringIO2SpringBoot implements SpringBootBuilder<StartSpringIO
     }
 
     private List<Module> getDeclaredModules(MetadataConfig metadataConfig, Version version) {
+        List<Module> modules = new ArrayList<>();
+        if (metadataConfig == null) {
+            return modules;
+        }
+
         Configuration configuration = metadataConfig.getConfiguration();
         Dependencies dependencies = metadataConfig.getDependencies();
-        Env env = configuration.getEnv();
+        Env env = configuration == null ? null : configuration.getEnv();
+        if (dependencies == null || ContainerUtil.isEmpty(dependencies.getContent())) {
+            return modules;
+        }
 
-        List<Module> modules = new ArrayList<>();
         for (DependenciesContent dependenciesContent : dependencies.getContent()) {
+            if (dependenciesContent == null) {
+                continue;
+            }
+
             Module module = new Module();
             modules.add(module);
 
             module.setName(dependenciesContent.getName());
             module.setValues(new ArrayList<>());
             List<MetadataDependency> dependencyContent = dependenciesContent.getContent();
+            if (ContainerUtil.isEmpty(dependencyContent)) {
+                continue;
+            }
+
             for (MetadataDependency content : dependencyContent) {
-                Starter starter = new Starter();
-                module.getValues().add(starter);
+                if (content == null) {
+                    continue;
+                }
 
                 content = content.resolve(version);
+                Starter starter = new Starter();
+                module.getValues().add(starter);
 
                 starter.setId(content.getId());
                 starter.setName(content.getName());
@@ -81,31 +100,34 @@ public class StartSpringIO2SpringBoot implements SpringBootBuilder<StartSpringIO
                 starter.setScope(content.getScope());
 
                 String bomId = content.getBom();
+                Map<String, MetaDataBom> boms = env == null ? null : env.getBoms();
                 MetaDataBom bom;
-                if (StringUtils.isNoneBlank(bomId) && (bom = env.getBoms().get(bomId)) != null) {
+                if (StringUtils.isNoneBlank(bomId) && boms != null && (bom = boms.get(bomId)) != null) {
                     bom = bom.resolve(version);
 
                     starter.setBom(bom);
 
                     List<String> repositories = bom.getRepositories();
                     if (!ContainerUtil.isEmpty(repositories)) {
-                        for (String rid : repositories) {
-                            MetadataRepository repository = env.getRepositories().get(rid);
-
-                            repository = repository.resolve();
-
-                            starter.addRepository(rid, repository);
+                        Map<String, MetadataRepository> repositoryMap = env.getRepositories();
+                        if (repositoryMap != null) {
+                            for (String rid : repositories) {
+                                MetadataRepository repository = repositoryMap.get(rid);
+                                if (repository != null) {
+                                    starter.addRepository(rid, repository.resolve());
+                                }
+                            }
                         }
                     }
                 }
 
                 String repositoryId = content.getRepository();
                 if (StringUtils.isNoneBlank(repositoryId)) {
-                    MetadataRepository repository = env.getRepositories().get(repositoryId);
-
-                    repository = repository.resolve();
-
-                    starter.addRepository(repositoryId, repository);
+                    Map<String, MetadataRepository> repositoryMap = env == null ? null : env.getRepositories();
+                    MetadataRepository repository = repositoryMap == null ? null : repositoryMap.get(repositoryId);
+                    if (repository != null) {
+                        starter.addRepository(repositoryId, repository.resolve());
+                    }
                 }
             }
         }

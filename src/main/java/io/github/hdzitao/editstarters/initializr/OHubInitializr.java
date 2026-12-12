@@ -2,7 +2,6 @@ package io.github.hdzitao.editstarters.initializr;
 
 import com.google.gson.Gson;
 import com.intellij.util.io.HttpRequests;
-import io.github.hdzitao.editstarters.cache.InitializrCache;
 import io.github.hdzitao.editstarters.ohub.OHub;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubBootVersion;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubMetaData;
@@ -11,6 +10,7 @@ import io.github.hdzitao.editstarters.startspringio.StartSpringIO;
 import io.github.hdzitao.editstarters.startspringio.StartSpringIO2SpringBoot;
 import io.github.hdzitao.editstarters.startspringio.metadata.MetadataConfig;
 import io.github.hdzitao.editstarters.version.Version;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 旧版本初始化
@@ -31,28 +31,34 @@ public class OHubInitializr implements Initializr {
             return;
         }
 
-        response.setEnableOHub(true);
-        response.setOHub(oHub);
-
         // 初始化旧版本配置
         String metadataMapUrl = oHub.getMetadataMapUrl();
         OHubBootVersion oHubBootVersion = HttpRequests.request(metadataMapUrl).connect(req ->
                 gson.fromJson(req.readString(), OHubBootVersion.class));
-        OHubMetaData oHubMetaData = oHubBootVersion.match(version);
-        if (oHubMetaData == null) {
+        if (oHubBootVersion == null) {
             chain.initialize(request, response);
             return;
         }
+
+        OHubMetaData oHubMetaData = oHubBootVersion.match(version);
+        if (oHubMetaData == null || StringUtils.isBlank(oHubMetaData.getMetadataConfig())) {
+            chain.initialize(request, response);
+            return;
+        }
+
         // 获取旧版本metadata
         String metadataUrl = oHub.getMetadataUrl(oHubMetaData.getMetadataConfig());
         MetadataConfig metadata = HttpRequests.request(metadataUrl).connect(req ->
                 gson.fromJson(req.readString(), MetadataConfig.class));
+        if (metadata == null) {
+            chain.initialize(request, response);
+            return;
+        }
+
         // 使用startspringio解析
         StartSpringIO startSpringIO = new StartSpringIO(version, metadata);
         response.setSpringBoot(springIO2SpringBoot.buildSpringBoot(startSpringIO));
-
-        // 缓存
-        InitializrCache initializrCache = InitializrCache.getInstance(request.getProject());
-        initializrCache.putOHubName(oHub.getName());
+        response.setEnableOHub(true);
+        response.setOHub(oHub);
     }
 }

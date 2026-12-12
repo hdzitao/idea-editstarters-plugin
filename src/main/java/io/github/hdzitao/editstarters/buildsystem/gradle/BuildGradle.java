@@ -43,6 +43,16 @@ public class BuildGradle extends AbstractBuildGradle<GrClosableBlock> {
     }
 
     @Override
+    public GrClosableBlock findDependenciesTag() {
+        GrMethodCall call = findMethod(buildFile, TAG_DEPENDENCY_MANAGEMENT);
+        if (call == null) {
+            return null;
+        }
+        GrClosableBlock[] closureArguments = call.getClosureArguments();
+        return ArrayUtils.isEmpty(closureArguments) ? null : closureArguments[0];
+    }
+
+    @Override
     public List<Dependency> findAllDependencies(GrClosableBlock dependenciesTag) {
         return PsiTreeUtil.getChildrenOfTypeAsList(dependenciesTag, GrMethodCall.class).stream()
                 .map(this::getDependencyGroupArtifact)
@@ -124,6 +134,9 @@ public class BuildGradle extends AbstractBuildGradle<GrClosableBlock> {
         }
 
         GrClosableBlock[] closureArguments = closure.getClosureArguments();
+        if (ArrayUtils.isEmpty(closureArguments)) {
+            throw new IllegalStateException("Invalid " + name + " block in build.gradle");
+        }
         return closureArguments[0];
     }
 
@@ -160,7 +173,8 @@ public class BuildGradle extends AbstractBuildGradle<GrClosableBlock> {
     private DependencyElement<GrMethodCall> getDependencyGroupArtifact(GrMethodCall call) {
         Map<String, String> namedArguments = Arrays.stream(call.getNamedArguments()).collect(Collectors.toMap(
                 argument -> trimQuotation(argument.getLabel()),
-                argument -> trimQuotation(argument.getExpression())
+                argument -> trimQuotation(argument.getExpression()),
+                (first, second) -> first
         ));
 
         if (namedArguments.isEmpty()) {

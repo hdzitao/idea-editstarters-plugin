@@ -1,7 +1,7 @@
 package io.github.hdzitao.editstarters.ui.swing;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 通用table set/get value
@@ -30,8 +30,8 @@ public class TableValue {
     public TableValue(int columnMax) {
         this.columnMax = columnMax;
 
-        this.setterMap = new ConcurrentHashMap<>(columnMax);
-        this.getterMap = new ConcurrentHashMap<>(columnMax);
+        this.setterMap = new HashMap<>(columnMax);
+        this.getterMap = new HashMap<>(columnMax);
     }
 
     /**

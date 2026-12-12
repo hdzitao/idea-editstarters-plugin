@@ -40,7 +40,7 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 
 ### 数据源责任链（`initializr/`）
 `EditStartersButtonAction` 组链：`CacheInitializr` → `StartSpringInitializr` → `OHubInitializr`（`InitializrChain` 是手写责任链，每个成员自行决定处理或下传）。
-- **缓存永不过期**（国内网络慢的妥协）：`CacheInitializr` 命中即返回，未命中才下传并回写 `InitializrCache`（projectService，JSON 持久化在项目里）。想拿最新数据需在 UI 取消勾选 cached 选项。
+- **缓存永不过期**（国内网络慢的妥协）：`CacheInitializr` 命中即返回，未命中才下传并回写 `InitializrCache`（projectService，JSON 持久化在项目里）。缓存键包含 URL、Boot 版本和实际使用的 OHub；想拿最新数据需在 UI 取消勾选 cached 选项。
 - `StartSpringInitializr` 同步请求 start.spring.io 的 metadata（Gson 解析），版本不匹配则下传。
 - `OHubInitializr` 处理 start.spring.io 已下架的旧 Boot 版本。
 
@@ -66,5 +66,5 @@ start.spring.io 升级后不再保留旧版本 metadata，本项目把旧版本 
 - 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 5.0.0）。
 - 发版：改 `gradle.properties` 的 `PROJECT_VERSION`，`patchPluginXml` 会按 `build.gradle` 的 `pluginConfiguration` 写入 sinceBuild/untilBuild，并从 `CHANGELOG.md` 生成 changeNotes。
 - 拉取 metadata 是**同步** `HttpRequests` 网络调用，改动时注意不要在 EDT 上长时间阻塞。
-- `InitializrChain` 用 `chain[i++]` 推进，非线程安全，设计上每次请求只调用一次。
+- `InitializrChain` 用 `chain[i++]` 推进，非线程安全，设计上每次请求只调用一次；链尾安全返回，无结果时由 `InitializrDialog` 提示。
 - 仓库包含 `build/`（构建产物）和 `.idea/`，改动前注意区分。

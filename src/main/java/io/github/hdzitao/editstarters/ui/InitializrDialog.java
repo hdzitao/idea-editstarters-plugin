@@ -11,6 +11,7 @@ import io.github.hdzitao.editstarters.cache.InitializrCache;
 import io.github.hdzitao.editstarters.initializr.InitializrRequest;
 import io.github.hdzitao.editstarters.initializr.InitializrResponse;
 import io.github.hdzitao.editstarters.ohub.OHub;
+import io.github.hdzitao.editstarters.springboot.SpringBoot;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
@@ -87,7 +88,7 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
     @Override
     protected void doOKAction() {
         String url = urlInput.getText();
-        if (StringUtils.isNoneBlank(url) && urlCheck.matcher(url).find()) {
+        if (StringUtils.isNotBlank(url) && urlCheck.matcher(url).matches()) {
             request.setUrl(url);
             request.setEnableCache(enableCacheCheckBox.isSelected());
             request.setSelectedOHub((OHub) oHubComboBox.getSelectedItem());
@@ -117,6 +118,13 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
             }, "Loading " + request.getUrl(), true, request.getProject());
         } catch (Exception ignore) {
             Messages.showErrorDialog("Initialization failed, please check the URL and network. If you confirm that there is no problem, please contact HdziTao.", "Initializr Chain Error");
+            return;
+        }
+
+        SpringBoot springBoot = response.getSpringBoot();
+        if (springBoot == null || springBoot.getModules().isEmpty()) {
+            Messages.showErrorDialog("No Spring Boot metadata found for version " + request.getVersion().getOriginalText()
+                    + ". Please check the URL or select an OHub source.", "Initializr Error");
             return;
         }
 

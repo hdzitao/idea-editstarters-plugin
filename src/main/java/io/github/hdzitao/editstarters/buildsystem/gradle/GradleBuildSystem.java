@@ -16,7 +16,6 @@ import org.jetbrains.plugins.gradle.util.GradleConstants;
 import org.jetbrains.plugins.groovy.lang.psi.GroovyFile;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -34,8 +33,11 @@ public class GradleBuildSystem extends BuildSystem {
      * 根据文件名构建gradle build system
      */
     public static GradleBuildSystem from(DataContext context) {
-        PsiFile psiFile = Objects.requireNonNull(context.getData(CommonDataKeys.PSI_FILE));
-        Project project = Objects.requireNonNull(context.getData(CommonDataKeys.PROJECT));
+        PsiFile psiFile = context.getData(CommonDataKeys.PSI_FILE);
+        Project project = context.getData(CommonDataKeys.PROJECT);
+        if (psiFile == null || project == null) {
+            throw new IllegalStateException("Project is not available.");
+        }
 
         String name = psiFile.getName();
         AbstractBuildGradle<?> buildGradle = switch (name) {
@@ -44,10 +46,17 @@ public class GradleBuildSystem extends BuildSystem {
             default -> throw new UnsupportedOperationException("Not support extension!");
         };
 
-        DataNode<ProjectData> projectData = Objects.requireNonNull(ExternalSystemApiUtil.findProjectNode(
+        String basePath = project.getBasePath();
+        if (basePath == null) {
+            throw new IllegalStateException("Project base path is not available.");
+        }
+        DataNode<ProjectData> projectData = ExternalSystemApiUtil.findProjectNode(
                 project,
                 GradleConstants.SYSTEM_ID,
-                Objects.requireNonNull(project.getBasePath())));
+                basePath);
+        if (projectData == null) {
+            throw new IllegalStateException("Gradle project model is not available. Please reload the Gradle project.");
+        }
         List<Dependency> dependencies = projectData.getChildren().stream()
                 .filter(node -> ProjectKeys.LIBRARY.equals(node.getKey()))
                 .map(node -> (LibraryData) node.getData())

@@ -51,6 +51,11 @@ public class PomXml extends ProjectFile<XmlTag> {
     }
 
     @Override
+    public XmlTag findDependenciesTag() {
+        return rootTag.findFirstSubTag(TAG_DEPENDENCIES);
+    }
+
+    @Override
     public List<Dependency> findAllDependencies(XmlTag dependenciesTag) {
         return Arrays.stream(dependenciesTag.findSubTags(TAG_DEPENDENCY))
                 .map(tag -> new DependencyElement<>(getTagText(tag, TAG_GROUP_ID), getTagText(tag, TAG_ARTIFACT_ID), tag))

@@ -93,31 +93,47 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
 
     /**
      * 获取缓存
+     *
+     * @param selectedOHubName 当前选择的 OHub 名称；通用数据对任意选择都有效，OHub 数据只在同名时有效
      */
-    public SpringBoot getSpringBoot(String url, String version) {
+    public SpringBoot getSpringBoot(String url, String version, String selectedOHubName) {
         // 检查缓存
-        if (enable()
-                && Objects.equals(url, state.url)
-                && Objects.equals(version, state.version)
-                && state.springBoot != null) {
+        if (!enable()
+                || !Objects.equals(url, state.url)
+                || !Objects.equals(version, state.version)
+                || state.springBoot == null) {
+            return null;
+        }
+
+        // 非 OHub 数据对所有 OHub 选择都有效
+        if (state.oHub == null) {
             return state.springBoot;
         }
 
-        return null;
+        // OHub 数据只在选择同一 OHub 时有效
+        return Objects.equals(state.oHub, selectedOHubName) ? state.springBoot : null;
     }
 
     /**
      * 更新缓存
      */
-    public void putSpringBoot(String url, String version, SpringBoot project) {
+    public void putSpringBoot(String url, String version, String oHubName, SpringBoot project) {
         if (!enable()) {
             state = new State();
         }
 
         state.url = url;
         state.version = version;
+        state.oHub = oHubName;
         state.springBoot = project;
         state.updateTime = System.currentTimeMillis();
+    }
+
+    /**
+     * 当前缓存是否来自 OHub
+     */
+    public boolean isOHubCache() {
+        return enable() && StringUtils.isNotBlank(state.oHub);
     }
 
     /**
@@ -151,13 +167,6 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
         }
 
         return GitHub.NAME;
-    }
-
-    /**
-     * 缓存oHub
-     */
-    public void putOHubName(String oHubName) {
-        state.oHub = oHubName;
     }
 
     @Nullable
