@@ -1,17 +1,35 @@
 package io.github.hdzitao.editstarters.startspringio.metadata;
 
 import com.google.gson.annotations.SerializedName;
-import io.github.hdzitao.editstarters.dependency.Repository;
 
 /**
  * configuration.env.repositories
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
-public class MetadataRepository extends Repository {
+public class MetadataRepository {
+    private String name;
+    private String url;
+
     @SerializedName(value = "snapshotEnabled", alternate = "snapshotsEnabled")
     private boolean snapshotEnabled = false;
     private boolean releasesEnabled;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
 
     public boolean isSnapshotEnabled() {
         return snapshotEnabled;
@@ -27,20 +45,5 @@ public class MetadataRepository extends Repository {
 
     public void setReleasesEnabled(boolean releasesEnabled) {
         this.releasesEnabled = releasesEnabled;
-    }
-
-    /**
-     * 根据版本处理
-     */
-    public MetadataRepository resolve() {
-        MetadataRepository repository = new MetadataRepository();
-        repository.name = this.name;
-        repository.url = this.url;
-        repository.snapshot = this.snapshotEnabled;
-
-        repository.snapshotEnabled = this.snapshotEnabled;
-        repository.releasesEnabled = this.releasesEnabled;
-
-        return repository;
     }
 }

@@ -1,24 +1,22 @@
 package io.github.hdzitao.editstarters.startspringio.metadata;
 
-import com.intellij.util.containers.ContainerUtil;
-import io.github.hdzitao.editstarters.dependency.Dependency;
-import io.github.hdzitao.editstarters.version.Version;
-import io.github.hdzitao.editstarters.version.Versions;
-import org.apache.commons.lang3.StringUtils;
-
 import java.util.List;
-import java.util.Optional;
 
 /**
  * dependencies.content.content
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
-public class MetadataDependency extends Dependency {
+public class MetadataDependency {
     private String id;
     private String name;
     private String description;
-    private List<Link> links;
+
+    private String groupId;
+    private String artifactId;
+    private String version;
+    private String scope;
+
     private String compatibilityRange;
     private String bom;
     private String repository;
@@ -48,12 +46,36 @@ public class MetadataDependency extends Dependency {
         this.description = description;
     }
 
-    public List<Link> getLinks() {
-        return links;
+    public String getGroupId() {
+        return groupId;
     }
 
-    public void setLinks(List<Link> links) {
-        this.links = links;
+    public void setGroupId(String groupId) {
+        this.groupId = groupId;
+    }
+
+    public String getArtifactId() {
+        return artifactId;
+    }
+
+    public void setArtifactId(String artifactId) {
+        this.artifactId = artifactId;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
+    }
+
+    public String getScope() {
+        return scope;
+    }
+
+    public void setScope(String scope) {
+        this.scope = scope;
     }
 
     public String getCompatibilityRange() {
@@ -86,55 +108,5 @@ public class MetadataDependency extends Dependency {
 
     public void setMappings(List<MetadataDependency> mappings) {
         this.mappings = mappings;
-    }
-
-    /**
-     * 根据版本处理
-     */
-    public MetadataDependency resolve(Version version) {
-        MetadataDependency dependency = new MetadataDependency();
-
-        dependency.id = this.id;
-        dependency.name = this.name;
-        dependency.description = this.description;
-        dependency.compatibilityRange = this.compatibilityRange;
-
-        dependency.groupId = this.groupId;
-        dependency.artifactId = this.artifactId;
-        dependency.version = this.version;
-        dependency.scope = this.scope;
-
-        dependency.bom = this.bom;
-        dependency.repository = this.repository;
-
-        if (ContainerUtil.isEmpty(this.mappings)) {
-            return dependency;
-        }
-
-        Optional<MetadataDependency> findMapping = this.mappings.stream()
-                .filter(mapping -> Versions.matchRange(mapping.compatibilityRange, version))
-                .findFirst();
-        if (!findMapping.isPresent()) {
-            return dependency;
-        }
-
-        MetadataDependency mapping = findMapping.get();
-        if (StringUtils.isNoneBlank(mapping.groupId)) {
-            dependency.groupId = mapping.groupId;
-        }
-        if (StringUtils.isNoneBlank(mapping.artifactId)) {
-            dependency.artifactId = mapping.artifactId;
-        }
-        if (StringUtils.isNoneBlank(mapping.version)) {
-            dependency.version = mapping.version;
-        }
-        if (StringUtils.isNoneBlank(mapping.bom)) {
-            dependency.bom = mapping.bom;
-        }
-        if (StringUtils.isNoneBlank(mapping.repository)) {
-            dependency.repository = mapping.repository;
-        }
-
-        return dependency;
     }
 }

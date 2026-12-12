@@ -1,24 +1,45 @@
 package io.github.hdzitao.editstarters.startspringio.metadata;
 
-import com.intellij.util.containers.ContainerUtil;
-import io.github.hdzitao.editstarters.dependency.Bom;
-import io.github.hdzitao.editstarters.version.Version;
-import io.github.hdzitao.editstarters.version.Versions;
-import org.apache.commons.lang3.StringUtils;
-
 import java.util.List;
-import java.util.Optional;
 
 /**
  * configuration.env.boms
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
-public class MetaDataBom extends Bom {
+public class MetaDataBom {
+    private String groupId;
+    private String artifactId;
+    private String version;
+
     private List<String> repositories;
     private List<MetaDataBom> mappings;
     // mapping 字段
     private String compatibilityRange;
+
+    public String getGroupId() {
+        return groupId;
+    }
+
+    public void setGroupId(String groupId) {
+        this.groupId = groupId;
+    }
+
+    public String getArtifactId() {
+        return artifactId;
+    }
+
+    public void setArtifactId(String artifactId) {
+        this.artifactId = artifactId;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public void setVersion(String version) {
+        this.version = version;
+    }
 
     public List<String> getRepositories() {
         return repositories;
@@ -42,43 +63,5 @@ public class MetaDataBom extends Bom {
 
     public void setCompatibilityRange(String compatibilityRange) {
         this.compatibilityRange = compatibilityRange;
-    }
-
-    /**
-     * 根据版本处理
-     */
-    public MetaDataBom resolve(Version version) {
-        MetaDataBom bom = new MetaDataBom();
-        bom.groupId = this.groupId;
-        bom.artifactId = this.artifactId;
-        bom.version = this.version;
-        bom.repositories = this.repositories;
-
-        if (ContainerUtil.isEmpty(this.mappings)) {
-            return bom;
-        }
-
-        Optional<MetaDataBom> findMapping = this.mappings.stream()
-                .filter(mapping -> Versions.matchRange(mapping.compatibilityRange, version))
-                .findFirst();
-        if (!findMapping.isPresent()) {
-            return bom;
-        }
-
-        MetaDataBom mapping = findMapping.get();
-        if (StringUtils.isNoneBlank(mapping.groupId)) {
-            bom.groupId = mapping.groupId;
-        }
-        if (StringUtils.isNoneBlank(mapping.artifactId)) {
-            bom.artifactId = mapping.artifactId;
-        }
-        if (StringUtils.isNoneBlank(mapping.version)) {
-            bom.version = mapping.version;
-        }
-        if (!ContainerUtil.isEmpty(mapping.repositories)) {
-            bom.repositories = mapping.repositories;
-        }
-
-        return bom;
     }
 }
