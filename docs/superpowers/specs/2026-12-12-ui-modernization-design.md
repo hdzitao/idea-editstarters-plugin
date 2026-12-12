@@ -53,6 +53,14 @@
 - 标准按钮会改变底部布局高度，属预期外观变化。
 - 两段式对话框中第二个对话框在第一个关闭后打开，模态行为正常。
 
+## 实现结果（2026-12-12）
+
+- 两个对话框已迁移到 `DialogWrapper`，表单自定义 OK/Cancel 已移除，改用标准按钮。
+- `compileJava --rerun-tasks` 通过，无弃用警告。
+- `buildPlugin` 与 `verifyPluginStructure` 通过。
+- Plugin Verifier 对 IU-263.8311.190 结果为 **Compatible**。
+- `runIde` 手动冒烟测试待执行（需图形环境）。
+
 ## 验证
 
 1. `./gradlew compileJava --rerun-tasks` 无错误、无弃用警告。

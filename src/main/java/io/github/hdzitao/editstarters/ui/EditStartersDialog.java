@@ -1,6 +1,8 @@
 package io.github.hdzitao.editstarters.ui;
 
 import com.intellij.openapi.command.WriteCommandAction;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.CollectionListModel;
 import com.intellij.ui.DocumentAdapter;
@@ -24,25 +26,23 @@ import io.github.hdzitao.editstarters.ui.swing.WarpEditorKit;
 import io.github.hdzitao.editstarters.version.Version;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
-import java.awt.event.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE;
-
 /**
  * EditStarters UI
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
-public class EditStartersDialog implements FlowDialog {
+public class EditStartersDialog extends DialogWrapper implements FlowDialog {
     private JPanel root;
-    private JButton buttonOK;
-    private JButton buttonCancel;
     private JComboBox<Version> versionComboBox;
     private JBList<String> moduleList;
     private JBTable starterList;
@@ -52,7 +52,9 @@ public class EditStartersDialog implements FlowDialog {
     private JTextPane descPane;
     private JTextField pointTextField;
     private JBTable selectedList;
-    private final JFrame frame;
+
+    private final Project project;
+    private final BuildSystem buildSystem;
 
     // 添加/删除的starters
     private final List<Dependency> existDependencies;
@@ -69,8 +71,9 @@ public class EditStartersDialog implements FlowDialog {
             (starter.getGroupId() + ":" + starter.getArtifactId() + "\t" + starter.getName()).toLowerCase());
 
     public EditStartersDialog(InitializrRequest request, InitializrResponse response) {
-        frame = new JFrame("Edit Starters");
-        frame.setContentPane(root);
+        super(request.getProject(), true);
+        this.project = request.getProject();
+        setTitle("Edit Starters");
 
         // 是否使用缓存
         if (response.isEnableCache()) {
@@ -100,40 +103,16 @@ public class EditStartersDialog implements FlowDialog {
 
         // boot版本选框
         versionComboBox.setModel(new CollectionComboBoxModel<>(
-//                springBoot.getVersion().getValues().stream().map(InitializrVersion.Value::getId).collect(Collectors.toList()),
                 Collections.singletonList(springBoot.getVersion()),
                 springBoot.getVersion()
         ));
         versionComboBox.setEnabled(false);
 
-        // 取消按钮
-        buttonCancel.addActionListener(e -> onCancel());
-        // 点击 X 时调用 onCancel()
-        frame.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        frame.addWindowListener(new WindowAdapter() {
-            public void windowClosing(WindowEvent e) {
-                onCancel();
-            }
-        });
-        // 遇到 ESCAPE 时调用 onCancel()
-        root.registerKeyboardAction(e -> onCancel(),
-                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-
         // build system
-        BuildSystem buildSystem = request.getBuildSystem();
+        buildSystem = request.getBuildSystem();
 
         // 已经存在的依赖
         existDependencies = buildSystem.getDependencies();
-
-        // ok按钮
-        frame.getRootPane().setDefaultButton(buttonOK);
-        buttonOK.addActionListener(e -> {
-            WriteCommandAction.runWriteCommandAction(request.getProject(), () -> {
-                buildSystem.addStarters(addStarters);
-                buildSystem.removeStarters(removeStarters);
-            });
-            frame.dispose();
-        });
 
         // 显示详细信息
         descPane.setEditorKit(new WarpEditorKit());
@@ -216,6 +195,27 @@ public class EditStartersDialog implements FlowDialog {
                 starterTableModel.refresh(result);
             }
         });
+
+        init();
+    }
+
+    @Override
+    protected JComponent createCenterPanel() {
+        return root;
+    }
+
+    @Override
+    public @Nullable JComponent getPreferredFocusedComponent() {
+        return searchField;
+    }
+
+    @Override
+    protected void doOKAction() {
+        WriteCommandAction.runWriteCommandAction(project, () -> {
+            buildSystem.addStarters(addStarters);
+            buildSystem.removeStarters(removeStarters);
+        });
+        super.doOKAction();
     }
 
     /**
@@ -242,16 +242,5 @@ public class EditStartersDialog implements FlowDialog {
             // 不存在,不添加
             addStarters.remove(starter);
         }
-    }
-
-    private void onCancel() {
-        frame.dispose();
-    }
-
-    @Override
-    public void show() {
-        frame.pack();
-        frame.setLocationRelativeTo(null); // 中间显示
-        frame.setVisible(true);
     }
 }

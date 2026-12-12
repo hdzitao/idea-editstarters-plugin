@@ -58,7 +58,7 @@ start.spring.io 升级后不再保留旧版本 metadata，本项目把旧版本 
 - Gradle 按文件名选变体：`build.gradle` → Groovy `BuildGradle`，`build.gradle.kts` → Kotlin `BuildGradleKts`。
 
 ### UI
-- v4.0.0 重构后对话框走 `FlowDialog` 接口；`EditStartersDialog` 用**普通 JFrame**（非 DialogWrapper）。
+- 对话框基于 `DialogWrapper` 并实现 `FlowDialog` 接口；使用标准 OK/Cancel，`InitializrDialog` 负责 URL 校验与初始化链，`EditStartersDialog` 负责 starter 增删。
 - 增删通过 diff 集合 `addStarters`/`removeStarters`，与「已存在依赖」（`existDependencies`）互斥判断。
 
 ## 备注 / 易踩坑
