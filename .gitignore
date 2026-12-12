@@ -1,4 +1,5 @@
 /.gradle
 /.idea
 /build
+/.intellijPlatform
 /**/.DS_Store

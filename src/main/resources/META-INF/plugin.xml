@@ -3,11 +3,8 @@
     <name>EditStarters</name>
     <vendor email="taojinhou@qq.com" url="https://github.com/hdzitao">HdziTao</vendor>
 
-    <description><![CDATA[
-    <p>添加修改spring boot starter.</p>
-    <p/>
-    <p>Add or modify spring boot starters.</p>
-    ]]></description>
+    <description><![CDATA[Add or modify Spring Boot starters in IntelliJ IDEA.
+    <p>在 IDEA 中添加或修改 Spring Boot starter。</p>]]></description>
 
     <!-- please see http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/plugin_compatibility.html
          on how to target different products -->
@@ -24,6 +21,10 @@
     <extensions defaultExtensionNs="com.intellij">
         <!-- Add your extensions here -->
         <projectService serviceImplementation="io.github.hdzitao.editstarters.cache.InitializrCache"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="org.jetbrains.kotlin">
+        <supportsKotlinPluginMode supportsK2="true"/>
     </extensions>
 
     <actions>
