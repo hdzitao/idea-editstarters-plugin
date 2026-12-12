@@ -24,6 +24,7 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = PROJECT_COMPATIBILITY.toInteger()
+    options.compilerArgs << '-Xlint:deprecation'
 }
 
 dependencies {
@@ -55,6 +56,17 @@ intellijPlatform {
                     changelog.get(PROJECT_VERSION as String),
                     org.jetbrains.changelog.Changelog.OutputType.HTML
             ) + '\n<a href="https://github.com/hdzitao/idea-editstarters-plugin">GitHub</a>'
+        }
+    }
+
+    pluginVerification {
+        ides {
+            def localIde = project.providers.gradleProperty('ideLocalPath')
+            if (localIde.isPresent()) {
+                local(localIde.get())
+            } else {
+                recommended()
+            }
         }
     }
 }
