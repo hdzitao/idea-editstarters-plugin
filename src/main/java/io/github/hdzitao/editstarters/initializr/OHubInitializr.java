@@ -8,6 +8,7 @@ import io.github.hdzitao.editstarters.startspringio.MetadataMapper;
 import io.github.hdzitao.editstarters.startspringio.metadata.MetadataConfig;
 import io.github.hdzitao.editstarters.version.Version;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 
@@ -18,13 +19,11 @@ import java.io.IOException;
  */
 public class OHubInitializr implements Initializr {
     @Override
-    public void initialize(InitializrRequest request, InitializrResponse response, InitializrChain chain) throws Exception {
+    public @Nullable InitializrResult initialize(InitializrRequest request) throws InitializrException {
         Version version = request.getVersion();
         OHub oHub = request.getSelectedOHub();
-
         if (oHub == null) {
-            chain.initialize(request, response);
-            return;
+            return null;
         }
 
         // 初始化旧版本配置
@@ -33,17 +32,15 @@ public class OHubInitializr implements Initializr {
         try {
             oHubBootVersion = JsonHttp.get(metadataMapUrl, OHubBootVersion.class);
         } catch (IOException e) {
-            throw new IOException("Failed to load OHub metadata map: " + metadataMapUrl, e);
+            throw new InitializrException("Failed to load OHub metadata map: " + metadataMapUrl, e);
         }
         if (oHubBootVersion == null) {
-            chain.initialize(request, response);
-            return;
+            return null;
         }
 
         OHubMetaData oHubMetaData = oHubBootVersion.match(version);
         if (oHubMetaData == null || StringUtils.isBlank(oHubMetaData.getMetadataConfig())) {
-            chain.initialize(request, response);
-            return;
+            return null;
         }
 
         // 获取旧版本metadata
@@ -52,16 +49,13 @@ public class OHubInitializr implements Initializr {
         try {
             metadata = JsonHttp.get(metadataUrl, MetadataConfig.class);
         } catch (IOException e) {
-            throw new IOException("Failed to load OHub metadata: " + metadataUrl, e);
+            throw new InitializrException("Failed to load OHub metadata: " + metadataUrl, e);
         }
         if (metadata == null) {
-            chain.initialize(request, response);
-            return;
+            return null;
         }
 
         // 使用start.spring.io的 metadata 结构解析
-        response.setSpringBoot(new MetadataMapper(version).map(metadata));
-        response.setEnableOHub(true);
-        response.setOHub(oHub);
+        return new InitializrResult(new MetadataMapper(version).map(metadata), oHub, false, 0L);
     }
 }

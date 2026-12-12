@@ -82,6 +82,12 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
     public static class SpringBootConverter extends JSONConverter<SpringBoot> {
     }
 
+    /**
+     * 缓存命中结果
+     */
+    public record CachedMetadata(SpringBoot springBoot, @Nullable String oHubName, long updateTime) {
+    }
+
     private State state;
 
     /**
@@ -96,7 +102,7 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
      *
      * @param selectedOHubName 当前选择的 OHub 名称；通用数据对任意选择都有效，OHub 数据只在同名时有效
      */
-    public SpringBoot getSpringBoot(String url, String version, String selectedOHubName) {
+    public @Nullable CachedMetadata get(String url, String version, @Nullable String selectedOHubName) {
         // 检查缓存
         if (!enable()
                 || !Objects.equals(url, state.url)
@@ -107,17 +113,19 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
 
         // 非 OHub 数据对所有 OHub 选择都有效
         if (state.oHub == null) {
-            return state.springBoot;
+            return new CachedMetadata(state.springBoot, null, state.updateTime);
         }
 
         // OHub 数据只在选择同一 OHub 时有效
-        return Objects.equals(state.oHub, selectedOHubName) ? state.springBoot : null;
+        return Objects.equals(state.oHub, selectedOHubName)
+                ? new CachedMetadata(state.springBoot, state.oHub, state.updateTime)
+                : null;
     }
 
     /**
      * 更新缓存
      */
-    public void putSpringBoot(String url, String version, String oHubName, SpringBoot project) {
+    public void put(String url, String version, @Nullable String oHubName, SpringBoot springBoot) {
         if (!enable()) {
             state = new State();
         }
@@ -125,15 +133,8 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
         state.url = url;
         state.version = version;
         state.oHub = oHubName;
-        state.springBoot = project;
+        state.springBoot = springBoot;
         state.updateTime = System.currentTimeMillis();
-    }
-
-    /**
-     * 当前缓存是否来自 OHub
-     */
-    public boolean isOHubCache() {
-        return enable() && StringUtils.isNotBlank(state.oHub);
     }
 
     /**

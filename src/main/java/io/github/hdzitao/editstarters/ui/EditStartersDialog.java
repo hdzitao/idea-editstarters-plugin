@@ -15,7 +15,7 @@ import io.github.hdzitao.editstarters.cache.MemoryCache;
 import io.github.hdzitao.editstarters.dependency.Dependency;
 import io.github.hdzitao.editstarters.dependency.Points;
 import io.github.hdzitao.editstarters.initializr.InitializrRequest;
-import io.github.hdzitao.editstarters.initializr.InitializrResponse;
+import io.github.hdzitao.editstarters.initializr.InitializrResult;
 import io.github.hdzitao.editstarters.springboot.Module;
 import io.github.hdzitao.editstarters.springboot.SpringBoot;
 import io.github.hdzitao.editstarters.springboot.Starter;
@@ -70,36 +70,36 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
     private final MemoryCache<Starter, String> searchCache = new MemoryCache<>(starter ->
             (starter.getGroupId() + ":" + starter.getArtifactId() + "\t" + starter.getName()).toLowerCase());
 
-    public EditStartersDialog(InitializrRequest request, InitializrResponse response) {
+    public EditStartersDialog(InitializrRequest request, InitializrResult result) {
         super(request.getProject(), true);
         this.project = request.getProject();
         setTitle("Edit Starters");
 
         // 是否使用缓存
-        if (response.isEnableCache()) {
+        if (result.isFromCache()) {
             cachedBox.setSelected(true);
             cachedBox.addMouseMotionListener(new MouseAdapter() {
                 @Override
                 public void mouseMoved(MouseEvent e) {
                     cachedBox.setToolTipText(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-                            .format(new Date(response.getCacheUpdateTime())));
+                            .format(new Date(result.getCacheUpdateTime())));
                 }
             });
         }
 
         // 是否启用Ohub
-        if (response.isEnableOHub()) {
+        if (result.hasOHub()) {
             oHubBox.setSelected(true);
             oHubBox.addMouseMotionListener(new MouseAdapter() {
                 @Override
                 public void mouseMoved(MouseEvent e) {
-                    oHubBox.setToolTipText(response.getOHub().getName());
+                    oHubBox.setToolTipText(result.getOHub().getName());
                 }
             });
         }
 
         // spring boot
-        SpringBoot springBoot = response.getSpringBoot();
+        SpringBoot springBoot = result.getSpringBoot();
 
         // boot版本选框
         versionComboBox.setModel(new CollectionComboBoxModel<>(

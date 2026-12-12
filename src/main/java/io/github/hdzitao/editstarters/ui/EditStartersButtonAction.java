@@ -63,17 +63,9 @@ public abstract class EditStartersButtonAction extends AnAction {
         request.setBuildSystem(buildSystem);
         request.setVersion(version);
         request.setSupportedOHubs(OHub.defaults());
-        request.setChain(new InitializrChain(
-                new CacheInitializr(),
-                new StartSpringInitializr(),
-                new OHubInitializr()
-        ));
-        // 组装返回
-        InitializrResponse response = new InitializrResponse();
 
         // 显示对话框
-        InitializrDialog initializrDialog = new InitializrDialog(request, response);
-        initializrDialog.show();
+        new InitializrDialog(request).show();
     }
 
     /**

@@ -46,11 +46,6 @@ public class InitializrRequest {
      */
     private OHub selectedOHub;
 
-    /**
-     * 初始化链
-     */
-    private InitializrChain chain;
-
     public Project getProject() {
         return project;
     }
@@ -105,13 +100,5 @@ public class InitializrRequest {
 
     public void setSelectedOHub(OHub selectedOHub) {
         this.selectedOHub = selectedOHub;
-    }
-
-    public InitializrChain getChain() {
-        return chain;
-    }
-
-    public void setChain(InitializrChain chain) {
-        this.chain = chain;
     }
 }

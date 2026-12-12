@@ -1,10 +1,13 @@
 package io.github.hdzitao.editstarters.initializr;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Initializr
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
 public interface Initializr {
-    void initialize(InitializrRequest request, InitializrResponse response, InitializrChain chain) throws Exception;
+    @Nullable
+    InitializrResult initialize(InitializrRequest request) throws InitializrException;
 }

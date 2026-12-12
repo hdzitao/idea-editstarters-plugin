@@ -1,5 +1,6 @@
 package io.github.hdzitao.editstarters.ui;
 
+import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.progress.ProgressManager;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.ui.Messages;
@@ -9,7 +10,8 @@ import com.intellij.ui.DocumentAdapter;
 import com.intellij.util.containers.ContainerUtil;
 import io.github.hdzitao.editstarters.cache.InitializrCache;
 import io.github.hdzitao.editstarters.initializr.InitializrRequest;
-import io.github.hdzitao.editstarters.initializr.InitializrResponse;
+import io.github.hdzitao.editstarters.initializr.InitializrResult;
+import io.github.hdzitao.editstarters.initializr.InitializrService;
 import io.github.hdzitao.editstarters.ohub.OHub;
 import io.github.hdzitao.editstarters.springboot.SpringBoot;
 import org.apache.commons.lang3.ArrayUtils;
@@ -30,20 +32,21 @@ import java.util.regex.Pattern;
  * @version 5.0.0
  */
 public class InitializrDialog extends DialogWrapper implements FlowDialog {
+    private static final Logger LOG = Logger.getInstance(InitializrDialog.class);
+
     private JPanel contentPane;
     private JTextField urlInput;
     private JCheckBox enableCacheCheckBox;
     private JComboBox<OHub> oHubComboBox;
 
     private final InitializrRequest request;
-    private final InitializrResponse response;
+    private InitializrResult result;
 
     private final static Pattern urlCheck = Pattern.compile("^https?://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]");
 
-    public InitializrDialog(InitializrRequest request, InitializrResponse response) {
+    public InitializrDialog(InitializrRequest request) {
         super(request.getProject(), true);
         this.request = request;
-        this.response = response;
 
         setTitle("Spring Initializr Url");
 
@@ -87,7 +90,7 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
 
     @Override
     protected void doOKAction() {
-        String url = urlInput.getText();
+        String url = StringUtils.trim(urlInput.getText());
         if (StringUtils.isNotBlank(url) && urlCheck.matcher(url).matches()) {
             request.setUrl(url);
             request.setEnableCache(enableCacheCheckBox.isSelected());
@@ -108,26 +111,27 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
 
     @Override
     public void next() {
-        // 执行初始化链
+        // 执行初始化流水线
         try {
             ProgressManager progressManager = ProgressManager.getInstance();
-            progressManager.runProcessWithProgressSynchronously((ThrowableComputable<Void, Exception>) () -> {
-                progressManager.getProgressIndicator().setIndeterminate(true);
-                request.getChain().initialize(request, response);
-                return null;
-            }, "Loading " + request.getUrl(), true, request.getProject());
-        } catch (Exception ignore) {
-            Messages.showErrorDialog("Initialization failed, please check the URL and network. If you confirm that there is no problem, please contact HdziTao.", "Initializr Chain Error");
+            result = progressManager.runProcessWithProgressSynchronously(
+                    (ThrowableComputable<InitializrResult, Exception>) () -> InitializrService.load(request),
+                    "Loading " + request.getUrl(), true, request.getProject());
+        } catch (Exception e) {
+            LOG.warn("Failed to load Spring Initializr metadata from " + request.getUrl(), e);
+            String detail = e.getMessage() == null ? "Unknown error" : e.getMessage();
+            Messages.showErrorDialog("Initialization failed: " + detail
+                    + "\nPlease check the URL and network.", "Initializr Error");
             return;
         }
 
-        SpringBoot springBoot = response.getSpringBoot();
+        SpringBoot springBoot = result == null ? null : result.getSpringBoot();
         if (springBoot == null || springBoot.getModules().isEmpty()) {
             Messages.showErrorDialog("No Spring Boot metadata found for version " + request.getVersion().getOriginalText()
                     + ". Please check the URL or select an OHub source.", "Initializr Error");
             return;
         }
 
-        new EditStartersDialog(request, response).show();
+        new EditStartersDialog(request, result).show();
     }
 }

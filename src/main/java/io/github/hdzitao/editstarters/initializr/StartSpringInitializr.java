@@ -5,6 +5,7 @@ import io.github.hdzitao.editstarters.startspringio.MetadataMapper;
 import io.github.hdzitao.editstarters.startspringio.StartSpringIoUrl;
 import io.github.hdzitao.editstarters.startspringio.metadata.MetadataConfig;
 import io.github.hdzitao.editstarters.version.Version;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 
@@ -15,7 +16,7 @@ import java.io.IOException;
  */
 public class StartSpringInitializr implements Initializr {
     @Override
-    public void initialize(InitializrRequest request, InitializrResponse response, InitializrChain chain) throws Exception {
+    public @Nullable InitializrResult initialize(InitializrRequest request) throws InitializrException {
         Version version = request.getVersion();
         String url = StartSpringIoUrl.metadataConfig(request.getUrl());
 
@@ -23,13 +24,12 @@ public class StartSpringInitializr implements Initializr {
         try {
             metadata = JsonHttp.get(url, MetadataConfig.class);
         } catch (IOException e) {
-            throw new IOException("Failed to load Spring Initializr metadata: " + url, e);
+            throw new InitializrException("Failed to load Spring Initializr metadata: " + url, e);
         }
         if (metadata == null || !metadata.match(version)) {
-            chain.initialize(request, response);
-            return;
+            return null;
         }
 
-        response.setSpringBoot(new MetadataMapper(version).map(metadata));
+        return new InitializrResult(new MetadataMapper(version).map(metadata), null, false, 0L);
     }
 }
