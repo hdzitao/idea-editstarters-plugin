@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.FlowLayout;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -44,13 +45,10 @@ public class CustomVersionDialog extends DialogWrapper {
     @Override
     protected @Nullable JComponent createCenterPanel() {
         fileField.setEditable(false);
-        urlField.setEnabled(false);
 
         ButtonGroup group = new ButtonGroup();
         group.add(fileRadio);
         group.add(urlRadio);
-        fileRadio.addActionListener(e -> toggleSource());
-        urlRadio.addActionListener(e -> toggleSource());
 
         JPanel radios = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         radios.add(fileRadio);
@@ -61,27 +59,31 @@ public class CustomVersionDialog extends DialogWrapper {
         fileRow.add(fileField, BorderLayout.CENTER);
         fileRow.add(browse, BorderLayout.EAST);
 
-        JPanel source = new JPanel();
-        source.setLayout(new BoxLayout(source, BoxLayout.Y_AXIS));
-        source.add(radios);
-        source.add(fileRow);
-        source.add(urlField);
+        JPanel urlRow = new JPanel(new BorderLayout());
+        urlRow.add(urlField, BorderLayout.CENTER);
+
+        JPanel sourceCards = new JPanel(new CardLayout());
+        sourceCards.add(fileRow, "file");
+        sourceCards.add(urlRow, "url");
+        CardLayout cards = (CardLayout) sourceCards.getLayout();
+        cards.show(sourceCards, "file");
+
+        fileRadio.addActionListener(e -> showSource(sourceCards, "file"));
+        urlRadio.addActionListener(e -> showSource(sourceCards, "url"));
 
         return FormBuilder.createFormBuilder()
                 .addLabeledComponent("Name:", nameField)
                 .addLabeledComponent("Version range:", rangeField)
-                .addLabeledComponent("Source:", source)
                 .addComponent(new JLabel("Range example: [3.5.0,3.6.0)"))
+                .addLabeledComponent("Source:", radios)
+                .addComponent(sourceCards)
                 .getPanel();
     }
 
-    private void toggleSource() {
-        boolean file = fileRadio.isSelected();
-        fileRow.setVisible(file);
-        urlField.setEnabled(!file);
-        urlField.setVisible(!file);
-        fileRow.getParent().revalidate();
-        fileRow.getParent().repaint();
+    private static void showSource(JPanel sourceCards, String card) {
+        ((CardLayout) sourceCards.getLayout()).show(sourceCards, card);
+        sourceCards.revalidate();
+        sourceCards.repaint();
     }
 
     private void chooseFile() {
