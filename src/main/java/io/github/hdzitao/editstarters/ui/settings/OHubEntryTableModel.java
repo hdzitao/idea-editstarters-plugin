@@ -32,11 +32,6 @@ public class OHubEntryTableModel extends AbstractTableModel {
         return entries.get(row);
     }
 
-    public void addEntry(OHubVersionEntry entry) {
-        entries.add(entry);
-        fireTableRowsInserted(entries.size() - 1, entries.size() - 1);
-    }
-
     public void addEntryAt(int index, OHubVersionEntry entry) {
         int target = Math.max(0, Math.min(index, entries.size()));
         entries.add(target, entry);
@@ -59,6 +54,15 @@ public class OHubEntryTableModel extends AbstractTableModel {
         OHubVersionEntry entry = entries.remove(row);
         entries.add(target, entry);
         fireTableRowsUpdated(Math.min(row, target), Math.max(row, target));
+    }
+
+    public void moveToTop(int row) {
+        if (row <= 0 || row >= entries.size()) {
+            return;
+        }
+        OHubVersionEntry entry = entries.remove(row);
+        entries.add(0, entry);
+        fireTableDataChanged();
     }
 
     /**

@@ -1,5 +1,8 @@
 package io.github.hdzitao.editstarters.ui.settings;
 
+import com.intellij.icons.AllIcons;
+import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
@@ -20,15 +23,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
-import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
+import java.awt.*;
 import java.net.URI;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -66,23 +66,25 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         urlField = new JTextField(20);
         cachedBox = new JCheckBox("Cached");
         ohubUrlField = new JTextField(24);
-        urlField.setMinimumSize(new java.awt.Dimension(0, urlField.getPreferredSize().height));
-        ohubUrlField.setMinimumSize(new java.awt.Dimension(0, ohubUrlField.getPreferredSize().height));
+        urlField.setPreferredSize(new Dimension(JBUI.scale(220), urlField.getPreferredSize().height));
+        ohubUrlField.setPreferredSize(new Dimension(JBUI.scale(320), ohubUrlField.getPreferredSize().height));
+        urlField.setMinimumSize(new Dimension(0, urlField.getPreferredSize().height));
+        ohubUrlField.setMinimumSize(new Dimension(0, ohubUrlField.getPreferredSize().height));
         statusLabel = new JBLabel();
-        statusLabel.setMinimumSize(new java.awt.Dimension(0, 0));
+        statusLabel.setPreferredSize(new Dimension(JBUI.scale(220), statusLabel.getPreferredSize().height));
+        statusLabel.setMinimumSize(new Dimension(0, 0));
 
         entryTable = new JBTable(entryModel);
         entryTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         entryTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-        entryTable.setPreferredScrollableViewportSize(JBUI.size(360, 180));
-        entryTable.setMinimumSize(new java.awt.Dimension(0, 0));
-        entryTable.getTableHeader().setMinimumSize(new java.awt.Dimension(0, 0));
         entryTable.getColumnModel().getColumn(3).setMaxWidth(JBUI.scale(80));
         entryTable.getColumnModel().getColumn(4).setMaxWidth(JBUI.scale(70));
         entryTable.getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(120));
         entryTable.getColumnModel().getColumn(1).setPreferredWidth(JBUI.scale(160));
 
         panel = new JPanel(new BorderLayout(0, JBUI.scale(8)));
+        panel.setPreferredSize(new Dimension(JBUI.scale(620), JBUI.scale(460)));
+        panel.setMinimumSize(new Dimension(JBUI.scale(480), JBUI.scale(320)));
         panel.add(createFormPanel(), BorderLayout.NORTH);
         panel.add(createEntriesPanel(), BorderLayout.CENTER);
         return panel;
@@ -102,30 +104,28 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         GridBagConstraints field = new GridBagConstraints();
         field.gridx = 1;
         field.gridy = 0;
-        field.gridwidth = 3;
         field.weightx = 1;
         field.fill = GridBagConstraints.HORIZONTAL;
         field.insets = JBUI.insetsBottom(6);
         form.add(urlField, field);
 
         GridBagConstraints cache = new GridBagConstraints();
-        cache.gridx = 0;
-        cache.gridy = 1;
-        cache.gridwidth = 4;
+        cache.gridx = 2;
+        cache.gridy = 0;
         cache.anchor = GridBagConstraints.WEST;
-        cache.insets = JBUI.insetsBottom(6);
+        cache.insets = JBUI.insets(0, 8, 6, 0);
         form.add(cachedBox, cache);
 
         GridBagConstraints ohubLabel = new GridBagConstraints();
         ohubLabel.gridx = 0;
-        ohubLabel.gridy = 2;
+        ohubLabel.gridy = 1;
         ohubLabel.anchor = GridBagConstraints.WEST;
         ohubLabel.insets = JBUI.insetsRight(8);
-        form.add(new JLabel("OHub address:"), ohubLabel);
+        form.add(new JLabel("OHub Address:"), ohubLabel);
 
         GridBagConstraints ohubField = new GridBagConstraints();
         ohubField.gridx = 1;
-        ohubField.gridy = 2;
+        ohubField.gridy = 1;
         ohubField.gridwidth = 2;
         ohubField.weightx = 1;
         ohubField.fill = GridBagConstraints.HORIZONTAL;
@@ -134,7 +134,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
         GridBagConstraints load = new GridBagConstraints();
         load.gridx = 3;
-        load.gridy = 2;
+        load.gridy = 1;
         load.anchor = GridBagConstraints.EAST;
         JButton loadButton = new JButton("Load Versions");
         loadButton.addActionListener(e -> loadOfficial());
@@ -148,31 +148,25 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
                 .setAddActionName("Add Custom...")
                 .setRemoveAction(button -> entryModel.removeEntry(entryTable.getSelectedRow()))
                 .setMoveUpAction(button -> moveEntry(-1))
-                .setMoveDownAction(button -> moveEntry(1));
-
-        JTextArea hint = new JTextArea("Official rows are loaded from the OHub address; custom rows use your own "
-                + "range and file/URL. Matching follows the table order.");
-        hint.setLineWrap(true);
-        hint.setWrapStyleWord(true);
-        hint.setEditable(false);
-        hint.setOpaque(false);
-        hint.setRows(2);
-        hint.setColumns(10);
-        hint.setBorder(JBUI.Borders.emptyTop(8));
+                .setMoveDownAction(button -> moveEntry(1))
+                .addExtraAction(new AnAction("Move to Top", "Move the selected entry to the top",
+                        AllIcons.Actions.Upload) {
+                    @Override
+                    public void actionPerformed(@NotNull AnActionEvent e) {
+                        moveEntryToTop();
+                    }
+                });
 
         JPanel content = new JPanel(new BorderLayout(0, JBUI.scale(4)));
         JPanel decorated = decorator.createPanel();
-        JScrollPane scroll = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, entryTable);
-        if (scroll != null) {
-            scroll.setPreferredSize(JBUI.size(360, 180));
-            scroll.setMinimumSize(new java.awt.Dimension(0, 100));
-        }
-        content.add(decorated, BorderLayout.CENTER);
+        JPanel tableHolder = new JPanel(new BorderLayout());
+        tableHolder.setPreferredSize(JBUI.size(400, 200));
+        tableHolder.setMinimumSize(new Dimension(0, 120));
+        tableHolder.add(decorated, BorderLayout.CENTER);
+        content.add(tableHolder, BorderLayout.CENTER);
 
-        JPanel footer = new JPanel(new BorderLayout(JBUI.scale(8), 0));
-        footer.add(statusLabel, BorderLayout.WEST);
-        footer.add(hint, BorderLayout.CENTER);
-        content.add(footer, BorderLayout.SOUTH);
+        statusLabel.setBorder(JBUI.Borders.emptyTop(8));
+        content.add(statusLabel, BorderLayout.SOUTH);
         return content;
     }
 
@@ -235,6 +229,15 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         if (row >= 0 && target >= 0 && target < entryModel.getRowCount()) {
             entryTable.setRowSelectionInterval(target, target);
         }
+    }
+
+    private void moveEntryToTop() {
+        int row = entryTable.getSelectedRow();
+        if (row <= 0) {
+            return;
+        }
+        entryModel.moveToTop(row);
+        entryTable.setRowSelectionInterval(0, 0);
     }
 
     @Override
@@ -320,7 +323,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
                 return "OHub address must be an http(s) URL or an absolute path.";
             }
         } catch (RuntimeException e) {
-            return "Invalid OHub address: " + value;
+            return "Invalid OHub Address: " + value;
         }
         return null;
     }

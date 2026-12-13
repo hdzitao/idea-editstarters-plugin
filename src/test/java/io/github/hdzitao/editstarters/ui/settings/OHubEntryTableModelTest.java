@@ -5,9 +5,7 @@ import org.junit.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 public class OHubEntryTableModelTest {
     private static final OHubVersionEntry CUSTOM = new OHubVersionEntry("custom", "Custom",
@@ -44,14 +42,17 @@ public class OHubEntryTableModelTest {
     @Test
     public void supportsAddingRemovingAndMoving() {
         OHubEntryTableModel model = new OHubEntryTableModel();
-        model.addEntry(CUSTOM);
-        model.addEntry(OFFICIAL);
+        model.addEntryAt(0, CUSTOM);
+        model.addEntryAt(1, OFFICIAL);
 
         model.move(1, -1);
         assertEquals("official", model.getEntry(0).id());
 
+        model.moveToTop(1);
+        assertEquals("custom", model.getEntry(0).id());
+
         model.removeEntry(0);
         assertEquals(1, model.getRowCount());
-        assertEquals("custom", model.getEntry(0).id());
+        assertEquals("official", model.getEntry(0).id());
     }
 }

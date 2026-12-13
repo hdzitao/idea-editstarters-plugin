@@ -11,9 +11,7 @@ import io.github.hdzitao.editstarters.ohub.OHubVersionEntry;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.FlowLayout;
+import java.awt.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +30,6 @@ public class CustomVersionDialog extends DialogWrapper {
     private final JRadioButton urlRadio = new JRadioButton("HTTP URL");
     private final JTextField fileField = new JTextField(30);
     private final JTextField urlField = new JTextField(30);
-    private final JPanel fileRow = new JPanel(new BorderLayout(JBUI.scale(4), 0));
 
     private OHubVersionEntry entry;
 
@@ -56,6 +53,8 @@ public class CustomVersionDialog extends DialogWrapper {
 
         JButton browse = new JButton("Choose...");
         browse.addActionListener(e -> chooseFile());
+
+        JPanel fileRow = new JPanel(new BorderLayout(JBUI.scale(4), 0));
         fileRow.add(fileField, BorderLayout.CENTER);
         fileRow.add(browse, BorderLayout.EAST);
 

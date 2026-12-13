@@ -1,11 +1,7 @@
 package io.github.hdzitao.editstarters.ohub;
 
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.components.PersistentStateComponent;
-import com.intellij.openapi.components.RoamingType;
-import com.intellij.openapi.components.Service;
-import com.intellij.openapi.components.State;
-import com.intellij.openapi.components.Storage;
+import com.intellij.openapi.components.*;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -86,7 +82,6 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
 
     public static class State {
         private List<EntryState> entries = new ArrayList<>();
-        private boolean initialized;
         private String url;
         private boolean enableCache = true;
         private String ohubUrl;
@@ -97,14 +92,6 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
 
         public void setEntries(List<EntryState> entries) {
             this.entries = entries == null ? new ArrayList<>() : entries;
-        }
-
-        public boolean isInitialized() {
-            return initialized;
-        }
-
-        public void setInitialized(boolean initialized) {
-            this.initialized = initialized;
         }
 
         public String getUrl() {
@@ -163,27 +150,11 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
     }
 
     public List<OHubVersionEntry> getEntries() {
-        ensureInitialized();
         return toEntries(state.getEntries());
     }
 
     public void setEntries(List<OHubVersionEntry> entries) {
         state.setEntries(toStates(entries));
-        state.setInitialized(true);
-    }
-
-    public void restoreDefaults() {
-        state.setEntries(new ArrayList<>());
-        state.setOhubUrl(null);
-        state.setUrl(null);
-        state.setEnableCache(true);
-        state.setInitialized(true);
-    }
-
-    private void ensureInitialized() {
-        if (!state.isInitialized()) {
-            state.setInitialized(true);
-        }
     }
 
     private static List<OHubVersionEntry> toEntries(List<EntryState> states) {
@@ -224,7 +195,6 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
 
     @Override
     public @NotNull State getState() {
-        ensureInitialized();
         return state;
     }
 
