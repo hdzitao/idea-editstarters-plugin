@@ -5,44 +5,31 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * 从 start.spring.io 历史 application.yml 回填一条版本线。
+ * 自动定位并回填一条版本线。
  *
  * @version 5.0.0
  */
 public final class BackfillCommand {
     private final MetadataStore store;
-    private final HttpFetcher fetcher;
+    private final MetadataDiscoverer discoverer;
 
-    public BackfillCommand(MetadataStore store) {
-        this(store, new HttpFetcher());
-    }
-
-    BackfillCommand(MetadataStore store, HttpFetcher fetcher) {
+    public BackfillCommand(MetadataStore store, MetadataDiscoverer discoverer) {
         this.store = store;
-        this.fetcher = fetcher;
+        this.discoverer = discoverer;
     }
 
-    public void run(Path dataDir, String version, String yamlLocation) throws IOException {
+    public void run(Path dataDir, String version) throws IOException {
         Files.createDirectories(dataDir);
 
-        String yaml = readYaml(yamlLocation);
-        String json = YamlConverter.convert(yaml);
-        if (MetadataVerifier.applicableCount(json, version) == 0) {
-            throw new IOException("No dependencies in the YAML apply to Spring Boot " + version);
-        }
-
+        MetadataDiscoverer.DiscoveredMetadata discovered = discoverer.discover(version);
         String fileName = VersionRanges.fileName(version);
-        Path file = store.writeJson(dataDir, fileName, json);
+        Path file = store.writeJson(dataDir, fileName, discovered.json());
 
         MetadataMap map = store.readMap(dataDir);
         map.upsert(VersionRanges.lineRange(version), fileName, MetadataStore.sha256(file));
         store.writeMap(dataDir, map);
-    }
 
-    private String readYaml(String location) throws IOException {
-        if (location.startsWith("http://") || location.startsWith("https://")) {
-            return fetcher.get(location);
-        }
-        return store.readText(Path.of(location));
+        System.out.println("Discovered " + discovered.commitSha() + " (" + discovered.commitDate()
+                + "), " + discovered.applicableCount() + " applicable dependencies");
     }
 }

@@ -67,14 +67,14 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 ### metadata-tool（独立子项目）
 - 不依赖 IntelliJ SDK，`Main` 提供 `update` / `backfill` / `verify`。
 - `update`：拉取 `start.spring.io/metadata/config`，按当前稳定版本线写一份快照，并把这些 range 都指向同一文件；版本线从 `bootVersions.content` 推导。
-- `backfill`：读取 start.spring.io 历史 `application.yml`，把 `initializr.env` / `initializr.dependencies` 转成插件 JSON（`group-id` 等 kebab 字段统一归一化）。
+- `backfill --version 3.5`：**只用官方数据**自动定位旧版本快照——`spring-projects/spring-boot` Release API 取 GA 日期，`spring-io/start.spring.io` commits API 找 `application.yml` 候选，从新到旧做覆盖率校验；转换时把 `group-id` 等 kebab 字段归一化。设置 `GITHUB_TOKEN` / `GH_TOKEN` 可提高 GitHub API 限额。
 - `verify`：检查文件存在、JSON 可解析、`dependencies.content` 存在、sha256 匹配、版本区间合法且不重叠。
 - 数据目录默认仓库根 `bootVersion/`；CI 只在该目录有 diff 时提交。
 
 **GitHub Actions**（`.github/workflows/metadata.yml`）：
 - 每周一 02:00 UTC 自动跑 `update`；也可以手动 Run workflow。
-- 手动触发时填 `backfill_version`（如 `3.5`）和 `backfill_yaml`（历史 YAML 的 URL 或仓库内路径）可执行一次回填；留空则只跑 update。
-- CI 用 `-Pmetadata-only` + `installDist`，不会配置或下载 IntelliJ 平台。
+- 手动触发时填 `version`（如 `3.5`）可自动定位并回填这条版本线；留空则只跑 update。
+- CI 用 `-Pmetadata-only` + `installDist`，不会配置或下载 IntelliJ 平台；backfill job 会把 `GITHUB_TOKEN` 传给工具。
 - 提交前分别跑一次 `verify`；只有 `bootVersion/` 有改动才提交。
 - 公共仓库 60 天无活动会暂停 schedule；`master` 若开启分支保护，需要允许 Actions 写入或改用 PAT。
 

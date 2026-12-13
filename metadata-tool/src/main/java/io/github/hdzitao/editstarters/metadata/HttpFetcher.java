@@ -7,6 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Map;
 
 /**
  * 简单 HTTP 读取
@@ -20,13 +21,18 @@ public final class HttpFetcher {
             .build();
 
     public String get(String url) throws IOException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+        return get(url, Map.of());
+    }
+
+    public String get(String url, Map<String, String> headers) throws IOException {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(30))
                 .header("User-Agent", "editstarters-metadata-tool")
-                .GET()
-                .build();
+                .GET();
+        headers.forEach(builder::header);
+
         try {
-            HttpResponse<String> response = client.send(request,
+            HttpResponse<String> response = client.send(builder.build(),
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() / 100 != 2) {
                 throw new IOException("HTTP " + response.statusCode() + " for " + url);

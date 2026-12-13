@@ -9,7 +9,7 @@ import java.util.Map;
  *
  * <pre>
  * update   [--base-url https://start.spring.io] [--data-dir bootVersion]
- * backfill --version 3.5 --yaml &lt;url-or-file&gt; [--data-dir bootVersion]
+ * backfill --version 3.5 [--data-dir bootVersion]
  * verify   [--data-dir bootVersion]
  * </pre>
  *
@@ -60,8 +60,8 @@ public final class Main {
 
     private static void runBackfill(Map<String, String> options, Path dataDir) throws Exception {
         String version = required(options, "version");
-        String yaml = required(options, "yaml");
-        new BackfillCommand(new MetadataStore()).run(dataDir, version, yaml);
+        MetadataDiscoverer discoverer = new MetadataDiscoverer(new GitHubApiClient());
+        new BackfillCommand(new MetadataStore(), discoverer).run(dataDir, version);
         System.out.println("Backfilled " + version + " into " + dataDir.toAbsolutePath());
     }
 
@@ -97,7 +97,7 @@ public final class Main {
         System.err.println("""
                 Usage:
                   metadata-tool update   [--base-url https://start.spring.io] [--data-dir bootVersion]
-                  metadata-tool backfill --version 3.5 --yaml <url-or-file> [--data-dir bootVersion]
+                  metadata-tool backfill --version 3.5 [--data-dir bootVersion]
                   metadata-tool verify   [--data-dir bootVersion]
                 """);
     }

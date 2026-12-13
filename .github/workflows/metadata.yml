@@ -6,12 +6,8 @@ on:
     - cron: '0 2 * * 1'
   workflow_dispatch:
     inputs:
-      backfill_version:
-        description: 'Backfill a Boot line, e.g. 3.5 (leave empty for a normal update)'
-        required: false
-        type: string
-      backfill_yaml:
-        description: 'YAML URL or repo path for backfill (required with backfill_version)'
+      version:
+        description: 'Backfill a Boot version line, e.g. 3.5 (leave empty for a normal update)'
         required: false
         type: string
 
@@ -24,7 +20,7 @@ concurrency:
 
 jobs:
   update:
-    if: ${{ github.event_name == 'schedule' || inputs.backfill_version == '' }}
+    if: ${{ github.event_name == 'schedule' || inputs.version == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -62,12 +58,12 @@ jobs:
           git push
 
   backfill:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill_version != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      BACKFILL_VERSION: ${{ inputs.backfill_version }}
-      BACKFILL_YAML: ${{ inputs.backfill_yaml }}
+      VERSION: ${{ inputs.version }}
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -80,16 +76,12 @@ jobs:
 
       - name: Validate inputs
         run: |
-          if [[ -z "$BACKFILL_VERSION" ]]; then
-            echo "::error::backfill_version is required"
+          if [[ -z "$VERSION" ]]; then
+            echo "::error::version is required"
             exit 1
           fi
-          if ! [[ "$BACKFILL_VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error::backfill_version must look like 3.5 or 3.5.0"
-            exit 1
-          fi
-          if [[ -z "$BACKFILL_YAML" ]]; then
-            echo "::error::backfill_yaml is required with backfill_version"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::version must look like 3.5 or 3.5.0"
             exit 1
           fi
 
@@ -102,7 +94,7 @@ jobs:
       - name: Backfill metadata
         run: >-
           ./metadata-tool/build/install/metadata-tool/bin/metadata-tool backfill
-          --version "$BACKFILL_VERSION" --yaml "$BACKFILL_YAML" --data-dir bootVersion
+          --version "$VERSION" --data-dir bootVersion
 
       - name: Verify after backfill
         run: ./metadata-tool/build/install/metadata-tool/bin/metadata-tool verify --data-dir bootVersion
@@ -116,5 +108,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bootVersion
-          git commit -m "chore: backfill spring boot ${BACKFILL_VERSION} metadata"
+          git commit -m "chore: backfill spring boot ${VERSION} metadata"
           git push
