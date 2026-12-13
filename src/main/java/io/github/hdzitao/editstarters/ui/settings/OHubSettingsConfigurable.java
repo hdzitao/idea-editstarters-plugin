@@ -1,17 +1,10 @@
 package io.github.hdzitao.editstarters.ui.settings;
 
-import com.intellij.icons.AllIcons;
-import com.intellij.openapi.actionSystem.AnAction;
-import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.application.PathManager;
-import com.intellij.openapi.fileChooser.FileChooser;
-import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.NlsContexts;
-import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.ui.ToolbarDecorator;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.table.JBTable;
@@ -30,12 +23,9 @@ import javax.swing.*;
 import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -147,18 +137,11 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
     private JPanel createEntriesPanel() {
         ToolbarDecorator decorator = ToolbarDecorator.createDecorator(entryTable)
-                .setAddAction(button -> addCustomUrl())
-                .setAddActionName("Add URL")
+                .setAddAction(button -> addCustomEntry())
+                .setAddActionName("Add Custom...")
                 .setRemoveAction(button -> entryModel.removeEntry(entryTable.getSelectedRow()))
                 .setMoveUpAction(button -> moveEntry(-1))
-                .setMoveDownAction(button -> moveEntry(1))
-                .addExtraAction(new AnAction("Add File...", "Copy a metadata JSON file into the plugin config",
-                        AllIcons.Actions.Upload) {
-                    @Override
-                    public void actionPerformed(@NotNull AnActionEvent e) {
-                        addCustomFile();
-                    }
-                });
+                .setMoveDownAction(button -> moveEntry(1));
 
         JTextArea hint = new JTextArea("Official rows are loaded from the OHub address; custom rows use your own "
                 + "range and file/URL. Matching follows the table order.");
@@ -221,36 +204,15 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         });
     }
 
-    private void addCustomUrl() {
-        entryModel.addEntry(new OHubVersionEntry(UUID.randomUUID().toString(), "Custom version", "", "", false, true));
-        int row = entryModel.getRowCount() - 1;
-        entryTable.setRowSelectionInterval(row, row);
-        entryTable.editCellAt(row, 1);
-        entryTable.requestFocusInWindow();
-    }
-
-    private void addCustomFile() {
-        VirtualFile file = FileChooser.chooseFile(
-                FileChooserDescriptorFactory.createSingleFileDescriptor("json"), null, null);
-        if (file == null) {
+    private void addCustomEntry() {
+        CustomVersionDialog dialog = new CustomVersionDialog();
+        if (!dialog.showAndGet() || dialog.getEntry() == null) {
             return;
         }
 
-        try {
-            Path dir = PathManager.getConfigDir().resolve("editstarters/custom");
-            Files.createDirectories(dir);
-            Path target = dir.resolve(UUID.randomUUID() + ".json");
-            Files.copy(Path.of(file.getPath()), target, StandardCopyOption.REPLACE_EXISTING);
-
-            entryModel.addEntry(new OHubVersionEntry(UUID.randomUUID().toString(),
-                    file.getNameWithoutExtension(), "", target.toString(), false, true));
-            int row = entryModel.getRowCount() - 1;
-            entryTable.setRowSelectionInterval(row, row);
-            entryTable.editCellAt(row, 1);
-            entryTable.requestFocusInWindow();
-        } catch (IOException e) {
-            Messages.showErrorDialog(panel, "Failed to copy file: " + e.getMessage(), "Custom Version");
-        }
+        entryModel.addEntryAt(0, dialog.getEntry());
+        entryTable.setRowSelectionInterval(0, 0);
+        entryTable.requestFocusInWindow();
     }
 
     private void moveEntry(int offset) {

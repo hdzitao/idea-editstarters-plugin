@@ -56,7 +56,7 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 
 - **统一配置**：`Settings > Tools > Edit Starters`（`ui/settings/OHubSettingsConfigurable`）集中管理 Spring Initializr URL、缓存开关、一个 OHub 地址和一张 OHub 版本表；点击 Edit Starters 不再弹出 URL 对话框。
 - **OHub 地址**：默认 GitHub 的 `bootVersion` raw 地址；支持 HTTP(S) 或本地绝对目录。
-- **统一版本表**：`Load Versions` 从 OHub 地址拉 `metadata_map.json` 生成 Official 行（保留用户自定义行）；`Add URL` / `Add File...` 添加 Custom 行（名称 + 版本区间 + 文件/URL）。Official 行只允许启用/禁用，Custom 行可编辑；匹配按表格顺序，用户可上下调整。
+- **统一版本表**：`Load Versions` 从 OHub 地址拉 `metadata_map.json` 生成 Official 行（保留用户自定义行）；`Add Custom...` 弹窗填写名称、版本范围、文件或 URL，新增条目放在最前面。Official 行只允许启用/禁用，Custom 行可编辑；匹配按表格顺序，用户可上下调整。
 - **运行期**：`StartSpringInitializr` → `OHubInitializr`；OHub 按表顺序匹配，Official 行把文件名拼到 OHub 地址下，Custom 行直接读文件/URL；如果表里没有 Official 行，运行时再拉一次 `metadata_map.json` 兜底。匹配失败的条目跳过，全部失败才抛聚合异常。
 - **读取**：`OHubRepository.loadMap/loadConfig`，location 可以是完整 HTTP(S) URL 或本地文件路径。
 - **缓存**：键包含 OHub 地址和统一版本表的签名，改表或改地址后自动失效。

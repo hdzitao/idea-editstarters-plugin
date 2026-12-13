@@ -37,6 +37,12 @@ public class OHubEntryTableModel extends AbstractTableModel {
         fireTableRowsInserted(entries.size() - 1, entries.size() - 1);
     }
 
+    public void addEntryAt(int index, OHubVersionEntry entry) {
+        int target = Math.max(0, Math.min(index, entries.size()));
+        entries.add(target, entry);
+        fireTableRowsInserted(target, target);
+    }
+
     public void removeEntry(int row) {
         if (row < 0 || row >= entries.size()) {
             return;
