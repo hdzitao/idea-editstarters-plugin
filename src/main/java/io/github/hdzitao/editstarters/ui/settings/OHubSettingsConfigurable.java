@@ -66,10 +66,17 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         urlField = new JTextField(20);
         cachedBox = new JCheckBox("Cached");
         ohubUrlField = new JTextField(24);
+        urlField.setMinimumSize(new java.awt.Dimension(0, urlField.getPreferredSize().height));
+        ohubUrlField.setMinimumSize(new java.awt.Dimension(0, ohubUrlField.getPreferredSize().height));
         statusLabel = new JBLabel();
+        statusLabel.setMinimumSize(new java.awt.Dimension(0, 0));
 
         entryTable = new JBTable(entryModel);
         entryTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        entryTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        entryTable.setPreferredScrollableViewportSize(JBUI.size(360, 180));
+        entryTable.setMinimumSize(new java.awt.Dimension(0, 0));
+        entryTable.getTableHeader().setMinimumSize(new java.awt.Dimension(0, 0));
         entryTable.getColumnModel().getColumn(3).setMaxWidth(JBUI.scale(80));
         entryTable.getColumnModel().getColumn(4).setMaxWidth(JBUI.scale(70));
         entryTable.getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(120));

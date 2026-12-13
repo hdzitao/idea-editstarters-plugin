@@ -203,6 +203,13 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         init();
     }
 
+    private static Dimension preferredDialogSize() {
+        Rectangle bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        int width = Math.max(640, Math.min(820, bounds.width - 160));
+        int height = Math.max(420, Math.min(540, bounds.height - 160));
+        return JBUI.size(width, height);
+    }
+
     private JPanel createRoot() {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(JBUI.Borders.empty(10));
@@ -230,7 +237,7 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         bottom.fill = GridBagConstraints.HORIZONTAL;
         panel.add(createBottomBar(), bottom);
 
-        panel.setPreferredSize(JBUI.size(820, 540));
+        panel.setPreferredSize(preferredDialogSize());
         return panel;
     }
 
