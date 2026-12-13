@@ -1,16 +1,5 @@
 <idea-plugin>
-    <id>hdzi.idea-editstarters-plugin</id>
-    <name>EditStarters</name>
-    <vendor email="taojinhou@qq.com" url="https://github.com/hdzitao">HdziTao</vendor>
-
-    <description><![CDATA[Add or modify Spring Boot starters in IntelliJ IDEA.
-    <p>在 IDEA 中添加或修改 Spring Boot starter。</p>]]></description>
-
-    <!-- please see http://www.jetbrains.org/intellij/sdk/docs/basics/getting_started/plugin_compatibility.html
-         on how to target different products -->
-    <!-- uncomment to enable plugin in all products
-    <depends>com.intellij.modules.lang</depends>
-    -->
+    <!-- id/name/version/description/vendor 由 build.gradle 的 pluginConfiguration 统一生成 -->
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
     <depends>org.jetbrains.idea.maven</depends>
