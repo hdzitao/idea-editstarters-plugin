@@ -230,7 +230,7 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         bottom.fill = GridBagConstraints.HORIZONTAL;
         panel.add(createBottomBar(), bottom);
 
-        panel.setPreferredSize(JBUI.size(900, 550));
+        panel.setPreferredSize(JBUI.size(820, 540));
         return panel;
     }
 

@@ -4,16 +4,21 @@ import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.PathManager;
+import com.intellij.openapi.fileChooser.FileChooser;
+import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.NlsContexts;
+import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.ToolbarDecorator;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.JBUI;
 import com.intellij.util.ui.UIUtil;
+import io.github.hdzitao.editstarters.ohub.CustomVersion;
 import io.github.hdzitao.editstarters.ohub.DefaultOHubRepository;
 import io.github.hdzitao.editstarters.ohub.OHubSettings;
 import io.github.hdzitao.editstarters.ohub.OHubSource;
@@ -30,7 +35,11 @@ import javax.swing.event.TableModelEvent;
 import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -46,6 +55,7 @@ import java.util.UUID;
 public class OHubSettingsConfigurable implements SearchableConfigurable {
     private final OHubTableModel sourceModel = new OHubTableModel();
     private final OHubVersionTableModel versionModel = new OHubVersionTableModel();
+    private final CustomVersionTableModel customModel = new CustomVersionTableModel();
 
     private JPanel panel;
     private JTextField urlField;
@@ -53,7 +63,8 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
     private JComboBox<OHubChoice> ohubCombo;
     private JBTable sourceTable;
     private JBTable versionTable;
-    private JBLabel locationLabel;
+    private JBTable customTable;
+    private JTextField locationField;
     private JBLabel statusLabel;
 
     @Override
@@ -73,7 +84,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
     @Override
     public @Nullable JComponent createComponent() {
-        urlField = new JTextField();
+        urlField = new JTextField(30);
         cachedBox = new JCheckBox("Cached");
         ohubCombo = new JComboBox<>();
 
@@ -85,12 +96,21 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
         versionTable = new JBTable(versionModel);
         versionTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        locationLabel = new JBLabel();
+        locationField = new JTextField();
+        locationField.setEditable(false);
+        locationField.setOpaque(false);
+        locationField.setBorder(JBUI.Borders.empty());
+        locationField.setColumns(20);
+        locationField.setFocusable(false);
         statusLabel = new JBLabel();
 
         panel = new JPanel(new BorderLayout(0, JBUI.scale(8)));
         panel.add(createFormPanel(), BorderLayout.NORTH);
-        panel.add(createSourcesPanel(), BorderLayout.CENTER);
+
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("OHub Sources", createSourcesPanel());
+        tabs.addTab("Custom Versions", createCustomPanel());
+        panel.add(tabs, BorderLayout.CENTER);
         return panel;
     }
 
@@ -162,7 +182,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
         JPanel detail = new JPanel(new BorderLayout(0, JBUI.scale(4)));
         JPanel detailHeader = new JPanel(new BorderLayout(JBUI.scale(8), 0));
-        detailHeader.add(locationLabel, BorderLayout.CENTER);
+        detailHeader.add(locationField, BorderLayout.CENTER);
         detailHeader.add(statusLabel, BorderLayout.EAST);
         detail.add(detailHeader, BorderLayout.NORTH);
 
@@ -174,6 +194,78 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         content.add(decorator.createPanel(), BorderLayout.CENTER);
         content.add(detail, BorderLayout.SOUTH);
         return content;
+    }
+
+    private JPanel createCustomPanel() {
+        customTable = new JBTable(customModel);
+        customTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        customTable.getColumnModel().getColumn(0).setPreferredWidth(JBUI.scale(120));
+        customTable.getColumnModel().getColumn(1).setPreferredWidth(JBUI.scale(160));
+        customTable.getColumnModel().getColumn(3).setMaxWidth(JBUI.scale(70));
+
+        ToolbarDecorator decorator = ToolbarDecorator.createDecorator(customTable)
+                .setAddAction(button -> addCustomUrl())
+                .setAddActionName("Add URL")
+                .setRemoveAction(button -> customModel.removeVersion(customTable.getSelectedRow()))
+                .setMoveUpAction(button -> moveCustom(-1))
+                .setMoveDownAction(button -> moveCustom(1))
+                .addExtraAction(new AnAction("Add File...", "Copy a metadata JSON file into the plugin config",
+                        AllIcons.Actions.Upload) {
+                    @Override
+                    public void actionPerformed(@NotNull AnActionEvent e) {
+                        addCustomFile();
+                    }
+                });
+
+        JBLabel hint = new JBLabel("<html>Each row is a named Boot version range backed by one metadata JSON. "
+                + "Upload a file or enter an HTTP(S) URL; the first enabled match wins.</html>");
+        hint.setBorder(JBUI.Borders.emptyTop(8));
+
+        JPanel panel = new JPanel(new BorderLayout(0, JBUI.scale(4)));
+        panel.add(decorator.createPanel(), BorderLayout.CENTER);
+        panel.add(hint, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void addCustomUrl() {
+        customModel.addVersion(new CustomVersion(UUID.randomUUID().toString(), "Custom version", "", "", true));
+        int row = customModel.getRowCount() - 1;
+        customTable.setRowSelectionInterval(row, row);
+        customTable.editCellAt(row, 1);
+        customTable.requestFocusInWindow();
+    }
+
+    private void addCustomFile() {
+        VirtualFile file = FileChooser.chooseFile(
+                FileChooserDescriptorFactory.createSingleFileDescriptor("json"), null, null);
+        if (file == null) {
+            return;
+        }
+
+        try {
+            Path dir = PathManager.getConfigDir().resolve("editstarters/custom");
+            Files.createDirectories(dir);
+            Path target = dir.resolve(UUID.randomUUID() + ".json");
+            Files.copy(Path.of(file.getPath()), target, StandardCopyOption.REPLACE_EXISTING);
+
+            customModel.addVersion(new CustomVersion(UUID.randomUUID().toString(),
+                    file.getNameWithoutExtension(), "", target.toString(), true));
+            int row = customModel.getRowCount() - 1;
+            customTable.setRowSelectionInterval(row, row);
+            customTable.editCellAt(row, 1);
+            customTable.requestFocusInWindow();
+        } catch (IOException e) {
+            Messages.showErrorDialog(panel, "Failed to copy file: " + e.getMessage(), "Custom Version");
+        }
+    }
+
+    private void moveCustom(int offset) {
+        int row = customTable.getSelectedRow();
+        customModel.move(row, offset);
+        int target = row + offset;
+        if (row >= 0 && target >= 0 && target < customModel.getRowCount()) {
+            customTable.setRowSelectionInterval(target, target);
+        }
     }
 
     private void addSource() {
@@ -237,21 +329,22 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
     }
 
     private void refreshDetail() {
-        if (sourceTable == null || locationLabel == null) {
+        if (sourceTable == null || locationField == null) {
             return;
         }
         int row = sourceTable.getSelectedRow();
         if (row < 0 || row >= sourceModel.getRowCount()) {
-            locationLabel.setText("Select a source to see loaded versions");
-            locationLabel.setToolTipText(null);
+            locationField.setText("Select a source to see loaded versions");
+            locationField.setToolTipText(null);
             statusLabel.setText("");
             versionModel.setVersions(List.of());
             return;
         }
 
         OHubSource source = sourceModel.getSource(row);
-        locationLabel.setText("Location: " + source.location());
-        locationLabel.setToolTipText(source.location());
+        locationField.setText("Location: " + source.location());
+        locationField.setToolTipText(source.location());
+        locationField.setCaretPosition(0);
         versionModel.setVersions(source.versions());
 
         if (!source.masterEnable()) {
@@ -328,7 +421,8 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         return !urlField.getText().trim().equals(settings.getUrl())
                 || cachedBox.isSelected() != settings.isEnableCache()
                 || !Objects.equals(selectedOHubId(), settings.getSelectedOHubId())
-                || !sourceModel.getSources().equals(settings.getSources());
+                || !sourceModel.getSources().equals(settings.getSources())
+                || !customModel.getVersions().equals(settings.getCustomVersions());
     }
 
     @Override
@@ -350,6 +444,14 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
             }
         }
 
+        List<CustomVersion> customVersions = customModel.getVersions();
+        for (CustomVersion custom : customVersions) {
+            String error = CustomVersion.validate(custom.name(), custom.versionRange(), custom.location());
+            if (error != null) {
+                throw new ConfigurationException(custom.name() + ": " + error);
+            }
+        }
+
         String requested = selectedOHubId();
         boolean requestedPresent = requested != null && sources.stream()
                 .anyMatch(source -> source.enabled() && requested.equals(source.id()));
@@ -358,6 +460,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         OHubSettings settings = OHubSettings.getInstance();
         settings.setSources(sources);
         settings.setSelectedOHubId(selected);
+        settings.setCustomVersions(customVersions);
         settings.setUrl(url);
         settings.setEnableCache(cachedBox.isSelected());
     }
@@ -368,6 +471,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         urlField.setText(settings.getUrl());
         cachedBox.setSelected(settings.isEnableCache());
         sourceModel.setSources(settings.getSources());
+        customModel.setVersions(settings.getCustomVersions());
         refreshOHubCombo(settings.getSelectedOHubId());
         if (!settings.getSources().isEmpty()) {
             sourceTable.setRowSelectionInterval(0, 0);
@@ -383,7 +487,8 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         ohubCombo = null;
         sourceTable = null;
         versionTable = null;
-        locationLabel = null;
+        customTable = null;
+        locationField = null;
         statusLabel = null;
     }
 

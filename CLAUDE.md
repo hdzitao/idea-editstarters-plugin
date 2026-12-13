@@ -46,7 +46,7 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 | 缓存 | `cache/` |
 
 ### 数据源流水线（`initializr/`）
-`InitializrService.load(request)` 组装 `CachedInitializr(InitializrPipeline(StartSpringInitializr, OHubInitializr))`：
+`InitializrService.load(request)` 组装 `CachedInitializr(InitializrPipeline(CustomVersionInitializr, StartSpringInitializr, OHubInitializr))`：
 - `Initializr.initialize(request)` 返回 `InitializrResult` 或 `null`（未处理），`InitializrPipeline` 按顺序取第一个非 null。
 - **缓存永不过期**（国内网络慢的妥协）：`CachedInitializr` 命中直接返回带 `fromCache=true` 的结果，未命中才调用 pipeline 并回写 `InitializrCache`（projectService，JSON 持久化在项目里）。缓存键包含 URL、Boot 版本和实际使用的 OHub；缓存开关在设置页，超过 15 天的缓存会自动跳过。
 - `StartSpringInitializr` 同步请求 start.spring.io 的 metadata（`http/JsonHttp` + Gson），版本不匹配返回 null。
@@ -58,7 +58,8 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 - **统一配置**：`Settings > Tools > Edit Starters`（`ui/settings/OHubSettingsConfigurable`）集中管理 Spring Initializr URL、缓存开关、默认 OHub 选择和源列表；点击 Edit Starters 不再弹出 URL 对话框。
 - **源列表**：`Name + Location + Enabled`，`Location` 支持 `http(s)://...` 或本地绝对目录（`D:\metadata\bootVersion`、`/home/user/bootVersion`、`file:///...`）。默认只预填 GitHub，可改名、禁用、删除，全部删光即关闭旧版本支持。
 - **Load Versions**：选中源后点 Load，拉取 `metadata_map.json` 并把版本区间/文件名保存到该源；设置页下方展示已加载版本。
-- **运行期优先级**：`OHubInitializr` 先按源顺序使用保存的版本映射匹配；没有保存或没有命中时，再拉取 `metadata_map.json` 分析兜底。单个源失败跳过，全部失败才抛聚合异常。
+- **Custom Versions 标签页**：用户可以定义「名称 + 版本区间 + 一份 metadata JSON」，JSON 可上传（复制到插件 config 目录）或填 HTTP(S) URL；自定义条目优先于 start.spring.io 和 OHub 匹配。
+- **运行期优先级**：`CustomVersionInitializr` → `StartSpringInitializr` → `OHubInitializr`；OHub 内部先按源顺序使用保存的版本映射匹配，没有保存或没有命中时再拉取 `metadata_map.json` 分析兜底。单个源失败跳过，全部失败才抛聚合异常。
 - **读取**：`OHubRepository` 接口，`DefaultOHubRepository` 按 source 类型分派 HTTP（`JsonHttp`）或本地文件（`Files.readString` + Gson）。
 - **缓存**：键为 `源 id + location`（Auto 用 `auto`），同时保存 `oHubName` 用于 tooltip；改地址后缓存自动失效。
 

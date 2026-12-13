@@ -13,9 +13,11 @@ public final class InitializrService {
     }
 
     public static @Nullable InitializrResult load(InitializrRequest request) throws InitializrException {
+        DefaultOHubRepository repository = new DefaultOHubRepository();
         Initializr pipeline = new InitializrPipeline(
+                new CustomVersionInitializr(repository),
                 new StartSpringInitializr(),
-                new OHubInitializr(new DefaultOHubRepository()));
+                new OHubInitializr(repository));
         return new CachedInitializr(pipeline).initialize(request);
     }
 }

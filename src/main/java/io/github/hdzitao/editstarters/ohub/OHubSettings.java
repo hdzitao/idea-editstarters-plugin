@@ -122,8 +122,57 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
         }
     }
 
+    public static class CustomVersionState {
+        private String id;
+        private String name;
+        private String versionRange;
+        private String location;
+        private boolean enabled = true;
+
+        public String getId() {
+            return id;
+        }
+
+        public void setId(String id) {
+            this.id = id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getVersionRange() {
+            return versionRange;
+        }
+
+        public void setVersionRange(String versionRange) {
+            this.versionRange = versionRange;
+        }
+
+        public String getLocation() {
+            return location;
+        }
+
+        public void setLocation(String location) {
+            this.location = location;
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+    }
+
     public static class State {
         private List<SourceState> sources = new ArrayList<>();
+        private List<CustomVersionState> customVersions = new ArrayList<>();
         private boolean initialized;
         private String url;
         private boolean enableCache = true;
@@ -135,6 +184,14 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
 
         public void setSources(List<SourceState> sources) {
             this.sources = sources == null ? new ArrayList<>() : sources;
+        }
+
+        public List<CustomVersionState> getCustomVersions() {
+            return customVersions;
+        }
+
+        public void setCustomVersions(List<CustomVersionState> customVersions) {
+            this.customVersions = customVersions == null ? new ArrayList<>() : customVersions;
         }
 
         public boolean isInitialized() {
@@ -239,6 +296,14 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
         state.setSelectedOHubId(null);
     }
 
+    public List<CustomVersion> getCustomVersions() {
+        return toCustomVersions(state.getCustomVersions());
+    }
+
+    public void setCustomVersions(List<CustomVersion> customVersions) {
+        state.setCustomVersions(toCustomVersionStates(customVersions));
+    }
+
     private void ensureInitialized() {
         if (!state.isInitialized()) {
             state.setSources(toStates(List.of(OHubSource.defaultGithub())));
@@ -277,8 +342,7 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
         return versions;
     }
 
-    private static List<SourceState> toStates(List<OHubSource> sources) {
-        List<SourceState> states = new ArrayList<>();
+    private static List<SourceState> toStates(List<OHubSource> sources) {        List<SourceState> states = new ArrayList<>();
         if (sources == null) {
             return states;
         }
@@ -311,6 +375,41 @@ public final class OHubSettings implements PersistentStateComponent<OHubSettings
             VersionState state = new VersionState();
             state.setVersionRange(version.versionRange());
             state.setMetadataConfig(version.metadataConfig());
+            state.setEnabled(version.enabled());
+            states.add(state);
+        }
+        return states;
+    }
+
+    private static List<CustomVersion> toCustomVersions(List<CustomVersionState> states) {
+        List<CustomVersion> versions = new ArrayList<>();
+        if (states == null) {
+            return versions;
+        }
+        for (CustomVersionState state : states) {
+            if (state == null) {
+                continue;
+            }
+            versions.add(new CustomVersion(state.getId(), state.getName(), state.getVersionRange(),
+                    state.getLocation(), state.isEnabled()));
+        }
+        return versions;
+    }
+
+    private static List<CustomVersionState> toCustomVersionStates(List<CustomVersion> versions) {
+        List<CustomVersionState> states = new ArrayList<>();
+        if (versions == null) {
+            return states;
+        }
+        for (CustomVersion version : versions) {
+            if (version == null) {
+                continue;
+            }
+            CustomVersionState state = new CustomVersionState();
+            state.setId(version.id());
+            state.setName(version.name());
+            state.setVersionRange(version.versionRange());
+            state.setLocation(version.location());
             state.setEnabled(version.enabled());
             states.add(state);
         }

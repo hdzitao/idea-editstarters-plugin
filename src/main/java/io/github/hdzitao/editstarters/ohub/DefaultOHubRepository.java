@@ -25,6 +25,15 @@ public final class DefaultOHubRepository implements OHubRepository {
         return load(source, source.metadataLocation(fileName), MetadataConfig.class);
     }
 
+    @Override
+    public MetadataConfig loadConfigDirect(String location) throws IOException {
+        if (location.startsWith("http://") || location.startsWith("https://")) {
+            return JsonHttp.get(location, MetadataConfig.class);
+        }
+        return JsonHttp.fromJson(Files.readString(OHubSource.toPath(location), StandardCharsets.UTF_8),
+                MetadataConfig.class);
+    }
+
     private <T> T load(OHubSource source, String location, Class<T> type) throws IOException {
         if (source.isRemote()) {
             return JsonHttp.get(location, type);

@@ -1,8 +1,11 @@
 package io.github.hdzitao.editstarters.initializr;
 
 import io.github.hdzitao.editstarters.cache.InitializrCache;
+import io.github.hdzitao.editstarters.ohub.CustomVersion;
 import io.github.hdzitao.editstarters.ohub.OHubSource;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.stream.Collectors;
 
 /**
  * 缓存装饰器
@@ -27,6 +30,14 @@ public final class CachedInitializr implements Initializr {
         String url = request.getUrl();
         String version = request.getVersion().getOriginalText();
         String selectionKey = selectionKey(request);
+
+        String customKey = request.getCustomVersions().stream()
+                .filter(CustomVersion::enabled)
+                .map(custom -> custom.id() + "@" + custom.location() + "#" + custom.versionRange())
+                .collect(Collectors.joining("|"));
+        if (!customKey.isEmpty()) {
+            selectionKey = selectionKey + "|custom:" + customKey;
+        }
 
         if (request.isEnableCache()) {
             InitializrCache.CachedMetadata cached = cache.get(url, version, selectionKey);

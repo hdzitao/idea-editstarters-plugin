@@ -2,6 +2,7 @@ package io.github.hdzitao.editstarters.initializr;
 
 import com.intellij.openapi.project.Project;
 import io.github.hdzitao.editstarters.buildsystem.BuildSystem;
+import io.github.hdzitao.editstarters.ohub.CustomVersion;
 import io.github.hdzitao.editstarters.ohub.OHubSource;
 import io.github.hdzitao.editstarters.version.Version;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +51,11 @@ public class InitializrRequest {
      * 选中的旧版本源 id；null 表示 Auto（按顺序尝试所有启用源）
      */
     private String selectedOHubId;
+
+    /**
+     * 用户自定义版本
+     */
+    private List<CustomVersion> customVersions = Collections.emptyList();
 
     public Project getProject() {
         return project;
@@ -105,6 +111,14 @@ public class InitializrRequest {
 
     public void setSelectedOHubId(String selectedOHubId) {
         this.selectedOHubId = selectedOHubId;
+    }
+
+    public List<CustomVersion> getCustomVersions() {
+        return customVersions;
+    }
+
+    public void setCustomVersions(List<CustomVersion> customVersions) {
+        this.customVersions = customVersions == null ? Collections.emptyList() : customVersions;
     }
 
     /**

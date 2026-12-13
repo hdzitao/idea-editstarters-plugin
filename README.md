@@ -8,6 +8,7 @@
 * OHub: 随着spring boot版本升级, spring官网并不会保留旧版本的依赖信息, 这个功能会使用[bootVersion](bootVersion)
   中保留下来的旧版本信息。数据源可在 `Settings > Tools > Edit Starters` 配置：GitHub 只是默认项，可以删除或替换成自己的 HTTP(S)
   地址 / 本地目录。
+* Custom Versions: 在设置里自定义「名称 + 版本区间 + metadata JSON（上传文件或 HTTP 地址）」，优先于其他数据源匹配。
 
 
 ==============================================================
@@ -20,6 +21,7 @@ Plugin icon from [icon-icons.com](https://icon-icons.com/icon/feather-pen-graphi
 * OHub: Old spring boot versions depend on [bootVersion](bootVersion). Sources are configurable in
   `Settings > Tools > Edit Starters`; GitHub is only a default entry and can be removed or replaced with any HTTP(S)
   URL or local directory.
+* Custom Versions: define a named version range backed by an uploaded or HTTP metadata JSON; it matches before other sources.
 
 ## Usage
 
