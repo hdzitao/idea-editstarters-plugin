@@ -1,34 +1,57 @@
 name: Update Spring Boot metadata
 
+# 定时任务可能延迟；公共仓库 60 天无活动会自动暂停 schedule，可手动 Run workflow。
 on:
   schedule:
-    # 每周一 02:00 UTC；GitHub 的 cron 可能有延迟
     - cron: '0 2 * * 1'
   workflow_dispatch:
+    inputs:
+      backfill_version:
+        description: 'Backfill a Boot line, e.g. 3.5 (leave empty for a normal update)'
+        required: false
+        type: string
+      backfill_yaml:
+        description: 'YAML URL or repo path for backfill (required with backfill_version)'
+        required: false
+        type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: metadata
+  cancel-in-progress: false
+
 jobs:
   update:
+    if: ${{ github.event_name == 'schedule' || inputs.backfill_version == '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install metadata tool
+        run: ./gradlew -Pmetadata-only :metadata-tool:installDist
+
+      - name: Verify before update
+        run: ./metadata-tool/build/install/metadata-tool/bin/metadata-tool verify --data-dir bootVersion
 
       - name: Update metadata
-        run: ./gradlew -Pmetadata-only :metadata-tool:run --args="update --data-dir bootVersion"
+        run: ./metadata-tool/build/install/metadata-tool/bin/metadata-tool update --data-dir bootVersion
 
-      - name: Verify metadata
-        run: ./gradlew -Pmetadata-only :metadata-tool:run --args="verify --data-dir bootVersion"
+      - name: Verify after update
+        run: ./metadata-tool/build/install/metadata-tool/bin/metadata-tool verify --data-dir bootVersion
 
       - name: Commit changes
         run: |
-          if git diff --quiet -- bootVersion; then
+          if [ -z "$(git status --porcelain -- bootVersion)" ]; then
             echo "No metadata changes"
             exit 0
           fi
@@ -36,4 +59,62 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bootVersion
           git commit -m "chore: update spring boot metadata"
+          git push
+
+  backfill:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill_version != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKFILL_VERSION: ${{ inputs.backfill_version }}
+      BACKFILL_YAML: ${{ inputs.backfill_yaml }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate inputs
+        run: |
+          if [[ -z "$BACKFILL_VERSION" ]]; then
+            echo "::error::backfill_version is required"
+            exit 1
+          fi
+          if ! [[ "$BACKFILL_VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::backfill_version must look like 3.5 or 3.5.0"
+            exit 1
+          fi
+          if [[ -z "$BACKFILL_YAML" ]]; then
+            echo "::error::backfill_yaml is required with backfill_version"
+            exit 1
+          fi
+
+      - name: Install metadata tool
+        run: ./gradlew -Pmetadata-only :metadata-tool:installDist
+
+      - name: Verify before backfill
+        run: ./metadata-tool/build/install/metadata-tool/bin/metadata-tool verify --data-dir bootVersion
+
+      - name: Backfill metadata
+        run: >-
+          ./metadata-tool/build/install/metadata-tool/bin/metadata-tool backfill
+          --version "$BACKFILL_VERSION" --yaml "$BACKFILL_YAML" --data-dir bootVersion
+
+      - name: Verify after backfill
+        run: ./metadata-tool/build/install/metadata-tool/bin/metadata-tool verify --data-dir bootVersion
+
+      - name: Commit changes
+        run: |
+          if [ -z "$(git status --porcelain -- bootVersion)" ]; then
+            echo "No metadata changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bootVersion
+          git commit -m "chore: backfill spring boot ${BACKFILL_VERSION} metadata"
           git push

@@ -71,6 +71,13 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 - `verify`：检查文件存在、JSON 可解析、`dependencies.content` 存在、sha256 匹配、版本区间合法且不重叠。
 - 数据目录默认仓库根 `bootVersion/`；CI 只在该目录有 diff 时提交。
 
+**GitHub Actions**（`.github/workflows/metadata.yml`）：
+- 每周一 02:00 UTC 自动跑 `update`；也可以手动 Run workflow。
+- 手动触发时填 `backfill_version`（如 `3.5`）和 `backfill_yaml`（历史 YAML 的 URL 或仓库内路径）可执行一次回填；留空则只跑 update。
+- CI 用 `-Pmetadata-only` + `installDist`，不会配置或下载 IntelliJ 平台。
+- 提交前分别跑一次 `verify`；只有 `bootVersion/` 有改动才提交。
+- 公共仓库 60 天无活动会暂停 schedule；`master` 若开启分支保护，需要允许 Actions 写入或改用 PAT。
+
 ### 构建系统 / PSI（`buildsystem/`）
 - `BuildSystem.from(dataContext)` 从 **IDEA 项目模型**读已存在依赖（Maven 用 `MavenProject.getDependencies()`，Gradle 用 ExternalSystem 的 `LibraryData`），不是解析文件文本。
 - Spring Boot 项目判定：存在 `org.springframework.boot:spring-boot` 依赖；Boot 版本也由此依赖解析（`version/Versions.parse`）。
