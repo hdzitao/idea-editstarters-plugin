@@ -1,14 +1,11 @@
 package io.github.hdzitao.editstarters.metadata;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
- * metadata-tool 入口
+ * metadata-tool 入口，只负责参数解析和命令分发。
  *
  * <pre>
  * update   [--base-url https://start.spring.io] [--data-dir bootVersion]
@@ -19,6 +16,9 @@ import java.util.Map;
  * @version 5.0.0
  */
 public final class Main {
+    private static final String DEFAULT_BASE_URL = "https://start.spring.io";
+    private static final String DEFAULT_DATA_DIR = "bootVersion";
+
     private Main() {
     }
 
@@ -28,36 +28,23 @@ public final class Main {
             System.exit(2);
         }
 
-        Map<String, String> options = parseOptions(args);
-        Path dataDir = Path.of(options.getOrDefault("data-dir", "bootVersion"));
-
         try {
+            Map<String, String> options = parseOptions(args);
+            Path dataDir = Path.of(options.getOrDefault("data-dir", DEFAULT_DATA_DIR));
+
             switch (args[0]) {
-                case "update" -> {
-                    String baseUrl = options.getOrDefault("base-url", "https://start.spring.io");
-                    new Indexer().update(dataDir, baseUrl);
-                    System.out.println("Updated metadata in " + dataDir.toAbsolutePath());
-                }
-                case "backfill" -> {
-                    String version = required(options, "version");
-                    String yaml = readYaml(required(options, "yaml"));
-                    new Indexer().backfill(dataDir, version, yaml);
-                    System.out.println("Backfilled " + version + " into " + dataDir.toAbsolutePath());
-                }
-                case "verify" -> {
-                    List<String> errors = new Indexer().verify(dataDir);
-                    if (!errors.isEmpty()) {
-                        errors.forEach(error -> System.err.println("ERROR: " + error));
-                        System.err.println("Metadata verification failed: " + errors.size() + " error(s)");
-                        System.exit(1);
-                    }
-                    System.out.println("Metadata OK: " + dataDir.toAbsolutePath());
-                }
+                case "update" -> runUpdate(options, dataDir);
+                case "backfill" -> runBackfill(options, dataDir);
+                case "verify" -> runVerify(dataDir);
                 default -> {
                     usage();
                     System.exit(2);
                 }
             }
+        } catch (IllegalArgumentException e) {
+            System.err.println("ERROR: " + e.getMessage());
+            usage();
+            System.exit(2);
         } catch (Exception e) {
             System.err.println("ERROR: " + e.getMessage());
             e.printStackTrace(System.err);
@@ -65,11 +52,23 @@ public final class Main {
         }
     }
 
-    private static String readYaml(String location) throws Exception {
-        if (location.startsWith("http://") || location.startsWith("https://")) {
-            return new HttpFetcher().get(location);
+    private static void runUpdate(Map<String, String> options, Path dataDir) throws Exception {
+        String baseUrl = options.getOrDefault("base-url", DEFAULT_BASE_URL);
+        new UpdateCommand(new StartSpringIoClient(baseUrl), new MetadataStore()).run(dataDir);
+        System.out.println("Updated metadata in " + dataDir.toAbsolutePath());
+    }
+
+    private static void runBackfill(Map<String, String> options, Path dataDir) throws Exception {
+        String version = required(options, "version");
+        String yaml = required(options, "yaml");
+        new BackfillCommand(new MetadataStore()).run(dataDir, version, yaml);
+        System.out.println("Backfilled " + version + " into " + dataDir.toAbsolutePath());
+    }
+
+    private static void runVerify(Path dataDir) throws Exception {
+        if (!new VerifyCommand(new MetadataVerifier()).run(dataDir)) {
+            System.exit(1);
         }
-        return Files.readString(Path.of(location), StandardCharsets.UTF_8);
     }
 
     private static String required(Map<String, String> options, String key) {
