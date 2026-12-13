@@ -10,13 +10,15 @@ subprojects {
 
     plugins.withId('java') {
         java {
+            // 2026.3 平台的 class 版本是 69（JBR 25），javac 21 读不了
             toolchain {
-                languageVersion = JavaLanguageVersion.of(21)
+                languageVersion = JavaLanguageVersion.of(PROJECT_TOOLCHAIN_VERSION as String)
             }
         }
         tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'
-            options.release = PROJECT_COMPATIBILITY.toInteger()
+            // --release 同时决定语言级别和产物字节码（242 / JBR 21 用 21）
+            options.release = PROJECT_COMPATIBILITY_VERSION.toInteger()
         }
     }
 }
