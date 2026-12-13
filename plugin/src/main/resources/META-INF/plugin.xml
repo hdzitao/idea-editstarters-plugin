@@ -21,6 +21,10 @@
     <extensions defaultExtensionNs="com.intellij">
         <!-- Add your extensions here -->
         <projectService serviceImplementation="io.github.hdzitao.editstarters.cache.InitializrCache"/>
+        <applicationConfigurable parentId="tools"
+                                 instance="io.github.hdzitao.editstarters.ui.settings.OHubSettingsConfigurable"
+                                 id="io.github.hdzitao.editstarters.settings"
+                                 displayName="Edit Starters"/>
     </extensions>
 
     <extensions defaultExtensionNs="org.jetbrains.kotlin">

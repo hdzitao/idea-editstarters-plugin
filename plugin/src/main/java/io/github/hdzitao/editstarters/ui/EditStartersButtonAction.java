@@ -6,7 +6,7 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.psi.PsiFile;
 import io.github.hdzitao.editstarters.buildsystem.BuildSystem;
 import io.github.hdzitao.editstarters.initializr.*;
-import io.github.hdzitao.editstarters.ohub.OHub;
+import io.github.hdzitao.editstarters.ohub.OHubSettings;
 import io.github.hdzitao.editstarters.version.Version;
 import io.github.hdzitao.editstarters.version.Versions;
 import org.apache.commons.lang3.StringUtils;
@@ -62,7 +62,7 @@ public abstract class EditStartersButtonAction extends AnAction {
         request.setProject(project);
         request.setBuildSystem(buildSystem);
         request.setVersion(version);
-        request.setSupportedOHubs(OHub.defaults());
+        request.setSupportedOHubs(OHubSettings.getInstance().getEnabledSources());
 
         // 显示对话框
         new InitializrDialog(request).show();

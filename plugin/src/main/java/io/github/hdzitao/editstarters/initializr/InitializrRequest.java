@@ -2,13 +2,18 @@ package io.github.hdzitao.editstarters.initializr;
 
 import com.intellij.openapi.project.Project;
 import io.github.hdzitao.editstarters.buildsystem.BuildSystem;
-import io.github.hdzitao.editstarters.ohub.OHub;
+import io.github.hdzitao.editstarters.ohub.OHubSource;
 import io.github.hdzitao.editstarters.version.Version;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Initializr参数
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
 public class InitializrRequest {
     /**
@@ -37,14 +42,14 @@ public class InitializrRequest {
     private boolean enableCache = true;
 
     /**
-     * 支持的接版本
+     * 支持的旧版本源
      */
-    private OHub[] supportedOHubs;
+    private List<OHubSource> supportedOHubs = Collections.emptyList();
 
     /**
-     * 选择的旧版本
+     * 选中的旧版本源 id；null 表示 Auto（按顺序尝试所有启用源）
      */
-    private OHub selectedOHub;
+    private String selectedOHubId;
 
     public Project getProject() {
         return project;
@@ -86,19 +91,49 @@ public class InitializrRequest {
         this.enableCache = enableCache;
     }
 
-    public OHub[] getSupportedOHubs() {
+    public List<OHubSource> getSupportedOHubs() {
         return supportedOHubs;
     }
 
-    public void setSupportedOHubs(OHub[] supportedOHubs) {
-        this.supportedOHubs = supportedOHubs;
+    public void setSupportedOHubs(List<OHubSource> supportedOHubs) {
+        this.supportedOHubs = supportedOHubs == null ? Collections.emptyList() : supportedOHubs;
     }
 
-    public OHub getSelectedOHub() {
-        return selectedOHub;
+    public String getSelectedOHubId() {
+        return selectedOHubId;
     }
 
-    public void setSelectedOHub(OHub selectedOHub) {
-        this.selectedOHub = selectedOHub;
+    public void setSelectedOHubId(String selectedOHubId) {
+        this.selectedOHubId = selectedOHubId;
+    }
+
+    /**
+     * 当前选中的源；Auto 或未找到时返回 null
+     */
+    public @Nullable OHubSource getSelectedOHub() {
+        if (selectedOHubId == null) {
+            return null;
+        }
+        for (OHubSource source : supportedOHubs) {
+            if (source != null && Objects.equals(source.id(), selectedOHubId)) {
+                return source;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 本次实际要尝试的源
+     */
+    public List<OHubSource> getOHubCandidates() {
+        if (selectedOHubId == null) {
+            return supportedOHubs.stream().filter(OHubSource::enabled).toList();
+        }
+
+        OHubSource selected = getSelectedOHub();
+        if (selected == null || !selected.enabled()) {
+            return Collections.emptyList();
+        }
+        return List.of(selected);
     }
 }

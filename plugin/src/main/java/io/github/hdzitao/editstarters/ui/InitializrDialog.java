@@ -7,15 +7,13 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.ThrowableComputable;
 import com.intellij.ui.CollectionComboBoxModel;
 import com.intellij.ui.DocumentAdapter;
-import com.intellij.util.containers.ContainerUtil;
 import com.intellij.util.ui.JBUI;
 import io.github.hdzitao.editstarters.cache.InitializrCache;
 import io.github.hdzitao.editstarters.initializr.InitializrRequest;
 import io.github.hdzitao.editstarters.initializr.InitializrResult;
 import io.github.hdzitao.editstarters.initializr.InitializrService;
-import io.github.hdzitao.editstarters.ohub.OHub;
+import io.github.hdzitao.editstarters.ohub.OHubSource;
 import io.github.hdzitao.editstarters.springboot.SpringBoot;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import java.awt.*;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -39,7 +38,7 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
     private final JPanel contentPane;
     private final JTextField urlInput = new JTextField(36);
     private final JCheckBox enableCacheCheckBox = new JCheckBox("Cached", true);
-    private final JComboBox<OHub> oHubComboBox = new JComboBox<>();
+    private final JComboBox<OHubSelection> oHubComboBox = new JComboBox<>();
 
     private final InitializrRequest request;
     private InitializrResult result;
@@ -71,11 +70,26 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
         }
 
         // OHub
-        OHub[] supportedOHubs = request.getSupportedOHubs();
-        if (ArrayUtils.isNotEmpty(supportedOHubs)) {
-            oHubComboBox.setModel(new CollectionComboBoxModel<>(
-                    Arrays.asList(supportedOHubs), ContainerUtil.find(supportedOHubs, oh ->
-                    Objects.equals(initializrCache.getOHubName(), oh.getName()))));
+        List<OHubSource> supportedOHubs = request.getSupportedOHubs();
+        if (!supportedOHubs.isEmpty()) {
+            List<OHubSelection> selections = new ArrayList<>();
+            selections.add(new OHubSelection(null));
+            for (OHubSource source : supportedOHubs) {
+                selections.add(new OHubSelection(source));
+            }
+
+            String cachedOHubId = initializrCache.getOHubId();
+            OHubSelection selected = selections.get(0);
+            for (OHubSelection selection : selections) {
+                if (selection.source() != null && Objects.equals(cachedOHubId, selection.source().id())) {
+                    selected = selection;
+                    break;
+                }
+            }
+            oHubComboBox.setModel(new CollectionComboBoxModel<>(selections, selected));
+        } else {
+            oHubComboBox.setEnabled(false);
+            oHubComboBox.setToolTipText("Configure OHub sources in Settings > Tools > Edit Starters");
         }
 
         init();
@@ -161,7 +175,9 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
         if (StringUtils.isNotBlank(url) && urlCheck.matcher(url).matches()) {
             request.setUrl(url);
             request.setEnableCache(enableCacheCheckBox.isSelected());
-            request.setSelectedOHub((OHub) oHubComboBox.getSelectedItem());
+            OHubSelection selection = (OHubSelection) oHubComboBox.getSelectedItem();
+            request.setSelectedOHubId(selection == null || selection.source() == null
+                    ? null : selection.source().id());
             super.doOKAction();
         } else {
             setErrorText("Please enter a valid Spring Initializr URL.");
@@ -200,5 +216,12 @@ public class InitializrDialog extends DialogWrapper implements FlowDialog {
         }
 
         new EditStartersDialog(request, result).show();
+    }
+
+    private record OHubSelection(@Nullable OHubSource source) {
+        @Override
+        public String toString() {
+            return source == null ? "Auto" : source.name();
+        }
     }
 }

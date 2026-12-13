@@ -88,7 +88,7 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         // 是否启用Ohub（信息展示）
         if (result.hasOHub()) {
             oHubBox.setSelected(true);
-            oHubBox.setToolTipText(result.getOHub().getName());
+            oHubBox.setToolTipText(result.getOHubName());
         }
 
         // spring boot

@@ -1,7 +1,7 @@
 package io.github.hdzitao.editstarters.initializr;
 
-import io.github.hdzitao.editstarters.http.JsonHttp;
-import io.github.hdzitao.editstarters.ohub.OHub;
+import io.github.hdzitao.editstarters.ohub.OHubRepository;
+import io.github.hdzitao.editstarters.ohub.OHubSource;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubBootVersion;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubMetaData;
 import io.github.hdzitao.editstarters.startspringio.MetadataMapper;
@@ -11,51 +11,53 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * 旧版本初始化
+ * 旧版本初始化：按源顺序尝试，单个源失败不影响下一个
  *
- * @version 3.2.0
+ * @version 5.0.0
  */
 public class OHubInitializr implements Initializr {
+    private final OHubRepository repository;
+
+    public OHubInitializr(OHubRepository repository) {
+        this.repository = repository;
+    }
+
     @Override
     public @Nullable InitializrResult initialize(InitializrRequest request) throws InitializrException {
         Version version = request.getVersion();
-        OHub oHub = request.getSelectedOHub();
-        if (oHub == null) {
+        List<OHubSource> candidates = request.getOHubCandidates();
+        if (candidates.isEmpty()) {
             return null;
         }
 
-        // 初始化旧版本配置
-        String metadataMapUrl = oHub.getMetadataMapUrl();
-        OHubBootVersion oHubBootVersion;
-        try {
-            oHubBootVersion = JsonHttp.get(metadataMapUrl, OHubBootVersion.class);
-        } catch (IOException e) {
-            throw new InitializrException("Failed to load OHub metadata map: " + metadataMapUrl, e);
-        }
-        if (oHubBootVersion == null) {
-            return null;
+        List<String> errors = new ArrayList<>();
+        for (OHubSource source : candidates) {
+            try {
+                OHubBootVersion oHubBootVersion = repository.loadMap(source);
+                OHubMetaData oHubMetaData = oHubBootVersion == null ? null : oHubBootVersion.match(version);
+                if (oHubMetaData == null || StringUtils.isBlank(oHubMetaData.getMetadataConfig())) {
+                    continue;
+                }
+
+                MetadataConfig metadata = repository.loadConfig(source, oHubMetaData.getMetadataConfig());
+                if (metadata == null) {
+                    continue;
+                }
+
+                return new InitializrResult(new MetadataMapper(version).map(metadata), source.name(), false, 0L);
+            } catch (IOException | RuntimeException e) {
+                errors.add(source.name() + ": " + StringUtils.defaultIfBlank(e.getMessage(), e.getClass().getSimpleName()));
+            }
         }
 
-        OHubMetaData oHubMetaData = oHubBootVersion.match(version);
-        if (oHubMetaData == null || StringUtils.isBlank(oHubMetaData.getMetadataConfig())) {
-            return null;
+        // 所有源都失败时才报错；有源正常返回“不支持该版本”则走统一的未找到提示
+        if (!errors.isEmpty() && errors.size() == candidates.size()) {
+            throw new InitializrException("Failed to load OHub metadata:\n" + String.join("\n", errors));
         }
-
-        // 获取旧版本metadata
-        String metadataUrl = oHub.getMetadataUrl(oHubMetaData.getMetadataConfig());
-        MetadataConfig metadata;
-        try {
-            metadata = JsonHttp.get(metadataUrl, MetadataConfig.class);
-        } catch (IOException e) {
-            throw new InitializrException("Failed to load OHub metadata: " + metadataUrl, e);
-        }
-        if (metadata == null) {
-            return null;
-        }
-
-        // 使用start.spring.io的 metadata 结构解析
-        return new InitializrResult(new MetadataMapper(version).map(metadata), oHub, false, 0L);
+        return null;
     }
 }

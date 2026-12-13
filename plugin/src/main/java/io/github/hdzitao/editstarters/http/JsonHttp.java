@@ -24,6 +24,10 @@ public final class JsonHttp {
                 .accept(HttpRequests.JSON_CONTENT_TYPE)
                 .connectTimeout(CONNECT_TIMEOUT_MS)
                 .readTimeout(READ_TIMEOUT_MS)
-                .connect(request -> GSON.fromJson(request.readString(), type));
+                .connect(request -> fromJson(request.readString(), type));
+    }
+
+    public static <T> @Nullable T fromJson(String json, Class<T> type) {
+        return GSON.fromJson(json, type);
     }
 }

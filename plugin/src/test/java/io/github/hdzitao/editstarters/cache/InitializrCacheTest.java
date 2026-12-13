@@ -6,40 +6,48 @@ import org.junit.Test;
 
 import java.util.Collections;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 public class InitializrCacheTest {
+    private static final String URL = "https://start.spring.io/";
+    private static final String GITHUB_KEY = "github@https://example.com/base";
+
     private final InitializrCache cache = new InitializrCache();
     private final SpringBoot springBoot = new SpringBoot(Versions.parse("3.1.0"), Collections.emptyList());
 
     @Test
-    public void genericEntryMatchesAnyOHub() {
-        cache.put("https://start.spring.io/", "3.1.0", null, springBoot);
+    public void genericEntryMatchesAnySelection() {
+        cache.put(URL, "3.1.0", null, null, null, springBoot);
 
-        assertNotNull(cache.get("https://start.spring.io/", "3.1.0", "GitHub"));
-        assertNotNull(cache.get("https://start.spring.io/", "3.1.0", "Gitee"));
+        assertNotNull(cache.get(URL, "3.1.0", "auto"));
+        assertNotNull(cache.get(URL, "3.1.0", GITHUB_KEY));
     }
 
     @Test
-    public void oHubEntryOnlyMatchesSameOHub() {
-        cache.put("https://start.spring.io/", "3.1.0", "GitHub", springBoot);
+    public void oHubEntryOnlyMatchesSameSelectionKey() {
+        cache.put(URL, "3.1.0", GITHUB_KEY, "github", "GitHub", springBoot);
 
-        assertNotNull(cache.get("https://start.spring.io/", "3.1.0", "GitHub"));
-        assertNull(cache.get("https://start.spring.io/", "3.1.0", "Gitee"));
-        assertNull(cache.get("https://start.spring.io/", "3.1.0", null));
+        InitializrCache.CachedMetadata cached = cache.get(URL, "3.1.0", GITHUB_KEY);
+        assertNotNull(cached);
+        assertEquals("GitHub", cached.oHubName());
+        assertEquals("github", cache.getOHubId());
+
+        assertNull(cache.get(URL, "3.1.0", "gitee@https://gitee.com/base"));
+        assertNull(cache.get(URL, "3.1.0", "auto"));
     }
 
     @Test
     public void mismatchedUrlOrVersionMisses() {
-        cache.put("https://start.spring.io/", "3.1.0", null, springBoot);
+        cache.put(URL, "3.1.0", null, null, null, springBoot);
 
-        assertNull(cache.get("https://start.spring.io/", "3.2.0", null));
-        assertNull(cache.get("https://other/", "3.1.0", null));
+        assertNull(cache.get(URL, "3.2.0", "auto"));
+        assertNull(cache.get("https://other/", "3.1.0", "auto"));
     }
 
     @Test
     public void emptyCacheMisses() {
-        assertNull(cache.get("https://start.spring.io/", "3.1.0", null));
+        assertNull(cache.get(URL, "3.1.0", "auto"));
     }
 }

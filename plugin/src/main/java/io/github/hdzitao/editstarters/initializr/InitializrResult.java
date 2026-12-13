@@ -1,6 +1,5 @@
 package io.github.hdzitao.editstarters.initializr;
 
-import io.github.hdzitao.editstarters.ohub.OHub;
 import io.github.hdzitao.editstarters.springboot.SpringBoot;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,13 +10,13 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class InitializrResult {
     private final SpringBoot springBoot;
-    private final OHub oHub;
+    private final String oHubName;
     private final boolean fromCache;
     private final long cacheUpdateTime;
 
-    public InitializrResult(SpringBoot springBoot, @Nullable OHub oHub, boolean fromCache, long cacheUpdateTime) {
+    public InitializrResult(SpringBoot springBoot, @Nullable String oHubName, boolean fromCache, long cacheUpdateTime) {
         this.springBoot = springBoot;
-        this.oHub = oHub;
+        this.oHubName = oHubName;
         this.fromCache = fromCache;
         this.cacheUpdateTime = cacheUpdateTime;
     }
@@ -26,12 +25,12 @@ public final class InitializrResult {
         return springBoot;
     }
 
-    public @Nullable OHub getOHub() {
-        return oHub;
+    public @Nullable String getOHubName() {
+        return oHubName;
     }
 
     public boolean hasOHub() {
-        return oHub != null;
+        return oHubName != null;
     }
 
     public boolean isFromCache() {
