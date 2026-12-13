@@ -47,7 +47,13 @@ public final class YamlConverter {
         if (value instanceof Map<?, ?> map) {
             Map<String, Object> result = new LinkedHashMap<>();
             for (Map.Entry<?, ?> entry : map.entrySet()) {
-                result.put(normalizeKey(String.valueOf(entry.getKey())), normalize(entry.getValue()));
+                String key = normalizeKey(String.valueOf(entry.getKey()));
+                Object normalized = normalize(entry.getValue());
+                // 历史 YAML 里 BOM mapping 的 repositories 可能是单个字符串
+                if ("repositories".equals(key) && normalized instanceof String) {
+                    normalized = List.of(normalized);
+                }
+                result.put(key, normalized);
             }
             return result;
         }

@@ -97,6 +97,12 @@ public final class Indexer {
             }
             if (parseRange(entry.getVersionRange()) == null) {
                 errors.add(entry.getVersionRange() + ": invalid version range");
+            } else {
+                String range = entry.getVersionRange().trim();
+                if (!range.startsWith("[") && !range.startsWith("(")) {
+                    errors.add(range + ": single-version range is unbounded in the plugin; "
+                            + "use [x.y.0,x.(y+1).0)");
+                }
             }
 
             Path file = dataDir.resolve(entry.getMetadataConfig());

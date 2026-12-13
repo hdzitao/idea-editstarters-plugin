@@ -20,6 +20,7 @@ public class YamlConverterTest {
                     mappings:
                       - compatibility-range: "[3.1.0,3.2.0)"
                         version: 2022.0.4
+                        repositories: spring-milestones
               dependencies:
                 - name: Web
                   content:
@@ -43,6 +44,8 @@ public class YamlConverterTest {
         assertEquals("spring-cloud.version", bom.get("versionProperty").getAsString());
         assertEquals("2022.0.4", bom.getAsJsonArray("mappings").get(0).getAsJsonObject()
                 .get("version").getAsString());
+        assertEquals("spring-milestones", bom.getAsJsonArray("mappings").get(0).getAsJsonObject()
+                .getAsJsonArray("repositories").get(0).getAsString());
 
         JsonObject dependency = root.getAsJsonObject("dependencies").getAsJsonArray("content")
                 .get(0).getAsJsonObject().getAsJsonArray("content")
