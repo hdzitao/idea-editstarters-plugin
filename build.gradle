@@ -1,110 +1,22 @@
-plugins {
-    id 'java'
-    id 'org.jetbrains.intellij.platform' version "$INTELLIJ_PLUGIN_VERSION"
-    id 'org.jetbrains.changelog' version "$CHANGELOG_VERSION"
-}
+// 父项目只做聚合和子项目公共配置，不承载代码，也不被任何子项目依赖。
+subprojects {
+    group = PROJECT_GROUP
+    version = PROJECT_VERSION
 
-group PROJECT_GROUP
-version PROJECT_VERSION
-
-repositories {
-    maven { url = uri('https://maven.aliyun.com/repository/public') }
-    mavenCentral()
-    intellijPlatform {
-        defaultRepositories()
-    }
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release = PROJECT_COMPATIBILITY.toInteger()
-    options.compilerArgs << '-Xlint:deprecation'
-}
-
-configurations {
-    metadataToolRuntime
-}
-
-dependencies {
-    testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
-
-    // metadata tool 只在 CLI 运行时需要，SnakeYAML 不打包进插件
-    compileOnly 'org.yaml:snakeyaml:2.2'
-    testImplementation 'org.yaml:snakeyaml:2.2'
-    metadataToolRuntime 'com.google.code.gson:gson:2.10.1'
-    metadataToolRuntime 'org.yaml:snakeyaml:2.2'
-
-    intellijPlatform {
-        def ideLocalPath = project.providers.gradleProperty('ideLocalPath')
-        if (ideLocalPath.isPresent()) {
-            local(ideLocalPath.get())
-        } else {
-            intellijIdea(INTELLIJ_IDEA_VERSION)
-        }
-        bundledPlugin('com.intellij.java')
-        bundledPlugin('org.jetbrains.idea.maven')
-        bundledPlugin('com.intellij.gradle')
-        bundledPlugin('org.intellij.groovy')
-        bundledPlugin('org.jetbrains.kotlin')
-    }
-}
-
-tasks.register('runMetadataTool', JavaExec) {
-    group = 'metadata'
-    description = 'Run the metadata tool (update/backfill/verify).'
-    classpath = sourceSets.main.output + configurations.metadataToolRuntime
-    mainClass = 'io.github.hdzitao.editstarters.metadata.Main'
-    workingDir = rootProject.projectDir
-}
-
-intellijPlatform {
-    projectName = rootProject.name
-
-    publishing {
-        token = providers.gradleProperty('publishToken')
-                .orElse(providers.environmentVariable('PUBLISH_TOKEN'))
-        channels = [providers.gradleProperty('publishChannel').getOrElse('beta')]
+    repositories {
+        maven { url = uri('https://maven.aliyun.com/repository/public') }
+        mavenCentral()
     }
 
-    pluginConfiguration {
-        ideaVersion {
-            sinceBuild = INTELLIJ_IDEA_SINCE_BUILD
-            untilBuild = project.provider { null }
-        }
-        changeNotes = project.provider {
-            changelog.renderItem(
-                    changelog.get(PROJECT_VERSION as String),
-                    org.jetbrains.changelog.Changelog.OutputType.HTML
-            ) + '\n<a href="https://github.com/hdzitao/idea-editstarters-plugin">GitHub</a>'
-        }
-    }
-
-    pluginVerification {
-        ides {
-            def localIde = project.providers.gradleProperty('ideLocalPath')
-            if (localIde.isPresent()) {
-                local(localIde.get())
-            } else {
-                recommended()
+    plugins.withId('java') {
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(25)
             }
         }
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+            options.release = PROJECT_COMPATIBILITY.toInteger()
+        }
     }
-}
-
-changelog {
-    path = rootProject.file('CHANGELOG.md').path
-    headerParserRegex = ~/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/
-}
-
-// 兼容从 1.x 构建插件升级后，IDEA Gradle 导入残留的 after_sync setupDependencies 调用。
-// 新插件的平台依赖在配置阶段解析，不再需要该任务，这里保留一个空任务避免同步报错。
-tasks.register('setupDependencies') {
-    group = 'intellij platform'
-    description = 'Legacy no-op kept for IDE Gradle sync compatibility.'
 }

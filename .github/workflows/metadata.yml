@@ -22,7 +22,7 @@ jobs:
   update:
     if: ${{ github.event_name == 'schedule' || inputs.version == '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -34,13 +34,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Verify before update
-        run: ./gradlew runMetadataTool --args="verify --data-dir bootVersion"
+        run: ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="verify --data-dir bootVersion"
 
       - name: Update metadata
-        run: ./gradlew runMetadataTool --args="update --data-dir bootVersion"
+        run: ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="update --data-dir bootVersion"
 
       - name: Verify after update
-        run: ./gradlew runMetadataTool --args="verify --data-dir bootVersion"
+        run: ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="verify --data-dir bootVersion"
 
       - name: Commit changes
         run: |
@@ -57,7 +57,7 @@ jobs:
   backfill:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       VERSION: ${{ inputs.version }}
       GITHUB_TOKEN: ${{ github.token }}
@@ -83,13 +83,13 @@ jobs:
           fi
 
       - name: Verify before backfill
-        run: ./gradlew runMetadataTool --args="verify --data-dir bootVersion"
+        run: ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="verify --data-dir bootVersion"
 
       - name: Backfill metadata
-        run: ./gradlew runMetadataTool --args="backfill --version $VERSION --data-dir bootVersion"
+        run: ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="backfill --version $VERSION --data-dir bootVersion"
 
       - name: Verify after backfill
-        run: ./gradlew runMetadataTool --args="verify --data-dir bootVersion"
+        run: ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="verify --data-dir bootVersion"
 
       - name: Commit changes
         run: |

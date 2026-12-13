@@ -2,8 +2,10 @@
 
 ## 5.0.0-beta
 
-- 可配置旧版本数据源：Settings > Tools > Edit Starters，默认 GitHub 可删除/替换，支持 HTTP(S) 和本地目录
-- 旧版本数据自动发现与定时更新（metadata-tool + GitHub Actions），覆盖 Boot 1.5 - 4.2
+- 设置页统一配置 Spring Initializr URL、缓存开关、OHub Address 和版本匹配表
+- OHub 表可从地址加载官方版本，也可通过弹窗添加自定义「名称 + 版本范围 + 文件/URL」
+- 支持清除当前项目的 metadata 缓存
+- 旧版本数据自动发现与定时更新（metadataTool + GitHub Actions），覆盖 Boot 1.5 - 4.2
 - 详情面板支持 guide/reference 超链接
 - 对话框改用代码布局，不再依赖 GUI Designer
 - 修复 Gradle Kotlin DSL、重复依赖、间接依赖删除提示等问题

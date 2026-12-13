@@ -1,0 +1,85 @@
+plugins {
+    id 'java'
+    id 'org.jetbrains.intellij.platform' version "$INTELLIJ_PLUGIN_VERSION"
+    id 'org.jetbrains.changelog' version "$CHANGELOG_VERSION"
+}
+
+repositories {
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-Xlint:deprecation'
+}
+
+tasks.named('test') {
+    workingDir = rootProject.projectDir
+}
+
+dependencies {
+    testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
+    // 工具是插件/runtime 的公共依赖
+    implementation project(':metadata-tool')
+
+    intellijPlatform {
+        def ideLocalPath = project.providers.gradleProperty('ideLocalPath')
+        if (ideLocalPath.isPresent()) {
+            local(ideLocalPath.get())
+        } else {
+            intellijIdea(INTELLIJ_IDEA_VERSION)
+        }
+        bundledPlugin('com.intellij.java')
+        bundledPlugin('org.jetbrains.idea.maven')
+        bundledPlugin('com.intellij.gradle')
+        bundledPlugin('org.intellij.groovy')
+        bundledPlugin('org.jetbrains.kotlin')
+    }
+}
+
+intellijPlatform {
+    projectName = rootProject.name
+
+    publishing {
+        token = providers.gradleProperty('publishToken')
+                .orElse(providers.environmentVariable('PUBLISH_TOKEN'))
+        channels = [providers.gradleProperty('publishChannel').getOrElse('beta')]
+    }
+
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = INTELLIJ_IDEA_SINCE_BUILD
+            untilBuild = project.provider { null }
+        }
+        changeNotes = project.provider {
+            changelog.renderItem(
+                    changelog.get(PROJECT_VERSION as String),
+                    org.jetbrains.changelog.Changelog.OutputType.HTML
+            ) + '\n<a href="https://github.com/hdzitao/idea-editstarters-plugin">GitHub</a>'
+        }
+    }
+
+    pluginVerification {
+        ides {
+            def localIde = project.providers.gradleProperty('ideLocalPath')
+            if (localIde.isPresent()) {
+                local(localIde.get())
+            } else {
+                recommended()
+            }
+        }
+    }
+}
+
+changelog {
+    path = rootProject.file('CHANGELOG.md').path
+    headerParserRegex = ~/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/
+}
+
+// 兼容从 1.x 构建插件升级后，IDEA Gradle 导入残留的 after_sync setupDependencies 调用。
+// 新插件的平台依赖在配置阶段解析，不再需要该任务，这里保留一个空任务避免同步报错。
+tasks.register('setupDependencies') {
+    group = 'intellij platform'
+    description = 'Legacy no-op kept for IDE Gradle sync compatibility.'
+}

@@ -1,0 +1,12 @@
+plugins {
+    id 'java'
+}
+
+dependencies {
+    // Gson 只在工具编译/测试时需要；运行时由 metadata-tool-runtime 提供
+    compileOnly 'com.google.code.gson:gson:2.10.1'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+
+    testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+}
