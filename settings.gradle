@@ -1,2 +1,4 @@
 rootProject.name = 'idea-editstarters-plugin'
 
+include 'plugin'
+include 'metadata-tool'

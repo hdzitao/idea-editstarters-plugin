@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    maven { url = uri('https://maven.aliyun.com/repository/public') }
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'org.yaml:snakeyaml:2.2'
+    testImplementation "junit:junit:$JUNIT_VERSION"
+}
+
+application {
+    mainClass = 'io.github.hdzitao.editstarters.metadata.Main'
+}
+
+tasks.named('run') {
+    workingDir = rootProject.projectDir
+}
