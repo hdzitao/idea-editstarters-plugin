@@ -8,6 +8,13 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 
 插件已恢复维护，与 IDEA 原生 edit starters 共存。
 
+## 版本与分支
+
+- 版本号规则：`起始兼容版本.大版本.小版本.补丁[-beta]`；git 分支名 = 版本号去掉 `-beta`。
+- **`201.5.0.0` 分支**：支持 **201–241**，版本从 `201.5.0.0-beta` 起，只修 bug、更新 metadata。
+- **`242.5.0.0` 分支**（当前）：支持 **242+**，版本从 `242.5.0.0-beta` 起，新功能都在这里。
+- `master` 保留为 `242.5.0.0` 的集成分支。
+
 ## 常用命令
 
 ```bash
@@ -30,7 +37,7 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 - 单元测试：`./gradlew :plugin:test :metadata-tool:test :metadata-tool-runtime:test`；PSI/对话框仍需手动 `:plugin:runIde`
   冒烟。
 - 仓库用 `maven.aliyun.com` 镜像 + mavenCentral + JetBrains 平台仓库（国内网络考虑）。
-- 版本号、IDE 版本等属性集中在根目录 `gradle.properties`（当前 `PROJECT_VERSION=5.0.0-beta`）。
+- 版本号、IDE 版本等属性集中在根目录 `gradle.properties`（当前 `PROJECT_VERSION=242.5.0.0-beta`）。
 
 ## 架构（跨文件才能看懂的部分）
 
@@ -113,7 +120,7 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 
 ## 备注 / 易踩坑
 
-- 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 5.0.0-beta）。
+- 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 242.5.0.0-beta）。
 - 发版：改 `gradle.properties` 的 `PROJECT_VERSION`，`patchPluginXml` 会按 `build.gradle` 的 `pluginConfiguration` 写入 sinceBuild/untilBuild，并从 `CHANGELOG.md` 生成 changeNotes。
 - 拉取 metadata 是**同步**网络调用，连接超时 5s、读取超时 15s；改动时注意不要在 EDT 上长时间阻塞。
 - `metadata` DTO（`startspringio/metadata`、`ohub/metadata`）只描述远程 JSON，不继承领域模型；转换统一走 `MetadataMapper`。
