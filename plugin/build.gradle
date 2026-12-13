@@ -30,8 +30,6 @@ tasks.named('runIde') {
 
 dependencies {
     testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
-    // 工具是插件/runtime 的公共依赖
-    implementation project(':metadata-tool')
 }
 
 intellij {

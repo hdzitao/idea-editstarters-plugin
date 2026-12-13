@@ -1,5 +1,4 @@
-# 统一行尾，保证 metadata sha256 在 Windows/Linux checkout 后一致
-bootVersion/** text eol=lf
+# 统一行尾，避免 Windows/Linux checkout 差异
 *.java text eol=lf
 *.gradle text eol=lf
 *.md text eol=lf
