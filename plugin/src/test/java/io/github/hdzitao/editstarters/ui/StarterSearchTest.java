@@ -3,6 +3,7 @@ package io.github.hdzitao.editstarters.ui;
 import io.github.hdzitao.editstarters.springboot.Starter;
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -20,17 +21,17 @@ public class StarterSearchTest {
     public void matchesGroupArtifactAndName() {
         Starter web = starter("org.springframework.boot", "spring-boot-starter-web", "Spring Web");
         Starter jpa = starter("org.springframework.boot", "spring-boot-starter-data-jpa", "Spring Data JPA");
-        List<Starter> starters = List.of(web, jpa);
+        List<Starter> starters = Arrays.asList(web, jpa);
 
-        assertEquals(List.of(web), StarterSearch.filter(starters, "WEb"));
-        assertEquals(List.of(jpa), StarterSearch.filter(starters, "data-jpa"));
-        assertEquals(List.of(jpa), StarterSearch.filter(starters, "spring data"));
+        assertEquals(Arrays.asList(web), StarterSearch.filter(starters, "WEb"));
+        assertEquals(Arrays.asList(jpa), StarterSearch.filter(starters, "data-jpa"));
+        assertEquals(Arrays.asList(jpa), StarterSearch.filter(starters, "spring data"));
     }
 
     @Test
     public void blankKeywordReturnsAll() {
         Starter web = starter("g", "a", "A");
-        assertEquals(1, StarterSearch.filter(List.of(web), " ").size());
+        assertEquals(1, StarterSearch.filter(Arrays.asList(web), " ").size());
     }
 
     @Test
@@ -38,7 +39,7 @@ public class StarterSearchTest {
         Starter starter = new Starter();
         starter.setArtifactId("demo");
 
-        assertEquals(1, StarterSearch.filter(List.of(starter), "demo").size());
-        assertEquals(0, StarterSearch.filter(List.of(starter), "web").size());
+        assertEquals(1, StarterSearch.filter(Arrays.asList(starter), "demo").size());
+        assertEquals(0, StarterSearch.filter(Arrays.asList(starter), "web").size());
     }
 }

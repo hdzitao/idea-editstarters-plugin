@@ -4,10 +4,7 @@ import com.google.gson.Gson;
 import io.github.hdzitao.editstarters.metadata.MetadataMap;
 import org.yaml.snakeyaml.Yaml;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 把 start.spring.io 的 application.yml 快照转换成插件使用的 metadata/config JSON。
@@ -24,8 +21,13 @@ public final class YamlConverter {
 
     public static String convert(String yaml) {
         for (Object document : new Yaml().loadAll(yaml)) {
-            if (document instanceof Map<?, ?> root && root.get("initializr") instanceof Map<?, ?> initializr) {
-                return convertInitializr(initializr);
+            if (!(document instanceof Map)) {
+                continue;
+            }
+            Map<?, ?> root = (Map<?, ?>) document;
+            Object initializr = root.get("initializr");
+            if (initializr instanceof Map) {
+                return convertInitializr((Map<?, ?>) initializr);
             }
         }
         throw new IllegalArgumentException("No 'initializr' section found in YAML");
@@ -45,20 +47,22 @@ public final class YamlConverter {
     }
 
     private static Object normalize(Object value) {
-        if (value instanceof Map<?, ?> map) {
+        if (value instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) value;
             Map<String, Object> result = new LinkedHashMap<>();
             for (Map.Entry<?, ?> entry : map.entrySet()) {
                 String key = normalizeKey(String.valueOf(entry.getKey()));
                 Object normalized = normalize(entry.getValue());
                 // 历史 YAML 里 BOM mapping 的 repositories 可能是单个字符串
                 if ("repositories".equals(key) && normalized instanceof String) {
-                    normalized = List.of(normalized);
+                    normalized = Collections.singletonList(normalized);
                 }
                 result.put(key, normalized);
             }
             return result;
         }
-        if (value instanceof List<?> list) {
+        if (value instanceof List) {
+            List<?> list = (List<?>) value;
             List<Object> result = new ArrayList<>(list.size());
             for (Object item : list) {
                 result.add(normalize(item));
@@ -69,13 +73,20 @@ public final class YamlConverter {
     }
 
     private static String normalizeKey(String key) {
-        return switch (key) {
-            case "group-id" -> "groupId";
-            case "artifact-id" -> "artifactId";
-            case "version-property" -> "versionProperty";
-            case "compatibility-range", "version-range" -> "compatibilityRange";
-            case "snapshot-enabled" -> "snapshotEnabled";
-            default -> key;
-        };
+        switch (key) {
+            case "group-id":
+                return "groupId";
+            case "artifact-id":
+                return "artifactId";
+            case "version-property":
+                return "versionProperty";
+            case "compatibility-range":
+            case "version-range":
+                return "compatibilityRange";
+            case "snapshot-enabled":
+                return "snapshotEnabled";
+            default:
+                return key;
+        }
     }
 }

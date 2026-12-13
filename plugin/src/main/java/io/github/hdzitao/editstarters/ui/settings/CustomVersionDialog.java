@@ -15,6 +15,7 @@ import java.awt.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
@@ -132,7 +133,7 @@ public class CustomVersionDialog extends DialogWrapper {
     }
 
     private static String copyIntoConfig(String file) throws IOException {
-        Path source = Path.of(file);
+        Path source = Paths.get(file);
         Path configDir = PathManager.getConfigDir();
         if (source.toAbsolutePath().normalize().startsWith(configDir.toAbsolutePath().normalize())) {
             return source.toString();

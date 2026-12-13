@@ -8,51 +8,43 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 public class MetadataDiscovererTest {
-    private static final String RELEASE = """
-            {
-              "tag_name": "v3.5.0",
-              "draft": false,
-              "prerelease": false,
-              "published_at": "2025-05-22T22:09:11Z"
-            }
-            """;
+    private static final String RELEASE = "{\n"
+            + "  \"tag_name\": \"v3.5.0\",\n"
+            + "  \"draft\": false,\n"
+            + "  \"prerelease\": false,\n"
+            + "  \"published_at\": \"2025-05-22T22:09:11Z\"\n"
+            + "}";
 
-    private static final String COMMITS = """
-            [
-              {
-                "sha": "newer",
-                "commit": {"author": {"date": "2026-01-10T00:00:00Z"}}
-              },
-              {
-                "sha": "older",
-                "commit": {"author": {"date": "2025-08-01T00:00:00Z"}}
-              }
-            ]
-            """;
+    private static final String COMMITS = "[\n"
+            + "  {\n"
+            + "    \"sha\": \"newer\",\n"
+            + "    \"commit\": {\"author\": {\"date\": \"2026-01-10T00:00:00Z\"}}\n"
+            + "  },\n"
+            + "  {\n"
+            + "    \"sha\": \"older\",\n"
+            + "    \"commit\": {\"author\": {\"date\": \"2025-08-01T00:00:00Z\"}}\n"
+            + "  }\n"
+            + "]";
 
-    private static final String NEWER_YAML = """
-            initializr:
-              dependencies:
-                - name: Web
-                  content:
-                    - name: Spring Web
-                      id: web
-                      group-id: org.springframework.boot
-                      artifact-id: spring-boot-starter-web
-                      compatibility-range: "[4.0.0,5.0.0)"
-            """;
+    private static final String NEWER_YAML = "initializr:\n"
+            + "  dependencies:\n"
+            + "    - name: Web\n"
+            + "      content:\n"
+            + "        - name: Spring Web\n"
+            + "          id: web\n"
+            + "          group-id: org.springframework.boot\n"
+            + "          artifact-id: spring-boot-starter-web\n"
+            + "          compatibility-range: \"[4.0.0,5.0.0)\"\n";
 
-    private static final String OLDER_YAML = """
-            initializr:
-              dependencies:
-                - name: Web
-                  content:
-                    - name: Spring Web
-                      id: web
-                      group-id: org.springframework.boot
-                      artifact-id: spring-boot-starter-web
-                      compatibility-range: "[3.0.0,4.0.0)"
-            """;
+    private static final String OLDER_YAML = "initializr:\n"
+            + "  dependencies:\n"
+            + "    - name: Web\n"
+            + "      content:\n"
+            + "        - name: Spring Web\n"
+            + "          id: web\n"
+            + "          group-id: org.springframework.boot\n"
+            + "          artifact-id: spring-boot-starter-web\n"
+            + "          compatibility-range: \"[3.0.0,4.0.0)\"\n";
 
     @Test
     public void picksNewestCommitThatStillCoversVersion() throws Exception {

@@ -8,8 +8,8 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.ui.*;
 import com.intellij.ui.components.JBList;
 import com.intellij.ui.table.JBTable;
-import com.intellij.util.ui.HTMLEditorKitBuilder;
 import com.intellij.util.ui.JBUI;
+import com.intellij.util.ui.UIUtil;
 import io.github.hdzitao.editstarters.buildsystem.BuildSystem;
 import io.github.hdzitao.editstarters.cache.InitializrCache;
 import io.github.hdzitao.editstarters.dependency.Dependency;
@@ -361,7 +361,7 @@ public class EditStartersDialog extends DialogWrapper {
      */
     private void configureDescPane() {
         descPane.setContentType("text/html");
-        descPane.setEditorKit(HTMLEditorKitBuilder.simple());
+        descPane.setEditorKit(UIUtil.getHTMLEditorKit());
         descPane.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
         descPane.addHyperlinkListener(event -> {
             if (event.getEventType() != HyperlinkEvent.EventType.ACTIVATED) {

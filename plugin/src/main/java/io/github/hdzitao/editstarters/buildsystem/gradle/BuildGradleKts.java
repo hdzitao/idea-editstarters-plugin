@@ -157,9 +157,11 @@ class BuildGradleKts extends AbstractBuildGradle<KtBlockExpression> {
 
         Pattern regex = callNameRegex(name);
         for (KtDeclaration declaration : script.getDeclarations()) {
-            if (declaration instanceof KtScriptInitializer initializer
-                    && regex.matcher(initializer.getText()).find()) {
-                return initializer;
+            if (declaration instanceof KtScriptInitializer) {
+                KtScriptInitializer initializer = (KtScriptInitializer) declaration;
+                if (regex.matcher(initializer.getText()).find()) {
+                    return initializer;
+                }
             }
         }
         return null;

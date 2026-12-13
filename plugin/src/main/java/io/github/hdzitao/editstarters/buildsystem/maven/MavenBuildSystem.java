@@ -28,10 +28,10 @@ public class MavenBuildSystem extends BuildSystem {
      */
     public static MavenBuildSystem from(DataContext context) {
         PsiFile psiFile = context.getData(CommonDataKeys.PSI_FILE);
-        if (!(psiFile instanceof XmlFile xmlFile)) {
+        if (!(psiFile instanceof XmlFile)) {
             throw new IllegalStateException("Not a pom.xml file");
         }
-        PomXml pomXml = new PomXml(xmlFile);
+        PomXml pomXml = new PomXml((XmlFile) psiFile);
         MavenProject mavenProject = MavenActionUtil.getMavenProject(context);
         if (mavenProject == null) {
             throw new IllegalStateException("Maven project is not available. Please reload the Maven project.");

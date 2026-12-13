@@ -165,11 +165,15 @@ public class PomXml extends ProjectFile<XmlTag> {
     }
 
     private String resolveScope(DependencyScope scope) {
-        return switch (scope) {
-            case PROVIDED -> "provided";
-            case RUNTIME -> "runtime";
-            case TEST -> "test";
-            default -> null;
-        };
+        switch (scope) {
+            case PROVIDED:
+                return "provided";
+            case RUNTIME:
+                return "runtime";
+            case TEST:
+                return "test";
+            default:
+                return null;
+        }
     }
 }

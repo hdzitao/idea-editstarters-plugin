@@ -31,16 +31,16 @@ public final class GitHubApiClient implements GitHubApi {
         if (url.contains("api.github.com")) {
             headers.put("Accept", "application/vnd.github+json");
         }
-        if (token != null && !token.isBlank()) {
+        if (token != null && !token.trim().isEmpty()) {
             headers.put("Authorization", "Bearer " + token);
         }
         return fetcher.get(url, headers);
     }
 
     private static String firstNonBlank(String first, String second) {
-        if (first != null && !first.isBlank()) {
+        if (first != null && !first.trim().isEmpty()) {
             return first;
         }
-        return second == null || second.isBlank() ? null : second;
+        return second == null || second.trim().isEmpty() ? null : second;
     }
 }

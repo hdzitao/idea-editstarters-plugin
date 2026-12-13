@@ -9,6 +9,7 @@ import io.github.hdzitao.editstarters.version.Versions;
 import org.junit.Test;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -20,7 +21,7 @@ import static org.junit.Assert.*;
 public class BootVersionDataTest {
     @Test
     public void repositoryDataMapsToStarters() throws Exception {
-        Path dataDir = Path.of("bootVersion").toAbsolutePath().normalize();
+        Path dataDir = Paths.get("bootVersion").toAbsolutePath().normalize();
         DefaultOHubRepository repository = new DefaultOHubRepository();
         OHubBootVersion map = repository.loadMap(dataDir.resolve("metadata_map.json").toString());
 

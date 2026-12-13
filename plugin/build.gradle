@@ -1,13 +1,12 @@
 plugins {
     id 'java'
-    id 'org.jetbrains.intellij.platform' version "$INTELLIJ_PLUGIN_VERSION"
+    id 'org.jetbrains.intellij' version "$INTELLIJ_PLUGIN_VERSION"
     id 'org.jetbrains.changelog' version "$CHANGELOG_VERSION"
 }
 
 repositories {
-    intellijPlatform {
-        defaultRepositories()
-    }
+    mavenCentral()
+    maven { url = 'https://cache-redirector.jetbrains.com/intellij-dependencies' }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -16,75 +15,81 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     workingDir = rootProject.projectDir
+    // 2020.1 的默认 vmoptions 含 JDK 14+ 已移除的 CMS 参数；单测不需要平台的 JVM 参数
+    doFirst {
+        jvmArgumentProviders.removeAll {
+            it.class.name.endsWith('IntelliJPlatformArgumentProvider')
+        }
+    }
+}
+
+// 1.x 插件在 Windows 的本地 IDE 上只找 jbr/bin/java，实际文件是 java.exe，
+// 找不到就退回构建 JDK；而 2020.1 的 vmoptions 含 JDK 14+ 已移除的 CMS 参数。
+def jbrJava = providers.gradleProperty('ideLocalPath').map { path ->
+    def javaName = System.getProperty('os.name').toLowerCase().contains('win') ? 'java.exe' : 'java'
+    new File(path, "jbr/bin/${javaName}")
+}
+['runIde'].each { taskName ->
+    tasks.named(taskName) {
+        if (jbrJava.isPresent() && jbrJava.get().exists()) {
+            executable = jbrJava.get().absolutePath
+        }
+    }
+}
+
+// buildSearchableOptions 会用 JDK 17 启动 2020.1 的 IDE，默认 vmoptions 含
+// JDK 14+ 已移除的 CMS 参数；插件没有需要写入索引的配置项，直接跳过。
+// （如需生成索引，在 Linux/或旧 JDK 环境中单独执行该任务）
+tasks.named('buildSearchableOptions') {
+    enabled = false
 }
 
 dependencies {
     testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
     // 工具是插件/runtime 的公共依赖
     implementation project(':metadata-tool')
+}
 
-    intellijPlatform {
-        def ideLocalPath = project.providers.gradleProperty('ideLocalPath')
-        if (ideLocalPath.isPresent()) {
-            local(ideLocalPath.get())
-        } else {
-            intellijIdea(INTELLIJ_IDEA_VERSION)
-        }
-        bundledPlugin('com.intellij.java')
-        bundledPlugin('org.jetbrains.idea.maven')
-        bundledPlugin('com.intellij.gradle')
-        bundledPlugin('org.intellij.groovy')
-        bundledPlugin('org.jetbrains.kotlin')
+intellij {
+    type = 'IC'
+    pluginName = 'idea-editstarters-plugin'
+    def ideLocalPath = providers.gradleProperty('ideLocalPath')
+    if (ideLocalPath.isPresent()) {
+        localPath = ideLocalPath.get()
+    } else {
+        version = INTELLIJ_IDEA_VERSION
+    }
+    // 2020.1 自带的插件
+    plugins = [
+            'com.intellij.java',
+            'org.jetbrains.idea.maven',
+            'com.intellij.gradle',
+            'org.intellij.groovy',
+            'org.jetbrains.kotlin'
+    ]
+    updateSinceUntilBuild = false
+}
+
+patchPluginXml {
+    sinceBuild = INTELLIJ_IDEA_SINCE_BUILD
+    // 留空表示不限制上限
+    if (INTELLIJ_IDEA_UNTIL_BUILD) {
+        untilBuild = INTELLIJ_IDEA_UNTIL_BUILD
+    }
+    changeNotes = provider {
+        changelog.renderItem(changelog.getLatest(), org.jetbrains.changelog.Changelog.OutputType.HTML)
     }
 }
 
-intellijPlatform {
-    projectName = rootProject.name
+publishPlugin {
+    // 预发布版本发到 beta，正式版本发到默认（stable）渠道
+    channels = [PROJECT_VERSION.contains('-') ? 'beta' : 'default']
+}
 
-    publishing {
-        // 预发布版本发到 beta，正式版本发到默认（stable）渠道
-        channels = [PROJECT_VERSION.contains('-') ? 'beta' : 'default']
-    }
-
-    pluginConfiguration {
-        id = 'hdzi.idea-editstarters-plugin'
-        name = 'EditStarters'
-        description = '''
-Add or modify Spring Boot starters in IntelliJ IDEA.
-<p>在 IDEA 中添加或修改 Spring Boot starter。</p>'''
-        vendor {
-            name = 'HdziTao'
-            email = 'taojinhou@qq.com'
-            url = 'https://github.com/hdzitao'
-        }
-        ideaVersion {
-            sinceBuild = INTELLIJ_IDEA_SINCE_BUILD
-            // 留空表示不限制上限
-            if (INTELLIJ_IDEA_UNTIL_BUILD) {
-                untilBuild = INTELLIJ_IDEA_UNTIL_BUILD
-            }
-        }
-    }
-
-    pluginVerification {
-        ides {
-            def localIde = project.providers.gradleProperty('ideLocalPath')
-            if (localIde.isPresent()) {
-                local(localIde.get())
-            } else {
-                recommended()
-            }
-        }
-    }
+tasks.named('runPluginVerifier') {
+    ideVersions = ["IC-${INTELLIJ_IDEA_VERSION}"]
 }
 
 changelog {
     path = rootProject.file('CHANGELOG.md').path
-}
-
-// 兼容从 1.x 构建插件升级后，IDEA Gradle 导入残留的 after_sync setupDependencies 调用。
-// 新插件的平台依赖在配置阶段解析，不再需要该任务，这里保留一个空任务避免同步报错。
-tasks.register('setupDependencies') {
-    group = 'intellij platform'
-    description = 'Legacy no-op kept for IDE Gradle sync compatibility.'
 }

@@ -4,6 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -16,7 +17,7 @@ public final class InitializrPipeline implements Initializr {
     private final List<Initializr> sources;
 
     public InitializrPipeline(Initializr... sources) {
-        this.sources = List.of(sources);
+        this.sources = Arrays.asList(sources);
     }
 
     @Override

@@ -7,10 +7,7 @@ import com.google.gson.JsonParser;
 import io.github.hdzitao.editstarters.version.Version;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
 
 /**
  * start.spring.io 当前 metadata 的读取。
@@ -41,7 +38,7 @@ public final class StartSpringIoClient {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
         JsonObject bootVersions = root.getAsJsonObject("bootVersions");
         if (bootVersions == null || !bootVersions.has("content")) {
-            return List.of();
+            return Collections.emptyList();
         }
 
         Set<String> lines = new TreeSet<>();

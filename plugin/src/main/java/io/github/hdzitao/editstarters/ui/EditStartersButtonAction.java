@@ -1,6 +1,9 @@
 package io.github.hdzitao.editstarters.ui;
 
-import com.intellij.openapi.actionSystem.*;
+import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.actionSystem.CommonDataKeys;
+import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.options.ShowSettingsUtil;
 import com.intellij.openapi.progress.ProgressManager;
@@ -125,11 +128,6 @@ public abstract class EditStartersButtonAction extends AnAction {
     public void update(@NotNull AnActionEvent e) {
         PsiFile data = e.getData(CommonDataKeys.PSI_FILE);
         e.getPresentation().setEnabled(data != null && isMatched(data.getName()));
-    }
-
-    @Override
-    public @NotNull ActionUpdateThread getActionUpdateThread() {
-        return ActionUpdateThread.BGT;
     }
 
     /**

@@ -54,7 +54,7 @@ public final class Versions {
      * 版本范围是否匹配；空范围或格式错误返回 false
      */
     public static boolean matchRange(String range, Version version) {
-        if (range == null || range.isBlank() || version == null) {
+        if (range == null || range.trim().isEmpty() || version == null) {
             return false;
         }
         try {
@@ -67,8 +67,8 @@ public final class Versions {
     private static Qualifier parseQualifier(Matcher matcher) {
         String qualifierSeparator = matcher.group(4);
         String qualifierId = matcher.group(5);
-        if (qualifierSeparator != null && !qualifierSeparator.isBlank()
-                && qualifierId != null && !qualifierId.isBlank()) {
+        if (qualifierSeparator != null && !qualifierSeparator.trim().isEmpty()
+                && qualifierId != null && !qualifierId.trim().isEmpty()) {
             String versionString = matcher.group(6);
             return new Qualifier(qualifierId, (versionString != null) ? Integer.valueOf(versionString) : null,
                     qualifierSeparator);

@@ -35,14 +35,14 @@ public final class MetadataStore {
     }
 
     public String readText(Path file) throws IOException {
-        return Files.readString(file, StandardCharsets.UTF_8);
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }
 
     static void writeIfChanged(Path file, String content) throws IOException {
         if (Files.isRegularFile(file) && normalize(readAll(file)).equals(normalize(content))) {
             return;
         }
-        Files.writeString(file, content, StandardCharsets.UTF_8);
+        Files.write(file, content.getBytes(StandardCharsets.UTF_8));
     }
 
     static String pretty(String json) {
@@ -69,6 +69,6 @@ public final class MetadataStore {
     }
 
     private static String readAll(Path file) throws IOException {
-        return Files.readString(file, StandardCharsets.UTF_8);
+        return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
     }
 }

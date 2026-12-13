@@ -119,7 +119,8 @@ public abstract class ProjectFile<Psi extends PsiElement> {
         // 按坐标收集所有直接依赖，重复标签也要覆盖
         Map<String, List<DependencyElement<?>>> elementsByPoint = new HashMap<>();
         for (Dependency dependency : findAllDependencies(dependenciesTag)) {
-            if (dependency instanceof DependencyElement<?> element) {
+            if (dependency instanceof DependencyElement) {
+                DependencyElement<?> element = (DependencyElement<?>) dependency;
                 elementsByPoint.computeIfAbsent(dependency.point(), key -> new ArrayList<>()).add(element);
             }
         }

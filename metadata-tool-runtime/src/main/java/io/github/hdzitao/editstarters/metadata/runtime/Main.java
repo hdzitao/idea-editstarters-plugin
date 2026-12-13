@@ -10,6 +10,7 @@ import io.github.hdzitao.editstarters.metadata.github.GitHubApiClient;
 import io.github.hdzitao.editstarters.metadata.github.MetadataDiscoverer;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -39,16 +40,22 @@ public final class Main {
 
         try {
             Map<String, String> options = parseOptions(args);
-            Path dataDir = Path.of(options.getOrDefault("data-dir", DEFAULT_DATA_DIR));
+            Path dataDir = Paths.get(options.getOrDefault("data-dir", DEFAULT_DATA_DIR));
 
             switch (args[0]) {
-                case "update" -> runUpdate(options, dataDir);
-                case "backfill" -> runBackfill(options, dataDir);
-                case "verify" -> runVerify(dataDir);
-                default -> {
+                case "update":
+                    runUpdate(options, dataDir);
+                    break;
+                case "backfill":
+                    runBackfill(options, dataDir);
+                    break;
+                case "verify":
+                    runVerify(dataDir);
+                    break;
+                default:
                     usage();
                     System.exit(2);
-                }
+                    break;
             }
         } catch (IllegalArgumentException e) {
             System.err.println("ERROR: " + e.getMessage());
@@ -82,7 +89,7 @@ public final class Main {
 
     private static String required(Map<String, String> options, String key) {
         String value = options.get(key);
-        if (value == null || value.isBlank()) {
+        if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException("Missing --" + key);
         }
         return value;
@@ -103,11 +110,10 @@ public final class Main {
     }
 
     private static void usage() {
-        System.err.println("""
-                Usage:
-                  metadata-tool update   [--base-url https://start.spring.io] [--data-dir bootVersion]
-                  metadata-tool backfill --version 3.5 [--data-dir bootVersion]
-                  metadata-tool verify   [--data-dir bootVersion]
-                """);
+        System.err.println(
+                "Usage:\n"
+                        + "  metadata-tool update   [--base-url https://start.spring.io] [--data-dir bootVersion]\n"
+                        + "  metadata-tool backfill --version 3.5 [--data-dir bootVersion]\n"
+                        + "  metadata-tool verify   [--data-dir bootVersion]");
     }
 }

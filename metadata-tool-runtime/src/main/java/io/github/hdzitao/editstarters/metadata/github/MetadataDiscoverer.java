@@ -9,11 +9,14 @@ import io.github.hdzitao.editstarters.metadata.VersionRanges;
 import io.github.hdzitao.editstarters.version.Version;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -83,7 +86,7 @@ public final class MetadataDiscoverer {
     }
 
     private Instant releaseDate(String gaVersion) throws IOException {
-        List<String> tags = List.of("v" + gaVersion, "v" + gaVersion + ".RELEASE");
+        List<String> tags = Arrays.asList("v" + gaVersion, "v" + gaVersion + ".RELEASE");
         for (String tag : tags) {
             Instant date = tryReleaseDate(tag);
             if (date != null) {
@@ -98,11 +101,11 @@ public final class MetadataDiscoverer {
      * 下一版本线的 GA 日期：先试 minor+1，再试 major+1；都不存在返回 null。
      */
     private Instant nextLineDate(Version target) {
-        List<String> candidates = List.of(
+        List<String> candidates = Arrays.asList(
                 target.getMajor() + "." + (target.getMinor() + 1) + ".0",
                 (target.getMajor() + 1) + ".0.0");
         for (String version : candidates) {
-            for (String tag : List.of("v" + version, "v" + version + ".RELEASE")) {
+            for (String tag : Arrays.asList("v" + version, "v" + version + ".RELEASE")) {
                 try {
                     Instant date = tryReleaseDate(tag);
                     if (date != null) {
@@ -144,7 +147,7 @@ public final class MetadataDiscoverer {
 
         JsonElement root = JsonParser.parseString(api.get(url));
         if (!root.isJsonArray()) {
-            return List.of();
+            return Collections.emptyList();
         }
 
         List<Commit> commits = new ArrayList<>();
@@ -219,12 +222,58 @@ public final class MetadataDiscoverer {
     }
 
     private static String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+        try {
+            return URLEncoder.encode(value, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
-    private record Commit(String sha, String date) {
+    private static final class Commit {
+        private final String sha;
+        private final String date;
+
+        private Commit(String sha, String date) {
+            this.sha = sha;
+            this.date = date;
+        }
+
+        String sha() {
+            return sha;
+        }
+
+        String date() {
+            return date;
+        }
     }
 
-    public record DiscoveredMetadata(String commitSha, String commitDate, String json, int applicableCount) {
+    public static final class DiscoveredMetadata {
+        private final String commitSha;
+        private final String commitDate;
+        private final String json;
+        private final int applicableCount;
+
+        public DiscoveredMetadata(String commitSha, String commitDate, String json, int applicableCount) {
+            this.commitSha = commitSha;
+            this.commitDate = commitDate;
+            this.json = json;
+            this.applicableCount = applicableCount;
+        }
+
+        public String commitSha() {
+            return commitSha;
+        }
+
+        public String commitDate() {
+            return commitDate;
+        }
+
+        public String json() {
+            return json;
+        }
+
+        public int applicableCount() {
+            return applicableCount;
+        }
     }
 }

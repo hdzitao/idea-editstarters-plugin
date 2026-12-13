@@ -19,16 +19,49 @@ import java.util.regex.Pattern;
  *
  * @version 5.0.0
  */
-public record OHubVersionEntry(String id, String name, String versionRange, String metadata,
-                               boolean official, boolean enabled) {
+public final class OHubVersionEntry {
     private static final Pattern METADATA_FILE = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*");
     private static final Pattern RANGE = Pattern.compile("^[\\[(].+,\\s*.+[\\])]$");
 
-    public OHubVersionEntry {
-        id = StringUtils.defaultIfBlank(id, name);
-        name = StringUtils.defaultString(name);
-        versionRange = StringUtils.trimToEmpty(versionRange);
-        metadata = StringUtils.trimToEmpty(metadata);
+    private final String id;
+    private final String name;
+    private final String versionRange;
+    private final String metadata;
+    private final boolean official;
+    private final boolean enabled;
+
+    public OHubVersionEntry(String id, String name, String versionRange, String metadata,
+                            boolean official, boolean enabled) {
+        this.id = StringUtils.defaultIfBlank(id, name);
+        this.name = StringUtils.defaultString(name);
+        this.versionRange = StringUtils.trimToEmpty(versionRange);
+        this.metadata = StringUtils.trimToEmpty(metadata);
+        this.official = official;
+        this.enabled = enabled;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public String versionRange() {
+        return versionRange;
+    }
+
+    public String metadata() {
+        return metadata;
+    }
+
+    public boolean official() {
+        return official;
+    }
+
+    public boolean enabled() {
+        return enabled;
     }
 
     public boolean matches(Version version) {

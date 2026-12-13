@@ -104,7 +104,28 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
     /**
      * 缓存命中结果
      */
-    public record CachedMetadata(SpringBoot springBoot, @Nullable String oHubName, long updateTime) {
+    public static final class CachedMetadata {
+        private final SpringBoot springBoot;
+        private final @Nullable String oHubName;
+        private final long updateTime;
+
+        public CachedMetadata(SpringBoot springBoot, @Nullable String oHubName, long updateTime) {
+            this.springBoot = springBoot;
+            this.oHubName = oHubName;
+            this.updateTime = updateTime;
+        }
+
+        public SpringBoot springBoot() {
+            return springBoot;
+        }
+
+        public @Nullable String oHubName() {
+            return oHubName;
+        }
+
+        public long updateTime() {
+            return updateTime;
+        }
     }
 
     private State state;

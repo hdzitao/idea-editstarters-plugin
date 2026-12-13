@@ -34,11 +34,11 @@ public final class MetadataVerifier {
             if (!entry.isEnable()) {
                 continue;
             }
-            if (entry.getVersionRange() == null || entry.getVersionRange().isBlank()) {
+            if (entry.getVersionRange() == null || entry.getVersionRange().trim().isEmpty()) {
                 errors.add(entry.getMetadataConfig() + ": empty versionRange");
                 continue;
             }
-            if (entry.getMetadataConfig() == null || entry.getMetadataConfig().isBlank()) {
+            if (entry.getMetadataConfig() == null || entry.getMetadataConfig().trim().isEmpty()) {
                 errors.add(entry.getVersionRange() + ": empty metadataConfig");
                 continue;
             }
@@ -79,7 +79,7 @@ public final class MetadataVerifier {
             errors.add(entry.getMetadataConfig() + ": invalid JSON (" + e.getMessage() + ")");
         }
 
-        if (entry.getSha256() != null && !entry.getSha256().isBlank()
+        if (entry.getSha256() != null && !entry.getSha256().trim().isEmpty()
                 && !entry.getSha256().equals(MetadataStore.sha256(file))) {
             errors.add(entry.getMetadataConfig() + ": sha256 mismatch");
         }
@@ -135,7 +135,7 @@ public final class MetadataVerifier {
                 JsonObject object = dependency.getAsJsonObject();
                 String range = object.has("compatibilityRange")
                         ? object.get("compatibilityRange").getAsString() : null;
-                if (range == null || range.isBlank()) {
+                if (range == null || range.trim().isEmpty()) {
                     count++;
                     continue;
                 }

@@ -1,14 +1,13 @@
 package io.github.hdzitao.editstarters.ui.settings;
 
 import com.intellij.icons.AllIcons;
-import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.ui.Messages;
-import com.intellij.openapi.util.NlsContexts;
+import com.intellij.ui.AnActionButton;
 import com.intellij.ui.DocumentAdapter;
 import com.intellij.ui.ToolbarDecorator;
 import com.intellij.ui.components.JBLabel;
@@ -56,7 +55,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
     }
 
     @Override
-    public @NotNull @NlsContexts.ConfigurableName String getDisplayName() {
+    public @NotNull String getDisplayName() {
         return "Edit Starters";
     }
 
@@ -161,8 +160,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
                 .setRemoveAction(button -> removeEntry())
                 .setMoveUpAction(button -> moveEntry(-1))
                 .setMoveDownAction(button -> moveEntry(1))
-                .addExtraAction(new AnAction("Move to Top", "Move the selected entry to the top",
-                        AllIcons.Actions.Upload) {
+                .addExtraAction(new AnActionButton("Move to Top", AllIcons.Actions.Upload) {
                     @Override
                     public void actionPerformed(@NotNull AnActionEvent e) {
                         moveEntryToTop();
@@ -253,7 +251,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         try {
             Path base = PathManager.getConfigDir().resolve("editstarters/custom")
                     .toAbsolutePath().normalize();
-            Path file = Path.of(entry.metadata()).toAbsolutePath().normalize();
+            Path file = Paths.get(entry.metadata()).toAbsolutePath().normalize();
             if (file.startsWith(base)) {
                 Files.deleteIfExists(file);
             }

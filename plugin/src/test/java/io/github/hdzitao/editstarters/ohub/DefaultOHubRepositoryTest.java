@@ -20,29 +20,25 @@ public class DefaultOHubRepositoryTest {
     @Test
     public void loadsMapAndConfigFromLocalFiles() throws Exception {
         Path dir = folder.getRoot().toPath();
-        Files.writeString(dir.resolve("metadata_map.json"), """
-                {
-                  "masterEnable": true,
-                  "metaDataList": [
-                    {"versionRange": "3.1.0", "metadataConfig": "metadata_config_3_1_0.json", "enable": true}
-                  ]
-                }
-                """, StandardCharsets.UTF_8);
-        Files.writeString(dir.resolve("metadata_config_3_1_0.json"), """
-                {
-                  "dependencies": {
-                    "content": [
-                      {
-                        "name": "Web",
-                        "content": [
-                          {"id": "web", "name": "Spring Web", "groupId": "org.springframework.boot",
-                           "artifactId": "spring-boot-starter-web"}
-                        ]
-                      }
-                    ]
-                  }
-                }
-                """, StandardCharsets.UTF_8);
+        Files.write(dir.resolve("metadata_map.json"), ("{\n"
+                + "  \"masterEnable\": true,\n"
+                + "  \"metaDataList\": [\n"
+                + "    {\"versionRange\": \"3.1.0\", \"metadataConfig\": \"metadata_config_3_1_0.json\", \"enable\": true}\n"
+                + "  ]\n"
+                + "}").getBytes(StandardCharsets.UTF_8));
+        Files.write(dir.resolve("metadata_config_3_1_0.json"), ("{\n"
+                + "  \"dependencies\": {\n"
+                + "    \"content\": [\n"
+                + "      {\n"
+                + "        \"name\": \"Web\",\n"
+                + "        \"content\": [\n"
+                + "          {\"id\": \"web\", \"name\": \"Spring Web\", \"groupId\": \"org.springframework.boot\",\n"
+                + "           \"artifactId\": \"spring-boot-starter-web\"}\n"
+                + "        ]\n"
+                + "      }\n"
+                + "    ]\n"
+                + "  }\n"
+                + "}").getBytes(StandardCharsets.UTF_8));
 
         DefaultOHubRepository repository = new DefaultOHubRepository();
         OHubBootVersion map = repository.loadMap(dir.resolve("metadata_map.json").toString());
@@ -57,9 +53,7 @@ public class DefaultOHubRepositoryTest {
     @Test
     public void loadsFromFileUri() throws Exception {
         Path map = folder.newFile("metadata_map.json").toPath();
-        Files.writeString(map, """
-                {"masterEnable": true, "metaDataList": []}
-                """, StandardCharsets.UTF_8);
+        Files.write(map, "{\"masterEnable\": true, \"metaDataList\": []}".getBytes(StandardCharsets.UTF_8));
 
         OHubBootVersion result = new DefaultOHubRepository().loadMap(map.toUri().toString());
 

@@ -3,10 +3,8 @@ package io.github.hdzitao.editstarters.ui.settings;
 import io.github.hdzitao.editstarters.ohub.OHubVersionEntry;
 
 import javax.swing.table.AbstractTableModel;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 统一 OHub 版本匹配表。
@@ -27,7 +25,7 @@ public class OHubEntryTableModel extends AbstractTableModel {
     }
 
     public List<OHubVersionEntry> getEntries() {
-        return List.copyOf(entries);
+        return Collections.unmodifiableList(new ArrayList<>(entries));
     }
 
     public OHubVersionEntry getEntry(int row) {
@@ -80,7 +78,7 @@ public class OHubEntryTableModel extends AbstractTableModel {
 
         List<OHubVersionEntry> user = entries.stream()
                 .filter(entry -> !entry.official())
-                .toList();
+                .collect(Collectors.toList());
         entries.clear();
         entries.addAll(user);
         if (official != null) {
@@ -126,14 +124,20 @@ public class OHubEntryTableModel extends AbstractTableModel {
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
         OHubVersionEntry entry = entries.get(rowIndex);
-        return switch (columnIndex) {
-            case 0 -> entry.name();
-            case 1 -> entry.versionRange();
-            case 2 -> entry.metadata();
-            case 3 -> entry.official() ? "Official" : "Custom";
-            case 4 -> entry.enabled();
-            default -> null;
-        };
+        switch (columnIndex) {
+            case 0:
+                return entry.name();
+            case 1:
+                return entry.versionRange();
+            case 2:
+                return entry.metadata();
+            case 3:
+                return entry.official() ? "Official" : "Custom";
+            case 4:
+                return entry.enabled();
+            default:
+                return null;
+        }
     }
 
     @Override

@@ -28,7 +28,7 @@ public final class DefaultOHubRepository implements OHubRepository {
         if (location.startsWith("http://") || location.startsWith("https://")) {
             return JsonHttp.get(location, type);
         }
-        return JsonHttp.fromJson(Files.readString(OHubVersionEntry.toPath(location), StandardCharsets.UTF_8),
-                type);
+        return JsonHttp.fromJson(new String(Files.readAllBytes(OHubVersionEntry.toPath(location)),
+                StandardCharsets.UTF_8), type);
     }
 }

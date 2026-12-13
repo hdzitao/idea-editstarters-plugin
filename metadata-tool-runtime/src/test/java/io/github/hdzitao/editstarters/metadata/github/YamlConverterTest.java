@@ -7,29 +7,27 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class YamlConverterTest {
-    private static final String YAML = """
-            initializr:
-              env:
-                boms:
-                  spring-cloud:
-                    group-id: org.springframework.cloud
-                    artifact-id: spring-cloud-dependencies
-                    version-property: spring-cloud.version
-                    mappings:
-                      - compatibility-range: "[3.1.0,3.2.0)"
-                        version: 2022.0.4
-                        repositories: spring-milestones
-              dependencies:
-                - name: Web
-                  content:
-                    - name: Spring Web
-                      id: web
-                      group-id: org.springframework.boot
-                      artifact-id: spring-boot-starter-web
-                      links:
-                        - rel: reference
-                          href: https://docs.spring.io/spring-boot/{bootVersion}/reference/web.html
-            """;
+    private static final String YAML = "initializr:\n"
+            + "  env:\n"
+            + "    boms:\n"
+            + "      spring-cloud:\n"
+            + "        group-id: org.springframework.cloud\n"
+            + "        artifact-id: spring-cloud-dependencies\n"
+            + "        version-property: spring-cloud.version\n"
+            + "        mappings:\n"
+            + "          - compatibility-range: \"[3.1.0,3.2.0)\"\n"
+            + "            version: 2022.0.4\n"
+            + "            repositories: spring-milestones\n"
+            + "  dependencies:\n"
+            + "    - name: Web\n"
+            + "      content:\n"
+            + "        - name: Spring Web\n"
+            + "          id: web\n"
+            + "          group-id: org.springframework.boot\n"
+            + "          artifact-id: spring-boot-starter-web\n"
+            + "          links:\n"
+            + "            - rel: reference\n"
+            + "              href: https://docs.spring.io/spring-boot/{bootVersion}/reference/web.html\n";
 
     @Test
     public void convertsYamlToPluginConfigJson() {

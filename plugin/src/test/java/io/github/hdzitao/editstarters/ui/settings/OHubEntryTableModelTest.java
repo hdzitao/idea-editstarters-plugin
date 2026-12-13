@@ -3,7 +3,7 @@ package io.github.hdzitao.editstarters.ui.settings;
 import io.github.hdzitao.editstarters.ohub.OHubVersionEntry;
 import org.junit.Test;
 
-import java.util.List;
+import java.util.Arrays;
 
 import static org.junit.Assert.*;
 
@@ -16,9 +16,9 @@ public class OHubEntryTableModelTest {
     @Test
     public void replacesOfficialEntriesAndKeepsCustomOnes() {
         OHubEntryTableModel model = new OHubEntryTableModel();
-        model.setEntries(List.of(CUSTOM));
+        model.setEntries(Arrays.asList(CUSTOM));
 
-        model.replaceOfficial(List.of(OFFICIAL));
+        model.replaceOfficial(Arrays.asList(OFFICIAL));
 
         assertEquals(2, model.getRowCount());
         assertEquals("Custom", model.getEntry(0).name());
@@ -28,7 +28,7 @@ public class OHubEntryTableModelTest {
     @Test
     public void onlyEnabledColumnIsEditable() {
         OHubEntryTableModel model = new OHubEntryTableModel();
-        model.setEntries(List.of(OFFICIAL, CUSTOM));
+        model.setEntries(Arrays.asList(OFFICIAL, CUSTOM));
 
         for (int row = 0; row < model.getRowCount(); row++) {
             assertFalse(model.isCellEditable(row, 0));

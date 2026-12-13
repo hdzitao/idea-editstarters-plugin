@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @version 5.0.0
  */
-@Service(Service.Level.APP)
+@Service
 @State(name = "EditStartersSettings",
         storages = @Storage(value = "editstarters.xml", roamingType = RoamingType.DISABLED))
 public final class OHubSettings implements PersistentStateComponent<OHubSettings.State> {

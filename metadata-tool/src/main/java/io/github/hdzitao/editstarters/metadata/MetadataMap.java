@@ -68,14 +68,14 @@ public class MetadataMap {
         if (!Files.isRegularFile(file)) {
             return new MetadataMap();
         }
-        String json = Files.readString(file, StandardCharsets.UTF_8);
+        String json = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         MetadataMap map = GSON.fromJson(json, MetadataMap.class);
         return map == null ? new MetadataMap() : map;
     }
 
     public void write(Path file) throws IOException {
         Files.createDirectories(file.getParent());
-        Files.writeString(file, GSON.toJson(this) + "\n", StandardCharsets.UTF_8);
+        Files.write(file, (GSON.toJson(this) + "\n").getBytes(StandardCharsets.UTF_8));
     }
 
     public void upsert(String versionRange, String metadataConfig, String sha256) {

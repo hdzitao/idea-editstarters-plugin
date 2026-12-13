@@ -263,7 +263,7 @@ public final class Version implements Serializable, Comparable<Version> {
         }
 
         private static int getQualifierIndex(String qualifier) {
-            return (qualifier != null && !qualifier.isBlank() ? KNOWN_QUALIFIERS.indexOf(qualifier) : 0);
+            return (qualifier != null && !qualifier.trim().isEmpty() ? KNOWN_QUALIFIERS.indexOf(qualifier) : 0);
         }
 
     }

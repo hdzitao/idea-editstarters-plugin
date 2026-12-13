@@ -37,7 +37,7 @@ public class MetadataVerifierTest {
     public void reportsMissingOrCorruptFiles() throws Exception {
         Path dir = folder.getRoot().toPath();
         Path config = dir.resolve("metadata_config_3_5_0.json");
-        Files.writeString(config, "not json", StandardCharsets.UTF_8);
+        Files.write(config, "not json".getBytes(StandardCharsets.UTF_8));
 
         MetadataMap map = store.readMap(dir);
         map.upsert("[3.5.0,3.6.0)", config.getFileName().toString(), "wrong");
@@ -81,22 +81,20 @@ public class MetadataVerifierTest {
 
     @Test
     public void countsDependenciesApplicableToVersion() {
-        String json = """
-                {
-                  "dependencies": {
-                    "content": [
-                      {
-                        "name": "Web",
-                        "content": [
-                          {"compatibilityRange": "[3.0.0,3.3.0)"},
-                          {"compatibilityRange": "[3.3.0,4.0.0)"},
-                          {}
-                        ]
-                      }
-                    ]
-                  }
-                }
-                """;
+        String json = "{\n"
+                + "  \"dependencies\": {\n"
+                + "    \"content\": [\n"
+                + "      {\n"
+                + "        \"name\": \"Web\",\n"
+                + "        \"content\": [\n"
+                + "          {\"compatibilityRange\": \"[3.0.0,3.3.0)\"},\n"
+                + "          {\"compatibilityRange\": \"[3.3.0,4.0.0)\"},\n"
+                + "          {}\n"
+                + "        ]\n"
+                + "      }\n"
+                + "    ]\n"
+                + "  }\n"
+                + "}";
 
         assertEquals(2, MetadataVerifier.applicableCount(json, "3.3.0"));
         assertEquals(2, MetadataVerifier.applicableCount(json, "3.1.0"));

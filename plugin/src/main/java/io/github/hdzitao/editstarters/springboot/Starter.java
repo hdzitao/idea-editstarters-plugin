@@ -97,7 +97,8 @@ public final class Starter extends Dependency {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Starter starter)) return false;
+        if (!(o instanceof Starter)) return false;
+        Starter starter = (Starter) o;
         return Objects.equals(identity(), starter.identity());
     }
 

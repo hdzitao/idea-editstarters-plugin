@@ -10,26 +10,24 @@ import io.github.hdzitao.editstarters.version.Versions;
 import org.junit.Test;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.Arrays;
 
 import static org.junit.Assert.*;
 
 public class OHubInitializrTest {
-    private static final String CONFIG_JSON = """
-            {
-              "dependencies": {
-                "content": [
-                  {
-                    "name": "Web",
-                    "content": [
-                      {"id": "web", "name": "Spring Web", "groupId": "org.springframework.boot",
-                       "artifactId": "spring-boot-starter-web"}
-                    ]
-                  }
-                ]
-              }
-            }
-            """;
+    private static final String CONFIG_JSON = "{\n"
+            + "  \"dependencies\": {\n"
+            + "    \"content\": [\n"
+            + "      {\n"
+            + "        \"name\": \"Web\",\n"
+            + "        \"content\": [\n"
+            + "          {\"id\": \"web\", \"name\": \"Spring Web\", \"groupId\": \"org.springframework.boot\",\n"
+            + "           \"artifactId\": \"spring-boot-starter-web\"}\n"
+            + "        ]\n"
+            + "      }\n"
+            + "    ]\n"
+            + "  }\n"
+            + "}";
 
     private static final MetadataConfig CONFIG = new Gson().fromJson(CONFIG_JSON, MetadataConfig.class);
 
@@ -96,7 +94,7 @@ public class OHubInitializrTest {
         InitializrRequest request = new InitializrRequest();
         request.setVersion(Versions.parse("3.1.0"));
         request.setOhubUrl(ohubUrl);
-        request.setOhubVersions(List.of(entries));
+        request.setOhubVersions(Arrays.asList(entries));
         return request;
     }
 
@@ -114,7 +112,7 @@ public class OHubInitializrTest {
 
             OHubBootVersion map = new OHubBootVersion();
             map.setMasterEnable(true);
-            map.setMetaDataList(List.of(entry));
+            map.setMetaDataList(Arrays.asList(entry));
             return map;
         }
 

@@ -3,7 +3,9 @@ package io.github.hdzitao.editstarters.ui;
 import io.github.hdzitao.editstarters.springboot.Starter;
 import org.junit.Test;
 
-import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -23,18 +25,20 @@ public class StarterSelectionTest {
         Starter jpa = starter("jpa");
         Starter security = starter("security");
 
-        StarterSelection selection = new StarterSelection(List.of(web, jpa));
+        StarterSelection selection = new StarterSelection(Arrays.asList(web, jpa));
         selection.add(security);
         selection.remove(jpa);
 
-        assertEquals(List.of(security), List.copyOf(selection.additions()));
-        assertEquals(List.of(jpa), List.copyOf(selection.removals()));
+        assertEquals(Arrays.asList(security),
+                Collections.unmodifiableList(new ArrayList<>(selection.additions())));
+        assertEquals(Arrays.asList(jpa),
+                Collections.unmodifiableList(new ArrayList<>(selection.removals())));
     }
 
     @Test
     public void reAddingExistingStarterIsNotAnAddition() {
         Starter web = starter("web");
-        StarterSelection selection = new StarterSelection(List.of(web));
+        StarterSelection selection = new StarterSelection(Arrays.asList(web));
 
         selection.remove(web);
         selection.add(web);
@@ -48,7 +52,7 @@ public class StarterSelectionTest {
         Starter first = starter("web");
         Starter second = starter("web");
 
-        StarterSelection selection = new StarterSelection(List.of(first));
+        StarterSelection selection = new StarterSelection(Arrays.asList(first));
         assertTrue(selection.isSelected(second));
 
         selection.remove(second);

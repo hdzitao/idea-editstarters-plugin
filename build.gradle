@@ -11,8 +11,10 @@ subprojects {
     plugins.withId('java') {
         java {
             toolchain {
-                languageVersion = JavaLanguageVersion.of(25)
+                languageVersion = JavaLanguageVersion.of(11)
             }
+            sourceCompatibility = JavaVersion.VERSION_1_8
+            targetCompatibility = JavaVersion.VERSION_1_8
         }
         tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'

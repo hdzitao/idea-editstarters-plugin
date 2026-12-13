@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 这是什么
 
-IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化「Edit Starters」功能——勾选增删 starter 依赖，并直接改写 `pom.xml` / `build.gradle` / `build.gradle.kts`。Java 21 字节码（用 JDK 25 编译），基于 IDEA 2026.3.1（`sinceBuild 242`，`untilBuild` 无上限）。
+IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化「Edit Starters」功能——勾选增删 starter 依赖，并直接改写
+`pom.xml` / `build.gradle` / `build.gradle.kts`。Java 8 字节码（JDK 11 工具链编译），基于 IDEA 2020.1 到 2026.3 的 API 兼容范围（
+`sinceBuild 201`，`untilBuild` 无上限）。
 
 插件已恢复维护，与 IDEA 原生 edit starters 共存。
 
@@ -25,8 +27,8 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
   `version/`、核心 metadata、`metadata.command`）；`plugin/` 是 IDEA 插件（依赖 metadata-tool）；`metadata-tool-runtime/` 是
   GitHub 工作流入口（也依赖 metadata-tool）。
 - CI 用 `-Pmetadata-only` 排除 `plugin`，不会配置/下载 IntelliJ 平台。
-- 构建需 JDK 25（2026.3 平台 class 版本为 25）；本机已装 IDEA 时可用
-  `./gradlew -PideLocalPath="C:/Program Files/JetBrains/IntelliJ IDEA 2026.3.1" :plugin:buildPlugin` 避免下载平台。
+- 构建需 JDK 11（编译目标 Java 8；平台 2020.1 的 class 版本为 52）；本机已装对应版本 IDEA 时可用
+  `-PideLocalPath=/path/to/idea` 避免下载平台，路径应与 `INTELLIJ_IDEA_VERSION` 一致。
 - 单元测试：`./gradlew :plugin:test :metadata-tool:test :metadata-tool-runtime:test`；PSI/对话框仍需手动 `:plugin:runIde`
   冒烟。
 - 仓库用 `maven.aliyun.com` 镜像 + mavenCentral + JetBrains 平台仓库（国内网络考虑）。
@@ -107,14 +109,15 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 - 布局全部用代码构建（`GridBagLayout`/`BorderLayout`，尺寸用 `JBUI` 缩放），**不使用 GUI Designer `.form`**：JetBrains 已不再随
   IDE 提供表单设计器，仅有兼容用的注入编译器。
 - 选中状态与增删 diff 由 `ui/StarterSelection` 维护（以 `groupId:artifactId` 为键）；搜索与展示文本分别在 `ui/StarterSearch`、`ui/StarterFormatter`。
-- 详情面板用 HTML（`HTMLEditorKitBuilder`）展示，starter 的 guide/reference 链接来自 metadata `links`，点击通过
+- 详情面板用 HTML（`UIUtil.getHTMLEditorKit()`）展示，starter 的 guide/reference 链接来自 metadata `links`，点击通过
   `BrowserUtil` 打开；缓存里的旧数据没有 links。
 - `EditStartersDialog` 顶部状态栏版本下拉框后面有 `Clear Cache`，二次确认后清理**当前项目**的 metadata 缓存。
 
 ## 备注 / 易踩坑
 
 - 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 5.0.0-beta）。
-- 发版：改 `gradle.properties` 的 `PROJECT_VERSION`，`patchPluginXml` 会按 `build.gradle` 的 `pluginConfiguration` 写入 sinceBuild/untilBuild，并从 `CHANGELOG.md` 生成 changeNotes。
+- 发版：改 `gradle.properties` 的 `PROJECT_VERSION`，`patchPluginXml` 会写入 sinceBuild/untilBuild，并从 `CHANGELOG.md` 生成
+  changeNotes。
 - 拉取 metadata 是**同步**网络调用，连接超时 5s、读取超时 15s；改动时注意不要在 EDT 上长时间阻塞。
 - `metadata` DTO（`startspringio/metadata`、`ohub/metadata`）只描述远程 JSON，不继承领域模型；转换统一走 `MetadataMapper`。
 - 仓库包含 `build/`（构建产物）和 `.idea/`，改动前注意区分。

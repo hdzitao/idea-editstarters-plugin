@@ -80,7 +80,35 @@ public final class VersionRanges {
         return numbers;
     }
 
-    public record VersionRange(Version low, boolean lowInclusive, @Nullable Version high, boolean highInclusive) {
+    public static final class VersionRange {
+        private final Version low;
+        private final boolean lowInclusive;
+        private final @Nullable Version high;
+        private final boolean highInclusive;
+
+        public VersionRange(Version low, boolean lowInclusive, @Nullable Version high, boolean highInclusive) {
+            this.low = low;
+            this.lowInclusive = lowInclusive;
+            this.high = high;
+            this.highInclusive = highInclusive;
+        }
+
+        public Version getLow() {
+            return low;
+        }
+
+        public boolean isLowInclusive() {
+            return lowInclusive;
+        }
+
+        public @Nullable Version getHigh() {
+            return high;
+        }
+
+        public boolean isHighInclusive() {
+            return highInclusive;
+        }
+
         public boolean contains(Version version) {
             int lowCompare = version.compareTo(low);
             if (lowCompare < 0 || (lowCompare == 0 && !lowInclusive)) {
