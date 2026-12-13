@@ -102,8 +102,7 @@ public class OHubEntryTableModel extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(int rowIndex, int columnIndex) {
-        OHubVersionEntry entry = entries.get(rowIndex);
-        return entry.official() ? columnIndex == 4 : true;
+        return columnIndex == 4;
     }
 
     @Override
@@ -121,19 +120,13 @@ public class OHubEntryTableModel extends AbstractTableModel {
 
     @Override
     public void setValueAt(Object value, int rowIndex, int columnIndex) {
+        if (columnIndex != 4) {
+            return;
+        }
+
         OHubVersionEntry entry = entries.get(rowIndex);
-        OHubVersionEntry updated = switch (columnIndex) {
-            case 0 -> new OHubVersionEntry(entry.id(), String.valueOf(value), entry.versionRange(),
-                    entry.metadata(), entry.official(), entry.enabled());
-            case 1 -> new OHubVersionEntry(entry.id(), entry.name(), String.valueOf(value),
-                    entry.metadata(), entry.official(), entry.enabled());
-            case 2 -> new OHubVersionEntry(entry.id(), entry.name(), entry.versionRange(),
-                    String.valueOf(value), entry.official(), entry.enabled());
-            case 4 -> new OHubVersionEntry(entry.id(), entry.name(), entry.versionRange(),
-                    entry.metadata(), entry.official(), Boolean.TRUE.equals(value));
-            default -> entry;
-        };
-        entries.set(rowIndex, updated);
+        entries.set(rowIndex, new OHubVersionEntry(entry.id(), entry.name(), entry.versionRange(),
+                entry.metadata(), entry.official(), Boolean.TRUE.equals(value)));
         fireTableCellUpdated(rowIndex, columnIndex);
     }
 }

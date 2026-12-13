@@ -126,16 +126,15 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         GridBagConstraints ohubField = new GridBagConstraints();
         ohubField.gridx = 1;
         ohubField.gridy = 1;
-        ohubField.gridwidth = 2;
         ohubField.weightx = 1;
         ohubField.fill = GridBagConstraints.HORIZONTAL;
-        ohubField.insets = JBUI.insetsRight(4);
         form.add(ohubUrlField, ohubField);
 
         GridBagConstraints load = new GridBagConstraints();
-        load.gridx = 3;
+        load.gridx = 2;
         load.gridy = 1;
-        load.anchor = GridBagConstraints.EAST;
+        load.anchor = GridBagConstraints.WEST;
+        load.insets = JBUI.insets(0, 8, 0, 0);
         JButton loadButton = new JButton("Load Versions");
         loadButton.addActionListener(e -> loadOfficial());
         form.add(loadButton, load);

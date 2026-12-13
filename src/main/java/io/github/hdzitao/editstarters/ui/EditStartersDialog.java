@@ -11,6 +11,7 @@ import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.HTMLEditorKitBuilder;
 import com.intellij.util.ui.JBUI;
 import io.github.hdzitao.editstarters.buildsystem.BuildSystem;
+import io.github.hdzitao.editstarters.cache.InitializrCache;
 import io.github.hdzitao.editstarters.dependency.Dependency;
 import io.github.hdzitao.editstarters.dependency.Points;
 import io.github.hdzitao.editstarters.initializr.InitializrRequest;
@@ -252,6 +253,12 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         status.add(Box.createHorizontalStrut(JBUI.scale(8)));
         status.add(versionComboBox);
 
+        JButton clearCache = new JButton("Clear Cache");
+        clearCache.setToolTipText("Clear the cached Spring Initializr metadata for this project");
+        clearCache.addActionListener(e -> clearCache());
+        status.add(Box.createHorizontalStrut(JBUI.scale(8)));
+        status.add(clearCache);
+
         JPanel bar = new JPanel(new BorderLayout(JBUI.scale(8), 0));
         bar.add(searchField, BorderLayout.WEST);
         bar.add(status, BorderLayout.EAST);
@@ -322,6 +329,19 @@ public class EditStartersDialog extends DialogWrapper implements FlowDialog {
         JPanel bar = new JPanel(new BorderLayout());
         bar.add(pointTextField, BorderLayout.CENTER);
         return bar;
+    }
+
+    private void clearCache() {
+        int answer = Messages.showYesNoDialog(project,
+                "Clear the Initializr cache for this project?\n"
+                        + "Metadata will be loaded again next time.",
+                "Clear Cache", "Clear", "Cancel", Messages.getQuestionIcon());
+        if (answer != Messages.YES) {
+            return;
+        }
+
+        InitializrCache.getInstance(project).clear();
+        Messages.showInfoMessage(project, "Project cache cleared.", "Clear Cache");
     }
 
     /**

@@ -6,9 +6,7 @@ import org.junit.Test;
 
 import java.util.Collections;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.*;
 
 public class InitializrCacheTest {
     private static final String URL = "https://start.spring.io/";
@@ -48,6 +46,16 @@ public class InitializrCacheTest {
 
     @Test
     public void emptyCacheMisses() {
+        assertNull(cache.get(URL, "3.1.0", "auto"));
+    }
+
+    @Test
+    public void clearRemovesCachedEntry() {
+        cache.put(URL, "3.1.0", null, null, null, springBoot);
+        assertNotNull(cache.get(URL, "3.1.0", "auto"));
+
+        cache.clear();
+
         assertNull(cache.get(URL, "3.1.0", "auto"));
     }
 }

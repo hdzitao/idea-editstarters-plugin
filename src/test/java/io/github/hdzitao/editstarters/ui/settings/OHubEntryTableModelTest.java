@@ -26,14 +26,17 @@ public class OHubEntryTableModelTest {
     }
 
     @Test
-    public void officialRowsOnlyAllowEnablingAndDisabling() {
+    public void onlyEnabledColumnIsEditable() {
         OHubEntryTableModel model = new OHubEntryTableModel();
-        model.setEntries(List.of(OFFICIAL));
+        model.setEntries(List.of(OFFICIAL, CUSTOM));
 
-        assertFalse(model.isCellEditable(0, 0));
-        assertFalse(model.isCellEditable(0, 1));
-        assertFalse(model.isCellEditable(0, 2));
-        assertTrue(model.isCellEditable(0, 4));
+        for (int row = 0; row < model.getRowCount(); row++) {
+            assertFalse(model.isCellEditable(row, 0));
+            assertFalse(model.isCellEditable(row, 1));
+            assertFalse(model.isCellEditable(row, 2));
+            assertFalse(model.isCellEditable(row, 3));
+            assertTrue(model.isCellEditable(row, 4));
+        }
 
         model.setValueAt(Boolean.FALSE, 0, 4);
         assertFalse(model.getEntry(0).enabled());

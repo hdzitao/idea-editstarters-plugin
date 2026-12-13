@@ -169,6 +169,13 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
     }
 
     /**
+     * 清空项目缓存
+     */
+    public void clear() {
+        state = new State();
+    }
+
+    /**
      * 获取url
      */
     public String getUrl() {
