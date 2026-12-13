@@ -73,9 +73,9 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
     @Override
     public @Nullable JComponent createComponent() {
-        urlField = new JTextField(30);
+        urlField = new JTextField(20);
         cachedBox = new JCheckBox("Cached");
-        ohubUrlField = new JTextField(40);
+        ohubUrlField = new JTextField(24);
         statusLabel = new JBLabel();
 
         entryTable = new JBTable(entryModel);
@@ -114,20 +114,22 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         GridBagConstraints cache = new GridBagConstraints();
         cache.gridx = 0;
         cache.gridy = 1;
+        cache.gridwidth = 4;
         cache.anchor = GridBagConstraints.WEST;
-        cache.insets = JBUI.insetsRight(12);
+        cache.insets = JBUI.insetsBottom(6);
         form.add(cachedBox, cache);
 
         GridBagConstraints ohubLabel = new GridBagConstraints();
-        ohubLabel.gridx = 1;
-        ohubLabel.gridy = 1;
+        ohubLabel.gridx = 0;
+        ohubLabel.gridy = 2;
         ohubLabel.anchor = GridBagConstraints.WEST;
-        ohubLabel.insets = JBUI.insetsRight(4);
+        ohubLabel.insets = JBUI.insetsRight(8);
         form.add(new JLabel("OHub address:"), ohubLabel);
 
         GridBagConstraints ohubField = new GridBagConstraints();
-        ohubField.gridx = 2;
-        ohubField.gridy = 1;
+        ohubField.gridx = 1;
+        ohubField.gridy = 2;
+        ohubField.gridwidth = 2;
         ohubField.weightx = 1;
         ohubField.fill = GridBagConstraints.HORIZONTAL;
         ohubField.insets = JBUI.insetsRight(4);
@@ -135,7 +137,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
         GridBagConstraints load = new GridBagConstraints();
         load.gridx = 3;
-        load.gridy = 1;
+        load.gridy = 2;
         load.anchor = GridBagConstraints.EAST;
         JButton loadButton = new JButton("Load Versions");
         loadButton.addActionListener(e -> loadOfficial());
@@ -158,8 +160,14 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
                     }
                 });
 
-        JBLabel hint = new JBLabel("<html>Official rows are loaded from the OHub address; custom rows use your own "
-                + "range and file/URL. Matching follows the table order.</html>");
+        JTextArea hint = new JTextArea("Official rows are loaded from the OHub address; custom rows use your own "
+                + "range and file/URL. Matching follows the table order.");
+        hint.setLineWrap(true);
+        hint.setWrapStyleWord(true);
+        hint.setEditable(false);
+        hint.setOpaque(false);
+        hint.setRows(2);
+        hint.setColumns(10);
         hint.setBorder(JBUI.Borders.emptyTop(8));
 
         JPanel content = new JPanel(new BorderLayout(0, JBUI.scale(4)));
