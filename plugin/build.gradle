@@ -58,7 +58,11 @@ patchPluginXml {
     if (INTELLIJ_IDEA_UNTIL_BUILD) {
         untilBuild = INTELLIJ_IDEA_UNTIL_BUILD
     }
-    changeNotes = provider { changelog.getLatest().toHTML() }
+    // 版本形如 201.5.0.0-beta，不能用 getLatest 的 SemVer 排序；
+    // 2.2.1 的 Item.toHTML() 已废弃且恒返回空串，必须走 renderItem
+    changeNotes = provider {
+        changelog.renderItem(changelog.get(PROJECT_VERSION), org.jetbrains.changelog.Changelog.OutputType.HTML)
+    }
 }
 
 publishPlugin {
@@ -72,4 +76,6 @@ tasks.named('runPluginVerifier') {
 
 changelog {
     path = rootProject.file('CHANGELOG.md').path
+    // 允许三段（历史版本）和四段（201.5.0.0 这类线版本）标题，可选 -beta 后缀
+    headerParserRegex = /(\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?)/
 }
