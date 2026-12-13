@@ -59,6 +59,11 @@ public final class Indexer {
         Files.createDirectories(dataDir);
 
         String json = YamlConverter.convert(yaml);
+        int applicable = countApplicable(json, version);
+        if (applicable == 0) {
+            throw new IOException("No dependencies in the YAML apply to Spring Boot " + version);
+        }
+
         String fileName = fileName(version);
         Path file = dataDir.resolve(fileName);
         writeIfChanged(file, pretty(json));
@@ -203,6 +208,47 @@ public final class Indexer {
         return MetadataMap.gson().toJson(JsonParser.parseString(json)) + "\n";
     }
 
+    /**
+     * 统计与目标版本匹配的依赖数量，防止回填了错误的 YAML 快照
+     */
+    static int countApplicable(String json, String version) {
+        int[] target = parseVersion(version);
+        if (target == null) {
+            return 0;
+        }
+
+        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        JsonObject dependencies = root.getAsJsonObject("dependencies");
+        if (dependencies == null || !dependencies.has("content")) {
+            return 0;
+        }
+
+        int count = 0;
+        JsonArray modules = dependencies.getAsJsonArray("content");
+        for (JsonElement module : modules) {
+            if (!module.isJsonObject() || !module.getAsJsonObject().has("content")) {
+                continue;
+            }
+            for (JsonElement dependency : module.getAsJsonObject().getAsJsonArray("content")) {
+                if (!dependency.isJsonObject()) {
+                    continue;
+                }
+                JsonObject object = dependency.getAsJsonObject();
+                String range = object.has("compatibilityRange")
+                        ? object.get("compatibilityRange").getAsString() : null;
+                if (range == null || range.isBlank()) {
+                    count++;
+                    continue;
+                }
+                VersionRange parsed = parseRange(range);
+                if (parsed != null && parsed.contains(target)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
     static VersionRange parseRange(String range) {
         String value = range == null ? "" : range.trim();
         if (value.isEmpty()) {
@@ -273,6 +319,15 @@ public final class Indexer {
     }
 
     record VersionRange(int[] low, int[] high, boolean lowInclusive, boolean highInclusive) {
+        boolean contains(int[] version) {
+            int lowCompare = compare(version, low);
+            if (lowCompare < 0 || (lowCompare == 0 && !lowInclusive)) {
+                return false;
+            }
+            int highCompare = compare(version, high);
+            return highCompare < 0 || (highCompare == 0 && highInclusive);
+        }
+
         boolean overlaps(VersionRange other) {
             int highVsLow = compare(high, other.low);
             if (highVsLow < 0) {

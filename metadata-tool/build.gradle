@@ -9,6 +9,10 @@ java {
     }
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
 repositories {
     maven { url = uri('https://maven.aliyun.com/repository/public') }
     mavenCentral()

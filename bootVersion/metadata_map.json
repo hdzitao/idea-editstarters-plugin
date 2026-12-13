@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 2,
+  "masterEnable": true,
   "metaDataList": [
     {
       "versionRange": "3.1.0",
@@ -34,7 +36,48 @@
       "versionRange": "[1.5.0,1.5.x]",
       "metadataConfig": "metadata_config_1_5_0.json",
       "enable": true
+    },
+    {
+      "versionRange": "[3.2.0,3.3.0)",
+      "metadataConfig": "metadata_config_3_2_0.json",
+      "enable": true,
+      "sha256": "73c1a04d031c01121ef1a229b16e34ab3e4c5c59f84877960f71fe8f533c4afc"
+    },
+    {
+      "versionRange": "[3.3.0,3.4.0)",
+      "metadataConfig": "metadata_config_3_3_0.json",
+      "enable": true,
+      "sha256": "6d60be8c6a909972183aa0c7e4add36d901dc195cdddc6a8f056b43c4ce96ea8"
+    },
+    {
+      "versionRange": "[3.4.0,3.5.0)",
+      "metadataConfig": "metadata_config_3_4_0.json",
+      "enable": true,
+      "sha256": "11d9dedd7653d4a50130ae842a9c7a96d179b0f6771a2e8d1c90171bf5d5927c"
+    },
+    {
+      "versionRange": "[3.5.0,3.6.0)",
+      "metadataConfig": "metadata_config_3_5_0.json",
+      "enable": true,
+      "sha256": "2fc3dcc97992667b422bf31bbd43a94b36b9bafb744edbae24c9416ad9ee0a9e"
+    },
+    {
+      "versionRange": "[4.2.0,4.3.0)",
+      "metadataConfig": "metadata_config_4_2_0.json",
+      "enable": true,
+      "sha256": "6c7c0aca403c15fdb840a50b9ced4cd33b8612bcf6c0bfc6f62d37c94db6331a"
+    },
+    {
+      "versionRange": "[4.1.0,4.2.0)",
+      "metadataConfig": "metadata_config_4_2_0.json",
+      "enable": true,
+      "sha256": "6c7c0aca403c15fdb840a50b9ced4cd33b8612bcf6c0bfc6f62d37c94db6331a"
+    },
+    {
+      "versionRange": "[4.0.0,4.1.0)",
+      "metadataConfig": "metadata_config_4_2_0.json",
+      "enable": true,
+      "sha256": "6c7c0aca403c15fdb840a50b9ced4cd33b8612bcf6c0bfc6f62d37c94db6331a"
     }
-  ],
-  "masterEnable": true
+  ]
 }

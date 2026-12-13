@@ -1,0 +1,4656 @@
+{
+  "configuration": {
+    "env": {
+      "artifactRepository": "https://repo.spring.io/release/",
+      "boms": {
+        "datasource-micrometer": {
+          "artifactId": "datasource-micrometer-bom",
+          "groupId": "net.ttddyy.observation",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.3.0-M1)",
+              "version": "2.3.0"
+            }
+          ],
+          "versionProperty": "datasource-micrometer.version"
+        },
+        "codecentric-spring-boot-admin": {
+          "artifactId": "spring-boot-admin-dependencies",
+          "groupId": "de.codecentric",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "4.0.4"
+            },
+            {
+              "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+              "version": "4.1.6"
+            },
+            {
+              "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+              "version": "4.2.0"
+            }
+          ],
+          "versionProperty": "spring-boot-admin.version"
+        },
+        "netflix-dgs": {
+          "artifactId": "graphql-dgs-platform-dependencies",
+          "groupId": "com.netflix.graphql.dgs",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.2.0-M1)",
+              "version": "11.1.0"
+            }
+          ],
+          "versionProperty": "netflix-dgs.version"
+        },
+        "sentry": {
+          "artifactId": "sentry-bom",
+          "groupId": "io.sentry",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "8.27.0"
+            },
+            {
+              "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+              "version": "8.68.0"
+            }
+          ],
+          "versionProperty": "sentry.version"
+        },
+        "solace-spring-boot": {
+          "artifactId": "solace-spring-boot-bom",
+          "groupId": "com.solace.spring.boot",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "3.0.0"
+            },
+            {
+              "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+              "version": "3.1.1"
+            }
+          ],
+          "versionProperty": "solace-spring-boot.version"
+        },
+        "solace-spring-cloud": {
+          "artifactId": "solace-spring-cloud-bom",
+          "groupId": "com.solace.spring.cloud",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "6.0.0"
+            },
+            {
+              "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+              "version": "6.1.1"
+            }
+          ],
+          "versionProperty": "solace-spring-cloud.version"
+        },
+        "spring-ai": {
+          "artifactId": "spring-ai-bom",
+          "groupId": "org.springframework.ai",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.2.0-M1)",
+              "version": "2.0.3"
+            },
+            {
+              "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+              "version": "2.1.0"
+            }
+          ],
+          "versionProperty": "spring-ai.version"
+        },
+        "spring-cloud": {
+          "artifactId": "spring-cloud-dependencies",
+          "groupId": "org.springframework.cloud",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.2.0-M1)",
+              "version": "2025.1.5"
+            },
+            {
+              "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+              "version": "2026.0.0"
+            }
+          ],
+          "order": 50,
+          "versionProperty": "spring-cloud.version"
+        },
+        "spring-cloud-azure": {
+          "artifactId": "spring-cloud-azure-dependencies",
+          "groupId": "com.azure.spring",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "7.3.0"
+            },
+            {
+              "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+              "version": "7.5.0"
+            }
+          ],
+          "versionProperty": "spring-cloud-azure.version"
+        },
+        "spring-cloud-gcp": {
+          "additionalBoms": [
+            "spring-cloud"
+          ],
+          "artifactId": "spring-cloud-gcp-dependencies",
+          "groupId": "com.google.cloud",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.2.0-M1)",
+              "version": "8.4.1"
+            },
+            {
+              "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+              "version": "9.0.0"
+            }
+          ],
+          "versionProperty": "spring-cloud-gcp.version"
+        },
+        "spring-cloud-services": {
+          "additionalBoms": [
+            "spring-cloud"
+          ],
+          "artifactId": "spring-cloud-services-dependencies",
+          "groupId": "io.pivotal.spring.cloud",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.2.0-M1)",
+              "version": "4.4.1"
+            },
+            {
+              "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+              "version": "4.5.0"
+            }
+          ],
+          "versionProperty": "spring-cloud-services.version"
+        },
+        "spring-grpc": {
+          "artifactId": "spring-grpc-dependencies",
+          "groupId": "org.springframework.grpc",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "1.0.3"
+            }
+          ],
+          "versionProperty": "spring-grpc.version"
+        },
+        "spring-modulith": {
+          "artifactId": "spring-modulith-bom",
+          "groupId": "org.springframework.modulith",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "2.0.8"
+            },
+            {
+              "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+              "version": "2.1.1"
+            },
+            {
+              "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+              "version": "2.2.0-M1"
+            }
+          ],
+          "versionProperty": "spring-modulith.version"
+        },
+        "spring-shell": {
+          "artifactId": "spring-shell-dependencies",
+          "groupId": "org.springframework.shell",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.3.0-M1)",
+              "version": "4.0.4"
+            }
+          ],
+          "versionProperty": "spring-shell.version"
+        },
+        "stubborn-contract": {
+          "artifactId": "stubborn-contract-dependencies",
+          "groupId": "sh.stubborn",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.2.0-M1)",
+              "version": "0.2.2"
+            }
+          ],
+          "versionProperty": "stubborn-contract.version"
+        },
+        "tanzu-scg-extensions": {
+          "artifactId": "extensions-bom",
+          "groupId": "com.vmware.tanzu.springcloudgateway.extensions",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.1.0,4.2.0-M1)",
+              "version": "1.1.0"
+            }
+          ],
+          "versionProperty": "tanzu-scg-extensions.version"
+        },
+        "tanzu-spring-sdk": {
+          "artifactId": "tanzu-spring-sdk-dependencies",
+          "groupId": "com.vmware.tanzu.spring",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.1.0-M1)",
+              "version": "1.0.0"
+            },
+            {
+              "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+              "version": "1.2.0"
+            },
+            {
+              "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+              "version": "1.3.0"
+            }
+          ],
+          "versionProperty": "tanzu-spring-sdk.version"
+        },
+        "timefold-solver": {
+          "artifactId": "timefold-solver-bom",
+          "groupId": "ai.timefold.solver",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.0.0,4.3.0-M1)",
+              "version": "2.9.0"
+            }
+          ],
+          "versionProperty": "timefold-solver.version"
+        },
+        "vaadin": {
+          "artifactId": "vaadin-bom",
+          "groupId": "com.vaadin",
+          "mappings": [
+            {
+              "compatibilityRange": "[4.1.0,4.3.0-M1)",
+              "version": "25.3.8"
+            }
+          ],
+          "versionProperty": "vaadin.version"
+        }
+      },
+      "fallbackApplicationName": "Application",
+      "forceSsl": false,
+      "gradle": {
+        "dependencyManagementPluginVersion": "1.0.0.RELEASE"
+      },
+      "invalidApplicationNames": [
+        "SpringApplication",
+        "SpringBootApplication"
+      ],
+      "invalidPackageNames": [
+        "org.springframework"
+      ],
+      "kotlin": {
+        "mappings": []
+      },
+      "maven": {
+        "parent": {
+          "relativePath": "",
+          "includeSpringBootBom": false
+        }
+      },
+      "platform": {
+        "compatibilityRange": "4.0.0"
+      },
+      "repositories": {
+        "spring-snapshots": {
+          "name": "Spring Snapshots",
+          "releasesEnabled": false,
+          "snapshotsEnabled": true,
+          "url": "https://repo.spring.io/snapshot"
+        },
+        "spring-milestones": {
+          "name": "Spring Milestones",
+          "releasesEnabled": true,
+          "snapshotsEnabled": false,
+          "url": "https://repo.spring.io/milestone"
+        },
+        "shibboleth-releases": {
+          "name": "Shibboleth Releases Repository",
+          "releasesEnabled": true,
+          "snapshotsEnabled": false,
+          "url": "https://build.shibboleth.net/maven/releases"
+        }
+      },
+      "serviceUrl": "https://start.spring.io",
+      "springBootMetadataUrl": "https://api.spring.io/projects/spring-boot/releases"
+    }
+  },
+  "artifactId": {
+    "content": "demo",
+    "description": "project coordinates (infer archive name)",
+    "id": "artifactId",
+    "title": "Artifact",
+    "type": "TEXT"
+  },
+  "bootVersions": {
+    "id": "bootVersion",
+    "content": [
+      {
+        "default": false,
+        "id": "4.2.1-SNAPSHOT",
+        "name": "4.2.1 (SNAPSHOT)"
+      },
+      {
+        "default": true,
+        "id": "4.2.0",
+        "name": "4.2.0"
+      },
+      {
+        "default": false,
+        "id": "4.1.4-SNAPSHOT",
+        "name": "4.1.4 (SNAPSHOT)"
+      },
+      {
+        "default": false,
+        "id": "4.1.3",
+        "name": "4.1.3"
+      },
+      {
+        "default": false,
+        "id": "4.0.11-SNAPSHOT",
+        "name": "4.0.11 (SNAPSHOT)"
+      },
+      {
+        "default": false,
+        "id": "4.0.10",
+        "name": "4.0.10"
+      }
+    ],
+    "description": "spring boot version",
+    "title": "Spring Boot Version",
+    "type": "SINGLE_SELECT"
+  },
+  "configurationFileFormats": {
+    "id": "configurationFileFormat",
+    "content": [
+      {
+        "default": true,
+        "id": "properties",
+        "name": "Properties"
+      },
+      {
+        "default": false,
+        "id": "yaml",
+        "name": "YAML"
+      }
+    ],
+    "description": "configuration file format",
+    "title": "Configuration File Format",
+    "type": "SINGLE_SELECT"
+  },
+  "dependencies": {
+    "content": [
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot",
+            "description": "Support for compiling Spring applications to native executables using the GraalVM native-image compiler.",
+            "groupId": "org.springframework.boot",
+            "id": "native",
+            "name": "GraalVM Native Support",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "graphql-dgs-codegen-gradle",
+            "description": "Generate data types and type-safe APIs for querying GraphQL APIs by parsing schema files.",
+            "groupId": "com.netflix.graphql.dgs.codegen",
+            "id": "dgs-codegen",
+            "name": "GraphQL DGS Code Generation",
+            "scope": "compile",
+            "starter": false,
+            "version": "8.3.0"
+          },
+          {
+            "artifactId": "spring-boot-devtools",
+            "description": "Provides fast application restarts, LiveReload, and configurations for enhanced development experience.",
+            "groupId": "org.springframework.boot",
+            "id": "devtools",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/using/devtools.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Boot DevTools",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "lombok",
+            "description": "Java annotation library which helps to reduce boilerplate code.",
+            "groupId": "org.projectlombok",
+            "id": "lombok",
+            "name": "Lombok",
+            "scope": "annotationProcessor",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-configuration-processor",
+            "description": "Generate metadata for developers to offer contextual help and \"code completion\" when working with custom configuration keys (ex.application.properties/.yml files).",
+            "groupId": "org.springframework.boot",
+            "id": "configuration-processor",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/specification/configuration-metadata/annotation-processor.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Configuration Processor",
+            "scope": "annotationProcessor",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-docker-compose",
+            "description": "Provides docker compose support for enhanced development experience.",
+            "groupId": "org.springframework.boot",
+            "id": "docker-compose",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/features/dev-services.html#features.dev-services.docker-compose",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Docker Compose Support",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-modulith-starter-core",
+            "bom": "spring-modulith",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Support for building modular monolithic applications.",
+            "groupId": "org.springframework.modulith",
+            "id": "modulith",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-modulith/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Modulith",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Developer Tools"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot-starter-webmvc",
+            "description": "Build web, including RESTful, applications using Spring MVC. Uses Apache Tomcat as the default embedded container.",
+            "facets": [
+              "web",
+              "json"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "web",
+            "links": [
+              {
+                "description": "Building a RESTful Web Service",
+                "href": "https://spring.io/guides/gs/rest-service/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html",
+                "rel": "reference",
+                "templated": true
+              },
+              {
+                "description": "Serving Web Content with Spring MVC",
+                "href": "https://spring.io/guides/gs/serving-web-content/",
+                "rel": "guide"
+              },
+              {
+                "description": "Building REST services with Spring",
+                "href": "https://spring.io/guides/tutorials/rest/",
+                "rel": "guide"
+              }
+            ],
+            "name": "Spring Web",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-webflux",
+            "description": "Build reactive web applications with Spring WebFlux and Netty.",
+            "facets": [
+              "json",
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "webflux",
+            "links": [
+              {
+                "description": "Building a Reactive RESTful Web Service",
+                "href": "https://spring.io/guides/gs/reactive-rest-service/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/reactive.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Reactive Web",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-restclient",
+            "compatibilityRange": "4.0.0",
+            "description": "Spring Boot integration for RestClient and RestTemplate to make HTTP requests.",
+            "facets": [
+              "json"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "spring-restclient",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/rest-client.html#io.rest-client.restclient",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "HTTP Client",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-webclient",
+            "compatibilityRange": "4.0.0",
+            "description": "Spring Boot integration for WebClient to make reactive HTTP requests.",
+            "facets": [
+              "json",
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "spring-webclient",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/rest-client.html#io.rest-client.webclient",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Reactive HTTP Client",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-graphql",
+            "description": "Build GraphQL applications with Spring for GraphQL and GraphQL Java.",
+            "facets": [
+              "json"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "graphql",
+            "links": [
+              {
+                "description": "Building a GraphQL service",
+                "href": "https://spring.io/guides/gs/graphql-server/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/spring-graphql.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring for GraphQL",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-rest",
+            "description": "Exposing Spring Data repositories over REST via Spring Data REST.",
+            "facets": [
+              "json"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "data-rest",
+            "links": [
+              {
+                "description": "Accessing JPA Data with REST",
+                "href": "https://spring.io/guides/gs/accessing-data-rest/",
+                "rel": "guide"
+              },
+              {
+                "description": "Accessing Neo4j Data with REST",
+                "href": "https://spring.io/guides/gs/accessing-neo4j-data-rest/",
+                "rel": "guide"
+              },
+              {
+                "description": "Accessing MongoDB Data with REST",
+                "href": "https://spring.io/guides/gs/accessing-mongodb-data-rest/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/how-to/data-access.html#howto.data-access.exposing-spring-data-repositories-as-rest",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Rest Repositories",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "mongodb-spring-session",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Provides an API and a Spring Data MongoDB implementation for managing user session information.",
+            "groupId": "org.mongodb",
+            "id": "session-data-mongodb",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-session/reference/",
+                "rel": "reference"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.2.0-M1)",
+                "starter": false,
+                "version": "4.0.0"
+              }
+            ],
+            "name": "Spring Session for Spring Data MongoDB",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-session-data-redis",
+            "description": "Provides an API and a Spring Data Redis implementation for managing user session information.",
+            "groupId": "org.springframework.boot",
+            "id": "session-data-redis",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-session/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Session for Spring Data Redis",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "hazelcast-spring-session",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Provides an API and a Hazelcast implementation for managing user session information.",
+            "groupId": "com.hazelcast.spring",
+            "id": "session-hazelcast",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-session/reference/",
+                "rel": "reference"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.2.0-M1)",
+                "starter": false,
+                "version": "4.0.0"
+              }
+            ],
+            "name": "Spring Session for Hazelcast",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-session-jdbc",
+            "description": "Provides an API and a JDBC implementation for managing user session information.",
+            "groupId": "org.springframework.boot",
+            "id": "session-jdbc",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-session/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Session for JDBC",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-data-rest-hal-explorer",
+            "description": "Browsing Spring Data REST repositories in your browser.",
+            "groupId": "org.springframework.data",
+            "id": "data-rest-explorer",
+            "name": "Rest Repositories HAL Explorer",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-starter-hateoas",
+            "description": "Eases the creation of RESTful APIs that follow the HATEOAS principle when working with Spring / Spring MVC.",
+            "groupId": "org.springframework.boot",
+            "id": "hateoas",
+            "links": [
+              {
+                "description": "Building a Hypermedia-Driven RESTful Web Service",
+                "href": "https://spring.io/guides/gs/rest-hateoas/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/spring-hateoas.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring HATEOAS",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "aliases": [
+              "ws"
+            ],
+            "artifactId": "spring-boot-starter-webservices",
+            "description": "Facilitates contract-first SOAP development using Spring WS. Allows for the creation of flexible web services using one of the many ways to manipulate XML payloads.",
+            "groupId": "org.springframework.boot",
+            "id": "web-services",
+            "links": [
+              {
+                "description": "Producing a SOAP web service",
+                "href": "https://spring.io/guides/gs/producing-web-service/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/webservices.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Web Services",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-jersey",
+            "description": "Framework for developing RESTful Web Services in Java that provides support for JAX-RS APIs.",
+            "facets": [
+              "json"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "jersey",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html#web.servlet.jersey",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Jersey",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "vaadin-spring-boot-starter",
+            "bom": "vaadin",
+            "compatibilityRange": "[4.1.0,4.3.0-M1)",
+            "description": "The full-stack web app platform for Spring. Build views fully in Java with Flow, or in React using Hilla.",
+            "facets": [
+              "web"
+            ],
+            "groupId": "com.vaadin",
+            "id": "vaadin",
+            "links": [
+              {
+                "description": "Creating CRUD UI with Vaadin",
+                "href": "https://spring.io/guides/gs/crud-with-vaadin/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://vaadin.com/docs",
+                "rel": "reference"
+              }
+            ],
+            "name": "Vaadin",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "graphql-dgs-spring-graphql-starter",
+            "bom": "netflix-dgs",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Build GraphQL applications with Netflix DGS and Spring for GraphQL.",
+            "groupId": "com.netflix.graphql.dgs",
+            "id": "netflix-dgs",
+            "links": [
+              {
+                "href": "https://netflix.github.io/dgs/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Netflix DGS",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "htmx-spring-boot",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Build modern user interfaces with the simplicity and power of hypertext.",
+            "facets": [
+              "web"
+            ],
+            "groupId": "io.github.wimdeblauwe",
+            "id": "htmx",
+            "links": [
+              {
+                "href": "https://github.com/wimdeblauwe/htmx-spring-boot",
+                "rel": "reference"
+              },
+              {
+                "href": "https://www.youtube.com/watch?v=j-rfPoXe5aE",
+                "rel": "guide"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.1.0-M1)",
+                "version": "5.1.0"
+              },
+              {
+                "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+                "version": "6.0.1"
+              }
+            ],
+            "name": "htmx",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "springdoc-openapi-starter-webmvc-ui",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Add OpenAPI / Swagger documentation to web-based Spring applications.",
+            "groupId": "org.springdoc",
+            "id": "springdoc-openapi",
+            "links": [
+              {
+                "href": "https://springdoc.org/",
+                "rel": "reference"
+              },
+              {
+                "href": "https://github.com/springdoc/springdoc-openapi-demos/",
+                "rel": "guide"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.1.0-M1)",
+                "version": "3.0.3"
+              },
+              {
+                "compatibilityRange": "[4.1.0-M1,4.3.0-M1)",
+                "version": "3.2.1"
+              }
+            ],
+            "name": "SpringDoc OpenAPI",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Web"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot-starter-thymeleaf",
+            "description": "A modern server-side Java template engine for both web and standalone environments. Allows HTML to be correctly displayed in browsers and as static prototypes.",
+            "groupId": "org.springframework.boot",
+            "id": "thymeleaf",
+            "links": [
+              {
+                "description": "Handling Form Submission",
+                "href": "https://spring.io/guides/gs/handling-form-submission/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html#web.servlet.spring-mvc.template-engines",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Thymeleaf",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-freemarker",
+            "description": "Java library to generate text output (HTML web pages, e-mails, configuration files, source code, etc.) based on templates and changing data.",
+            "groupId": "org.springframework.boot",
+            "id": "freemarker",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html#web.servlet.spring-mvc.template-engines",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Apache Freemarker",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-mustache",
+            "description": "Logic-less templates for both web and standalone environments. There are no if statements, else clauses, or for loops. Instead there are only tags.",
+            "groupId": "org.springframework.boot",
+            "id": "mustache",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html#web.servlet.spring-mvc.template-engines",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Mustache",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-groovy-templates",
+            "description": "Groovy templating engine.",
+            "facets": [
+              "web"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "groovy-templates",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html#web.servlet.spring-mvc.template-engines",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Groovy Templates",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "jte-spring-boot-starter-4",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Secure and lightweight template engine for Java and Kotlin.",
+            "groupId": "gg.jte",
+            "id": "jte",
+            "links": [
+              {
+                "href": "https://jte.gg/",
+                "rel": "reference"
+              }
+            ],
+            "name": "jte",
+            "scope": "compile",
+            "starter": true,
+            "version": "3.2.5"
+          }
+        ],
+        "name": "Template Engines"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot-starter-security",
+            "description": "Highly customizable authentication and access-control framework for Spring applications.",
+            "groupId": "org.springframework.boot",
+            "id": "security",
+            "links": [
+              {
+                "description": "Securing a Web Application",
+                "href": "https://spring.io/guides/gs/securing-web/",
+                "rel": "guide"
+              },
+              {
+                "description": "Spring Boot and OAuth2",
+                "href": "https://spring.io/guides/tutorials/spring-boot-oauth2/",
+                "rel": "guide"
+              },
+              {
+                "description": "Authenticating a User with LDAP",
+                "href": "https://spring.io/guides/gs/authenticating-ldap/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/spring-security.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Security",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-security-oauth2-client",
+            "description": "Spring Boot integration for Spring Security's OAuth2/OpenID Connect client features.",
+            "groupId": "org.springframework.boot",
+            "id": "oauth2-client",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/spring-security.html#web.security.oauth2.client",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "OAuth2 Client",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-security-oauth2-authorization-server",
+            "description": "Spring Boot integration for Spring Authorization Server.",
+            "groupId": "org.springframework.boot",
+            "id": "oauth2-authorization-server",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/spring-security.html#web.security.oauth2.authorization-server",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "OAuth2 Authorization Server",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-security-oauth2-resource-server",
+            "description": "Spring Boot integration for Spring Security's OAuth2 resource server features.",
+            "groupId": "org.springframework.boot",
+            "id": "oauth2-resource-server",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/spring-security.html#web.security.oauth2.server",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "OAuth2 Resource Server",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-security-saml2",
+            "compatibilityRange": "4.0.0",
+            "description": "Spring Boot integration for Spring Security's SAML 2.0 features.",
+            "groupId": "org.springframework.boot",
+            "id": "security-saml2",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/web/spring-security.html#web.security.saml2",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "SAML 2.0",
+            "repository": "shibboleth-releases",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-security-webauthn",
+            "compatibilityRange": "4.0.0",
+            "description": "Support for WebAuthn in Spring Security.",
+            "groupId": "org.springframework.security",
+            "id": "spring-security-webauthn",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-security/reference/servlet/authentication/passkeys.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "WebAuthn for Spring Security",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-starter-ldap",
+            "compatibilityRange": "4.0.0",
+            "description": "LDAP is an open, vendor-neutral, industry standard application protocol for accessing and maintaining distributed directory information services over an IP network.",
+            "groupId": "org.springframework.boot",
+            "id": "ldap",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.ldap",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "LDAP",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-ldap",
+            "description": "Spring Data support for LDAP.",
+            "groupId": "org.springframework.boot",
+            "id": "data-ldap",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.ldap",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data LDAP",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "okta-spring-boot-starter",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Okta specific configuration for Spring Security/Spring Boot OAuth2 features. Enable your Spring Boot application to work with Okta via OAuth 2.0/OIDC.",
+            "groupId": "com.okta.spring",
+            "id": "okta",
+            "links": [
+              {
+                "description": "Okta-Hosted Login Page Example",
+                "href": "https://github.com/okta/samples-java-spring/tree/master/okta-hosted-login",
+                "rel": "guide"
+              },
+              {
+                "description": "Custom Login Page Example",
+                "href": "https://github.com/okta/samples-java-spring/tree/master/custom-login",
+                "rel": "guide"
+              },
+              {
+                "description": "Okta Spring Security Resource Server Example",
+                "href": "https://github.com/okta/samples-java-spring/tree/master/resource-server",
+                "rel": "guide"
+              },
+              {
+                "description": "Okta Spring Boot documentation",
+                "href": "https://github.com/okta/okta-spring-boot#readme",
+                "rel": "reference"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.2.0-M1)",
+                "version": "3.1.0"
+              }
+            ],
+            "name": "Okta",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Security"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot-starter-jdbc",
+            "description": "Database Connectivity API that defines how a client may connect and query a database.",
+            "groupId": "org.springframework.boot",
+            "id": "jdbc",
+            "links": [
+              {
+                "description": "Accessing Relational Data using JDBC with Spring",
+                "href": "https://spring.io/guides/gs/relational-data-access/",
+                "rel": "guide"
+              },
+              {
+                "description": "Managing Transactions",
+                "href": "https://spring.io/guides/gs/managing-transactions/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/sql.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "JDBC API",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-r2dbc",
+            "compatibilityRange": "4.0.0",
+            "description": "Reactive Database Connectivity API that defines how a client may connect and query a database.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "r2dbc",
+            "links": [
+              {
+                "description": "R2DBC Homepage",
+                "href": "https://r2dbc.io",
+                "rel": "home"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/sql.html#data.sql.r2dbc",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "R2DBC API",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "aliases": [
+              "jpa"
+            ],
+            "artifactId": "spring-boot-starter-data-jpa",
+            "description": "Persist data in SQL stores with Java Persistence API using Spring Data and Hibernate.",
+            "facets": [
+              "jpa"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "data-jpa",
+            "links": [
+              {
+                "description": "Accessing Data with JPA",
+                "href": "https://spring.io/guides/gs/accessing-data-jpa/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/sql.html#data.sql.jpa-and-spring-data",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data JPA",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-jdbc",
+            "description": "Persist data in SQL stores with plain JDBC using Spring Data.",
+            "groupId": "org.springframework.boot",
+            "id": "data-jdbc",
+            "links": [
+              {
+                "description": "Using Spring Data JDBC",
+                "href": "https://github.com/spring-projects/spring-data-examples/tree/main/jdbc/basics",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/sql.html#data.sql.jdbc",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data JDBC",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-r2dbc",
+            "description": "Provides Reactive Relational Database Connectivity to persist data in SQL stores using Spring Data in reactive applications.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "data-r2dbc",
+            "links": [
+              {
+                "description": "Accessing data with R2DBC",
+                "href": "https://spring.io/guides/gs/accessing-data-r2dbc/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/sql.html#data.sql.r2dbc",
+                "rel": "reference",
+                "templated": true
+              },
+              {
+                "description": "R2DBC Homepage",
+                "href": "https://r2dbc.io",
+                "rel": "home"
+              }
+            ],
+            "name": "Spring Data R2DBC",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "mybatis-spring-boot-starter",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Persistence framework with support for custom SQL, stored procedures and advanced mappings. MyBatis couples objects with stored procedures or SQL statements using a XML descriptor or annotations.",
+            "groupId": "org.mybatis.spring.boot",
+            "id": "mybatis",
+            "links": [
+              {
+                "description": "MyBatis Quick Start",
+                "href": "https://github.com/mybatis/spring-boot-starter/wiki/Quick-Start",
+                "rel": "guide"
+              },
+              {
+                "href": "https://mybatis.org/spring-boot-starter/mybatis-spring-boot-autoconfigure/",
+                "rel": "reference"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.1.0-M1)",
+                "version": "4.0.1"
+              },
+              {
+                "compatibilityRange": "[4.1.0-M1,4.2.0-M1)",
+                "version": "4.1.0"
+              }
+            ],
+            "name": "MyBatis Framework",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-liquibase",
+            "description": "Liquibase database migration and source control library.",
+            "groupId": "org.springframework.boot",
+            "id": "liquibase",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/how-to/data-initialization.html#howto.data-initialization.migration-tool.liquibase",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Liquibase Migration",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-flyway",
+            "description": "Version control for your database so you can migrate from any version (incl. an empty database) to the latest version of the schema.",
+            "groupId": "org.springframework.boot",
+            "id": "flyway",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Flyway Migration",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-jooq",
+            "description": "Generate Java code from your database and build type safe SQL queries through a fluent API.",
+            "groupId": "org.springframework.boot",
+            "id": "jooq",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/sql.html#data.sql.jooq",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "JOOQ Access Layer",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "jcc",
+            "description": "A JDBC driver that provides access to IBM DB2.",
+            "groupId": "com.ibm.db2",
+            "id": "db2",
+            "name": "IBM DB2 Driver",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "derby",
+            "description": "An open source relational database implemented entirely in Java.",
+            "groupId": "org.apache.derby",
+            "id": "derby",
+            "name": "Apache Derby Database",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "h2",
+            "description": "Provides a fast in-memory database that supports JDBC API and R2DBC access, with a small (2mb) footprint. Supports embedded and server modes as well as a browser based console application.",
+            "groupId": "com.h2database",
+            "id": "h2",
+            "name": "H2 Database",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "hsqldb",
+            "description": "Lightweight 100% Java SQL Database Engine.",
+            "groupId": "org.hsqldb",
+            "id": "hsql",
+            "name": "HyperSQL Database",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "mariadb-java-client",
+            "description": "MariaDB JDBC and R2DBC driver.",
+            "groupId": "org.mariadb.jdbc",
+            "id": "mariadb",
+            "name": "MariaDB Driver",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "mssql-jdbc",
+            "description": "A JDBC and R2DBC driver that provides access to Microsoft SQL Server and Azure SQL Database from any Java application.",
+            "groupId": "com.microsoft.sqlserver",
+            "id": "sqlserver",
+            "name": "MS SQL Server Driver",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "mysql-connector-j",
+            "description": "MySQL JDBC driver.",
+            "groupId": "com.mysql",
+            "id": "mysql",
+            "links": [
+              {
+                "description": "Accessing data with MySQL",
+                "href": "https://spring.io/guides/gs/accessing-data-mysql/",
+                "rel": "guide"
+              }
+            ],
+            "name": "MySQL Driver",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "ojdbc17",
+            "description": "A JDBC driver that provides access to Oracle.",
+            "groupId": "com.oracle.database.jdbc",
+            "id": "oracle",
+            "name": "Oracle Driver",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "postgresql",
+            "description": "A JDBC and R2DBC driver that allows Java programs to connect to a PostgreSQL database using standard, database independent Java code.",
+            "groupId": "org.postgresql",
+            "id": "postgresql",
+            "name": "PostgreSQL Driver",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "sqlite-jdbc",
+            "description": "JDBC driver for SQLite, a lightweight, embedded SQL database engine.",
+            "groupId": "org.xerial",
+            "id": "sqlite",
+            "name": "SQLite Driver",
+            "scope": "runtime",
+            "starter": false
+          }
+        ],
+        "name": "SQL"
+      },
+      {
+        "content": [
+          {
+            "aliases": [
+              "redis"
+            ],
+            "artifactId": "spring-boot-starter-data-redis",
+            "description": "Advanced and thread-safe Java Redis client for synchronous, asynchronous, and reactive usage. Supports Cluster, Sentinel, Pipelining, Auto-Reconnect, Codecs and much more.",
+            "groupId": "org.springframework.boot",
+            "id": "data-redis",
+            "links": [
+              {
+                "description": "Messaging with Redis",
+                "href": "https://spring.io/guides/gs/messaging-redis/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.redis",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Redis (Access+Driver)",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-redis-reactive",
+            "description": "Access Redis key-value data stores in a reactive fashion with Spring Data Redis.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "data-redis-reactive",
+            "links": [
+              {
+                "description": "Messaging with Redis",
+                "href": "https://spring.io/guides/gs/messaging-redis/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.redis",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Reactive Redis",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-mongodb",
+            "compatibilityRange": "4.0.0",
+            "description": "MongoDB is an open-source NoSQL document database that uses a JSON-like schema instead of traditional table-based relational data.",
+            "groupId": "org.springframework.boot",
+            "id": "mongodb",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.mongodb",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "MongoDB",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-mongodb",
+            "description": "Spring Data support for MongoDB.",
+            "groupId": "org.springframework.boot",
+            "id": "data-mongodb",
+            "links": [
+              {
+                "description": "Accessing Data with MongoDB",
+                "href": "https://spring.io/guides/gs/accessing-data-mongodb/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.mongodb",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data MongoDB",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-mongodb-reactive",
+            "description": "Reactive Spring Data support for MongoDB.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "data-mongodb-reactive",
+            "links": [
+              {
+                "description": "Accessing Data with MongoDB",
+                "href": "https://spring.io/guides/gs/accessing-data-mongodb/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.mongodb",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Reactive MongoDB",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-elasticsearch",
+            "compatibilityRange": "4.0.0",
+            "description": "Elasticsearch is an open source, distributed, RESTful search and analytics engine.",
+            "groupId": "org.springframework.boot",
+            "id": "elasticsearch",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.elasticsearch",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Elasticsearch",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-elasticsearch",
+            "description": "Spring Data support for Elasticsearch.",
+            "groupId": "org.springframework.boot",
+            "id": "data-elasticsearch",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.elasticsearch",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Elasticsearch",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-cassandra",
+            "compatibilityRange": "4.0.0",
+            "description": "Cassandra is an open source, distributed database management system designed to handle large amounts of data across many commodity servers.",
+            "groupId": "org.springframework.boot",
+            "id": "cassandra",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.cassandra",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Cassandra",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-cassandra",
+            "description": "Spring Data support for Cassandra.",
+            "groupId": "org.springframework.boot",
+            "id": "data-cassandra",
+            "links": [
+              {
+                "href": "https://spring.io/guides/gs/accessing-data-cassandra/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.cassandra",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data for Apache Cassandra",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-cassandra-reactive",
+            "description": "Reactive Spring Data support for Cassandra.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "data-cassandra-reactive",
+            "links": [
+              {
+                "href": "https://spring.io/guides/gs/accessing-data-cassandra/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.cassandra",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Reactive for Apache Cassandra",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-couchbase",
+            "compatibilityRange": "4.0.0",
+            "description": "Couchbase is an open-source, distributed, multi-model NoSQL document-oriented database that is optimized for interactive applications.",
+            "groupId": "org.springframework.boot",
+            "id": "couchbase",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.couchbase",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Couchbase",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-couchbase",
+            "description": "Spring Data support for Couchbase.",
+            "groupId": "org.springframework.boot",
+            "id": "data-couchbase",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.couchbase",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Couchbase",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-couchbase-reactive",
+            "description": "Reactive Spring Data support for Couchbase.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "data-couchbase-reactive",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.couchbase",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Reactive Couchbase",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-neo4j",
+            "compatibilityRange": "4.0.0",
+            "description": "Neo4j is an open-source NoSQL graph database that uses a rich data model of nodes connected by first class relationships, which is better suited for connected big data than traditional RDBMS approaches.",
+            "groupId": "org.springframework.boot",
+            "id": "neo4j",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.neo4j",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Neo4j",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-data-neo4j",
+            "description": "Spring Data support for Neo4j.",
+            "groupId": "org.springframework.boot",
+            "id": "data-neo4j",
+            "links": [
+              {
+                "description": "Accessing Data with Neo4j",
+                "href": "https://spring.io/guides/gs/accessing-data-neo4j/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.neo4j",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Data Neo4j",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "NoSQL"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot-starter-integration",
+            "description": "Adds support for Enterprise Integration Patterns. Enables lightweight messaging and supports integration with external systems via declarative adapters.",
+            "groupId": "org.springframework.boot",
+            "id": "integration",
+            "links": [
+              {
+                "description": "Integrating Data",
+                "href": "https://spring.io/guides/gs/integration/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/messaging/spring-integration.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Integration",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-rabbitmq",
+            "description": "Gives your applications a common platform to send and receive messages, and your messages a safe place to live until received.",
+            "groupId": "org.springframework.boot",
+            "id": "rabbitmq",
+            "links": [
+              {
+                "description": "Messaging with RabbitMQ",
+                "href": "https://spring.io/guides/gs/messaging-rabbitmq/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/messaging/amqp.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "mappings": [
+              {
+                "artifactId": "spring-boot-starter-amqp",
+                "compatibilityRange": "[4.0.0,4.2.0-M1)"
+              }
+            ],
+            "name": "Spring for RabbitMQ",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-rabbit-stream",
+            "description": "Building stream processing applications with RabbitMQ.",
+            "groupId": "org.springframework.amqp",
+            "id": "rabbitmq-streams",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-amqp/reference/stream.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring for RabbitMQ Streams",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-starter-kafka",
+            "description": "Publish, subscribe, store, and process streams of records.",
+            "groupId": "org.springframework.boot",
+            "id": "kafka",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/messaging/kafka.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring for Apache Kafka",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "kafka-streams",
+            "description": "Building stream processing applications with Apache Kafka Streams.",
+            "groupId": "org.apache.kafka",
+            "id": "kafka-streams",
+            "links": [
+              {
+                "description": "Samples for using Apache Kafka Streams with Spring Cloud stream",
+                "href": "https://github.com/spring-cloud/spring-cloud-stream-samples/tree/main/kafka-streams-samples",
+                "rel": "guide"
+              },
+              {
+                "description": "Apache Kafka Streams Support",
+                "href": "https://docs.spring.io/spring-kafka/reference/streams.html",
+                "rel": "reference"
+              },
+              {
+                "description": "Apache Kafka Streams Binding Capabilities of Spring Cloud Stream",
+                "href": "https://docs.spring.io/spring-cloud-stream/reference/kafka/kafka-streams-binder/usage.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring for Apache Kafka Streams",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-starter-activemq",
+            "description": "Spring JMS support with Apache ActiveMQ 'Classic'.",
+            "groupId": "org.springframework.boot",
+            "id": "activemq",
+            "links": [
+              {
+                "description": "Java Message Service API via Apache ActiveMQ Classic.",
+                "href": "https://spring.io/guides/gs/messaging-jms/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/messaging/jms.html#messaging.jms.activemq",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring for Apache ActiveMQ 5",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-artemis",
+            "description": "Spring JMS support with Apache ActiveMQ Artemis.",
+            "groupId": "org.springframework.boot",
+            "id": "artemis",
+            "links": [
+              {
+                "description": "Messaging with JMS",
+                "href": "https://spring.io/guides/gs/messaging-jms/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/messaging/jms.html#messaging.jms.artemis",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring for Apache ActiveMQ Artemis",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-pulsar",
+            "description": "Build messaging applications with Apache Pulsar",
+            "groupId": "org.springframework.boot",
+            "id": "pulsar",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/messaging/pulsar.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring for Apache Pulsar",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-websocket",
+            "description": "Build Servlet-based WebSocket applications with SockJS and STOMP.",
+            "facets": [
+              "json"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "websocket",
+            "links": [
+              {
+                "description": "Using WebSocket to build an interactive web application",
+                "href": "https://spring.io/guides/gs/messaging-stomp-websocket/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/messaging/websockets.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "WebSocket",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-rsocket",
+            "description": "RSocket.io applications with Spring Messaging and Netty.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.boot",
+            "id": "rsocket",
+            "links": [
+              {
+                "href": "https://rsocket.io/",
+                "rel": "reference"
+              }
+            ],
+            "name": "RSocket",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "camel-spring-boot-starter",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Apache Camel is an open source integration framework that empowers you to quickly and easily integrate various systems consuming or producing data.",
+            "groupId": "org.apache.camel.springboot",
+            "id": "camel",
+            "links": [
+              {
+                "description": "Using Apache Camel with Spring Boot",
+                "href": "https://camel.apache.org/camel-spring-boot/latest/spring-boot.html",
+                "rel": "guide"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.2.0-M1)",
+                "version": "4.22.0"
+              }
+            ],
+            "name": "Apache Camel",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "solace-jms-spring-boot-starter",
+            "bom": "solace-spring-boot",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Connect to a Solace PubSub+ Advanced Event Broker to publish, subscribe, request/reply and store/replay messages",
+            "groupId": "com.solace.spring.boot",
+            "id": "solace",
+            "links": [
+              {
+                "description": "Getting started with Solace and Spring",
+                "href": "https://www.solace.dev/start-spring-io-help/",
+                "rel": "reference"
+              },
+              {
+                "description": "Solace Developer Portal",
+                "href": "https://solace.dev",
+                "rel": "reference"
+              }
+            ],
+            "name": "Solace PubSub+",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Messaging"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot-starter-batch",
+            "description": "Batch applications with transactions, retry/skip and chunk based processing.",
+            "groupId": "org.springframework.boot",
+            "id": "batch",
+            "links": [
+              {
+                "description": "Creating a Batch Service",
+                "href": "https://spring.io/guides/gs/batch-processing/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/how-to/batch.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Batch",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-batch-jdbc",
+            "compatibilityRange": "4.0.0",
+            "description": "JDBC support for Spring Batch applications.",
+            "groupId": "org.springframework.boot",
+            "id": "batch-jdbc",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/how-to/batch.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Batch JDBC",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-batch-data-mongodb",
+            "compatibilityRange": "4.1.0-M3",
+            "description": "MongoDB support for Spring Batch applications.",
+            "groupId": "org.springframework.boot",
+            "id": "batch-data-mongodb",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/how-to/batch.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Batch MongoDB",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-hazelcast",
+            "compatibilityRange": "4.0.0",
+            "description": "Hazelcast is a distributed cache with in-memory compute and stream processing that accelerates applications with data caching, data integration, and distributed computing.",
+            "groupId": "org.springframework.boot",
+            "id": "hazelcast",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/hazelcast.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Hazelcast",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-validation",
+            "description": "Bean Validation with Hibernate validator.",
+            "groupId": "org.springframework.boot",
+            "id": "validation",
+            "links": [
+              {
+                "href": "https://spring.io/guides/gs/validating-form-input/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/validation.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Validation",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-mail",
+            "description": "Send email using Java Mail and Spring Framework's JavaMailSender.",
+            "groupId": "org.springframework.boot",
+            "id": "mail",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/email.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Java Mail Sender",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-quartz",
+            "description": "Schedule jobs using Quartz.",
+            "groupId": "org.springframework.boot",
+            "id": "quartz",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/quartz.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Quartz Scheduler",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-jobrunr",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Easily schedule and process background jobs using a distributed job scheduler with a built-in dashboard.",
+            "groupId": "org.springframework.boot",
+            "id": "jobrunr",
+            "links": [
+              {
+                "href": "https://www.jobrunr.io/en/documentation/getting-started/spring/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://www.jobrunr.io/en/documentation/configuration/spring/",
+                "rel": "reference"
+              }
+            ],
+            "mappings": [
+              {
+                "artifactId": "jobrunr-spring-boot-4-starter",
+                "compatibilityRange": "[4.0.0,4.2.0-M1)",
+                "groupId": "org.jobrunr",
+                "version": "9.1.0"
+              }
+            ],
+            "name": "JobRunr",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-starter-cache",
+            "description": "Provides cache-related operations, such as the ability to update the content of the cache, but does not provide the actual data store.",
+            "groupId": "org.springframework.boot",
+            "id": "cache",
+            "links": [
+              {
+                "description": "Caching Data with Spring",
+                "href": "https://spring.io/guides/gs/caching/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/io/caching.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Cache Abstraction",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-shell-starter",
+            "bom": "spring-shell",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Build command line applications with spring.",
+            "groupId": "org.springframework.shell",
+            "id": "spring-shell",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-shell/reference/index.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Shell",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-grpc-server",
+            "compatibilityRange": "4.0.0",
+            "description": "Server support for gRPC, a high performance, open source universal RPC framework.",
+            "groupId": "org.springframework.boot",
+            "id": "spring-grpc-server",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-grpc/reference/server.html",
+                "rel": "reference"
+              },
+              {
+                "description": "Various sample apps using Spring gRPC",
+                "href": "https://github.com/spring-projects/spring-grpc/tree/main/samples",
+                "rel": "sample"
+              }
+            ],
+            "mappings": [
+              {
+                "artifactId": "spring-grpc-server-spring-boot-starter",
+                "bom": "spring-grpc",
+                "compatibilityRange": "[4.0.0,4.1.0-M1)",
+                "groupId": "org.springframework.grpc"
+              }
+            ],
+            "name": "Spring gRPC Server",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-grpc-client",
+            "compatibilityRange": "4.0.0",
+            "description": "Client support for gRPC, a high performance, open source universal RPC framework.",
+            "groupId": "org.springframework.boot",
+            "id": "spring-grpc-client",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-grpc/reference/client.html",
+                "rel": "reference"
+              },
+              {
+                "description": "Various sample apps using Spring gRPC",
+                "href": "https://github.com/spring-projects/spring-grpc/tree/main/samples",
+                "rel": "sample"
+              }
+            ],
+            "mappings": [
+              {
+                "artifactId": "spring-grpc-client-spring-boot-starter",
+                "bom": "spring-grpc",
+                "compatibilityRange": "[4.0.0,4.1.0-M1)",
+                "groupId": "org.springframework.grpc"
+              }
+            ],
+            "name": "Spring gRPC Client",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "stream-source",
+            "description": "Building blocks for virtual-thread friendly data streaming.",
+            "groupId": "io.spring.streamsource",
+            "id": "stream-source",
+            "links": [
+              {
+                "href": "https://github.com/spring-projects-experimental/stream-source#overview",
+                "rel": "reference"
+              }
+            ],
+            "name": "Stream Source [Experimental]",
+            "scope": "compile",
+            "starter": false,
+            "version": "0.8.0"
+          }
+        ],
+        "name": "I/O"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-boot-starter-actuator",
+            "description": "Supports built in (or custom) endpoints that let you monitor and manage your application - such as application health, metrics, sessions, etc.",
+            "groupId": "org.springframework.boot",
+            "id": "actuator",
+            "links": [
+              {
+                "description": "Building a RESTful Web Service with Spring Boot Actuator",
+                "href": "https://spring.io/guides/gs/actuator-service/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/index.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Spring Boot Actuator",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot",
+            "description": "Creates a Software Bill of Materials in CycloneDX format.",
+            "groupId": "org.springframework.boot",
+            "id": "sbom-cyclone-dx",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/endpoints.html#actuator.endpoints.sbom",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "CycloneDX SBOM support",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-admin-starter-client",
+            "bom": "codecentric-spring-boot-admin",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Required for your application to register with a Codecentric's Spring Boot Admin Server instance.",
+            "groupId": "de.codecentric",
+            "id": "codecentric-spring-boot-admin-client",
+            "links": [
+              {
+                "href": "https://codecentric.github.io/spring-boot-admin/current/#getting-started",
+                "rel": "reference"
+              }
+            ],
+            "name": "codecentric's Spring Boot Admin (Client)",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-admin-starter-server",
+            "bom": "codecentric-spring-boot-admin",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "A community project to manage and monitor your Spring Boot applications. Provides a UI on top of the Spring Boot Actuator endpoints.",
+            "groupId": "de.codecentric",
+            "id": "codecentric-spring-boot-admin-server",
+            "links": [
+              {
+                "href": "https://codecentric.github.io/spring-boot-admin/current/#getting-started",
+                "rel": "reference"
+              }
+            ],
+            "name": "codecentric's Spring Boot Admin (Server)",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "sentry-spring-boot-4-starter",
+            "bom": "sentry",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Application performance monitoring and error tracking that help software teams see clearer, solve quicker, and learn continuously.",
+            "groupId": "io.sentry",
+            "id": "sentry",
+            "links": [
+              {
+                "description": "Getting Started with Sentry",
+                "href": "https://docs.sentry.io/platforms/java/guides/spring-boot/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.sentry.io/platforms/java/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Sentry",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-cloudfoundry",
+            "compatibilityRange": "4.0.0",
+            "description": "Cloud Foundry provides a highly efficient, open source platform for cloud-native application development.",
+            "groupId": "org.springframework.boot",
+            "id": "cloudfoundry",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/cloud-foundry.html",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Cloud Foundry",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Ops"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "micrometer-registry-datadog",
+            "description": "Publish Micrometer metrics to Datadog, a dimensional time-series SaaS with built-in dashboarding and alerting.",
+            "groupId": "io.micrometer",
+            "id": "datadog",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/metrics.html#actuator.metrics.export.datadog",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Datadog",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "micrometer-registry-dynatrace",
+            "description": "Publish Micrometer metrics to Dynatrace, a platform featuring observability, AIOps, application security and analytics.",
+            "groupId": "io.micrometer",
+            "id": "dynatrace",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/metrics.html#actuator.metrics.export.dynatrace",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Dynatrace",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "micrometer-registry-influx",
+            "description": "Publish Micrometer metrics to InfluxDB, a dimensional time-series server that support real-time stream processing of data.",
+            "groupId": "io.micrometer",
+            "id": "influx",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/metrics.html#actuator.metrics.export.influx",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Influx",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "micrometer-registry-graphite",
+            "description": "Publish Micrometer metrics to Graphite, a hierarchical metrics system backed by a fixed-size database.",
+            "groupId": "io.micrometer",
+            "id": "graphite",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/metrics.html#actuator.metrics.export.graphite",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Graphite",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "micrometer-registry-new-relic",
+            "description": "Publish Micrometer metrics to New Relic, a SaaS offering with a full UI and a query language called NRQL.",
+            "groupId": "io.micrometer",
+            "id": "new-relic",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/metrics.html#actuator.metrics.export.newrelic",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "New Relic",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "micrometer-registry-otlp",
+            "description": "Publish Micrometer metrics to an OpenTelemetry Protocol (OTLP) capable backend.",
+            "groupId": "io.micrometer",
+            "id": "otlp-metrics",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/metrics.html#actuator.metrics.export.otlp",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "OTLP for metrics",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "micrometer-registry-prometheus",
+            "description": "Expose Micrometer metrics in Prometheus format, an in-memory dimensional time series database with a simple built-in UI, a custom query language, and math operations.",
+            "groupId": "io.micrometer",
+            "id": "prometheus",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/metrics.html#actuator.metrics.export.prometheus",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Prometheus",
+            "scope": "runtime",
+            "starter": false
+          },
+          {
+            "artifactId": "datasource-micrometer-spring-boot",
+            "bom": "datasource-micrometer",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Add Micrometer observability instrumentation for JDBC operations.",
+            "groupId": "net.ttddyy.observation",
+            "id": "datasource-micrometer",
+            "name": "Datasource Micrometer",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "micrometer-tracing-bridge-brave",
+            "description": "Enable span and trace IDs in logs.",
+            "groupId": "io.micrometer",
+            "id": "distributed-tracing",
+            "name": "Distributed Tracing",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-boot-starter-opentelemetry",
+            "compatibilityRange": "4.0.0",
+            "description": "Publish metrics and traces in OpenTelemetry's OTLP format.",
+            "groupId": "org.springframework.boot",
+            "id": "opentelemetry",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/actuator/observability.html#actuator.observability.opentelemetry",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "OpenTelemetry",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-boot-starter-zipkin",
+            "description": "Enable and expose span and trace IDs to Zipkin.",
+            "groupId": "org.springframework.boot",
+            "id": "zipkin",
+            "name": "Zipkin",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Observability"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-restdocs-mockmvc",
+            "description": "Document RESTful services by combining hand-written with Asciidoctor and auto-generated snippets produced with Spring MVC Test.",
+            "groupId": "org.springframework.restdocs",
+            "id": "restdocs",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-restdocs/docs/current/reference/htmlsingle/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring REST Docs",
+            "scope": "test",
+            "starter": false
+          },
+          {
+            "artifactId": "testcontainers-junit-jupiter",
+            "description": "Provide lightweight, throwaway instances of common databases, Selenium web browsers, or anything else that can run in a Docker container.",
+            "groupId": "org.testcontainers",
+            "id": "testcontainers",
+            "links": [
+              {
+                "href": "https://java.testcontainers.org/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Testcontainers",
+            "scope": "test",
+            "starter": false
+          },
+          {
+            "artifactId": "stubborn-contract-starter-verifier",
+            "bom": "stubborn-contract",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Moves TDD to the level of software architecture by enabling Consumer Driven Contract (CDC) development.",
+            "groupId": "sh.stubborn",
+            "id": "stubborn-contract-verifier",
+            "links": [
+              {
+                "href": "https://docs.stubborn.sh/contract/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Stubborn Contract Verifier",
+            "scope": "test",
+            "starter": true
+          },
+          {
+            "artifactId": "stubborn-contract-starter-stub-runner",
+            "bom": "stubborn-contract",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Stub Runner for HTTP/Messaging based communication. Allows creating WireMock stubs from RestDocs tests.",
+            "groupId": "sh.stubborn",
+            "id": "stubborn-contract-stub-runner",
+            "links": [
+              {
+                "href": "https://docs.stubborn.sh/contract/reference/stub-runner.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Stubborn Contract Stub Runner",
+            "scope": "test",
+            "starter": false
+          },
+          {
+            "artifactId": "unboundid-ldapsdk",
+            "description": "Provides a platform neutral way for running a LDAP server in unit tests.",
+            "groupId": "com.unboundid",
+            "id": "unboundid-ldap",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-boot/{bootVersion}/reference/data/nosql.html#data.nosql.ldap.embedded",
+                "rel": "reference",
+                "templated": true
+              }
+            ],
+            "name": "Embedded LDAP Server",
+            "scope": "test",
+            "starter": false
+          }
+        ],
+        "name": "Testing"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-starter",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Non-specific Spring Cloud features, unrelated to external libraries or integrations (e.g. Bootstrap context and @RefreshScope).",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-starter",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/application-context-services.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Cloud Bootstrap",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-function-context",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Promotes the implementation of business logic via functions and supports a uniform programming model across serverless providers, as well as the ability to run standalone (locally or in a PaaS).",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-function",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-function/reference/",
+                "rel": "reference"
+              },
+              {
+                "description": "Various sample apps using Spring Cloud Function",
+                "href": "https://github.com/spring-cloud/spring-cloud-function/tree/main/spring-cloud-function-samples",
+                "rel": "sample"
+              }
+            ],
+            "name": "Function",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-cloud-starter-task",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Allows a user to develop and run short lived microservices using Spring Cloud. Run them locally, in the cloud, and on Spring Cloud Data Flow.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-task",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-task/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Task",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Spring Cloud"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-starter-config",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Client that connects to a Spring Cloud Config Server to fetch the application's configuration.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-config-client",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-config/reference/client.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Config Client",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-config-server",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Central management for configuration via Git, SVN, or HashiCorp Vault.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-config-server",
+            "links": [
+              {
+                "description": "Centralized Configuration",
+                "href": "https://spring.io/guides/gs/centralized-configuration/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-cloud-config/reference/server.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Config Server",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-vault-config",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Provides client-side support for externalized configuration in a distributed system. Using HashiCorp's Vault you have a central place to manage external secret properties for applications across all environments.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-starter-vault-config",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-vault/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Vault Configuration",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-zookeeper-config",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Enable and configure common patterns inside your application and build large distributed systems with Apache Zookeeper based components. The provided patterns include Service Discovery and Configuration.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-starter-zookeeper-config",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-zookeeper/reference/config.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Apache Zookeeper Configuration",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-consul-config",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Enable and configure the common patterns inside your application and build large distributed systems with Hashicorp’s Consul. The patterns provided include Service Discovery, Distributed Configuration and Control Bus.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-starter-consul-config",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-consul/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Consul Configuration",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Spring Cloud Config"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-starter-netflix-eureka-client",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "A REST based service for locating services for the purpose of load balancing and failover of middle-tier servers.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-eureka",
+            "links": [
+              {
+                "description": "Service Registration and Discovery with Eureka and Spring Cloud",
+                "href": "https://spring.io/guides/gs/service-registration-and-discovery/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-cloud-netflix/reference/spring-cloud-netflix.html#_service_discovery_eureka_clients",
+                "rel": "reference"
+              }
+            ],
+            "name": "Eureka Discovery Client",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-netflix-eureka-server",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "spring-cloud-netflix Eureka Server.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-eureka-server",
+            "links": [
+              {
+                "description": "Service Registration and Discovery with Eureka and Spring Cloud",
+                "href": "https://spring.io/guides/gs/service-registration-and-discovery/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-cloud-netflix/reference/spring-cloud-netflix.html#spring-cloud-eureka-server",
+                "rel": "reference"
+              }
+            ],
+            "name": "Eureka Server",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-zookeeper-discovery",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Service discovery with Apache Zookeeper.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-starter-zookeeper-discovery",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-zookeeper/reference/discovery.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Apache Zookeeper Discovery",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-consul-discovery",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Service discovery with Hashicorp Consul.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-starter-consul-discovery",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-consul/reference/discovery.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Consul Discovery",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Spring Cloud Discovery"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-starter-gateway-server-webmvc",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Provides a simple, yet effective way to route to APIs in Servlet-based applications. Provides cross-cutting concerns to those APIs such as security, monitoring/metrics, and resiliency.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-gateway",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webmvc.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Gateway",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-gateway-server-webflux",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Provides a simple, yet effective way to route to APIs in reactive applications. Provides cross-cutting concerns to those APIs such as security, monitoring/metrics, and resiliency.",
+            "facets": [
+              "reactive"
+            ],
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-gateway-reactive",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux.html",
+                "rel": "reference"
+              },
+              {
+                "description": "Using Spring Cloud Gateway",
+                "href": "https://github.com/spring-cloud-samples/spring-cloud-gateway-sample",
+                "rel": "guide"
+              }
+            ],
+            "name": "Reactive Gateway",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-openfeign",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Declarative REST Client. OpenFeign creates a dynamic implementation of an interface decorated with JAX-RS or Spring MVC annotations.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-feign",
+            "links": [
+              {
+                "description": "Declarative REST calls with Spring Cloud OpenFeign sample",
+                "href": "https://github.com/spring-cloud-samples/feign-eureka",
+                "rel": "sample"
+              },
+              {
+                "href": "https://docs.spring.io/spring-cloud-openfeign/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "OpenFeign",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-starter-loadbalancer",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Client-side load-balancing with Spring Cloud LoadBalancer.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-loadbalancer",
+            "links": [
+              {
+                "description": "Client-side load-balancing with Spring Cloud LoadBalancer",
+                "href": "https://spring.io/guides/gs/spring-cloud-loadbalancer/",
+                "rel": "guide"
+              },
+              {
+                "href": "https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Cloud LoadBalancer",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Spring Cloud Routing"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-starter-circuitbreaker-resilience4j",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring Cloud Circuit breaker with Resilience4j as the underlying implementation.",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-resilience4j",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-circuitbreaker/reference/spring-cloud-circuitbreaker-resilience4j.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Resilience4J",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Spring Cloud Circuit Breaker"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-bus",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Links nodes of a distributed system with a lightweight message broker which can used to broadcast state changes or other management instructions (requires a binder, e.g. Apache Kafka or RabbitMQ).",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-bus",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-bus/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Cloud Bus",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-stream",
+            "bom": "spring-cloud",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Framework for building highly scalable event-driven microservices connected with shared messaging systems (requires a binder, e.g. Apache Kafka, Apache Pulsar, RabbitMQ, or Solace PubSub+).",
+            "groupId": "org.springframework.cloud",
+            "id": "cloud-stream",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-cloud-stream/reference/",
+                "rel": "reference"
+              }
+            ],
+            "name": "Cloud Stream",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Spring Cloud Messaging"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-services-starter-config-client",
+            "bom": "spring-cloud-services",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Config client on VMware Tanzu Application Service.",
+            "groupId": "io.pivotal.spring.cloud",
+            "id": "scs-config-client",
+            "links": [
+              {
+                "href": "https://docs.vmware.com/en/Spring-Cloud-Services-for-VMware-Tanzu/index.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Config Client (TAS)",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-services-starter-service-registry",
+            "bom": "spring-cloud-services",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Eureka service discovery client on VMware Tanzu Application Service.",
+            "groupId": "io.pivotal.spring.cloud",
+            "id": "scs-service-registry",
+            "links": [
+              {
+                "href": "https://docs.vmware.com/en/Spring-Cloud-Services-for-VMware-Tanzu/index.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Service Registry (TAS)",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "VMware Tanzu Application Service"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "governance-starter",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "The Enterprise Spring Boot Governance Starter library enforces cipher and TLS security based on the industry standard, and empowers Spring developers to auto-generate compliance and governance reporting information for their applications.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.spring.governance",
+            "id": "tanzu-governance-starter",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring/commercial/spring-tanzu/index-sbgs.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Governance Starter [Enterprise]",
+            "scope": "compile",
+            "starter": true,
+            "version": "2.0.1"
+          },
+          {
+            "artifactId": "access-control",
+            "bom": "tanzu-scg-extensions",
+            "compatibilityRange": "[4.1.0,4.2.0-M1)",
+            "description": "Spring Cloud Gateway filters for access control based on API keys or JWT Tokens.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.springcloudgateway.extensions",
+            "id": "tanzu-scg-access-control",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring-cloud-gateway-extensions/1-1-0/scg-extensions/access-control.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Cloud Gateway Access Control [Enterprise]",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "custom",
+            "bom": "tanzu-scg-extensions",
+            "compatibilityRange": "[4.1.0,4.2.0-M1)",
+            "description": "Spring Cloud Gateway utilities to help develop custom filters and predicates.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.springcloudgateway.extensions",
+            "id": "tanzu-scg-custom",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring-cloud-gateway-extensions/1-1-0/scg-extensions/custom.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Cloud Gateway Custom [Enterprise]",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "graphql",
+            "bom": "tanzu-scg-extensions",
+            "compatibilityRange": "[4.1.0,4.2.0-M1)",
+            "description": "Spring Cloud Gateway filters to restrict GraphQL operations.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.springcloudgateway.extensions",
+            "id": "tanzu-scg-graphql",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring-cloud-gateway-extensions/1-1-0/scg-extensions/graphql.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Cloud Gateway GraphQL [Enterprise]",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "sso",
+            "bom": "tanzu-scg-extensions",
+            "compatibilityRange": "[4.1.0,4.2.0-M1)",
+            "description": "Spring Cloud Gateway filters to add single sign-on (SSO) and restrict traffic based on roles or scopes.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.springcloudgateway.extensions",
+            "id": "tanzu-scg-sso",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring-cloud-gateway-extensions/1-1-0/scg-extensions/sso.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Cloud Gateway Single Sign On [Enterprise]",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "traffic-control",
+            "bom": "tanzu-scg-extensions",
+            "compatibilityRange": "[4.1.0,4.2.0-M1)",
+            "description": "Spring Cloud Gateway filters to restrict traffic based on request parameters and add circuit breakers.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.springcloudgateway.extensions",
+            "id": "tanzu-scg-traffic-control",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring-cloud-gateway-extensions/1-1-0/scg-extensions/traffic-control.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Cloud Gateway Traffic Control [Enterprise]",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "transformation",
+            "bom": "tanzu-scg-extensions",
+            "compatibilityRange": "[4.1.0,4.2.0-M1)",
+            "description": "Spring Cloud Gateway filters to transform the response before returning downstream.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.springcloudgateway.extensions",
+            "id": "tanzu-scg-transformation",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring-cloud-gateway-extensions/1-1-0/scg-extensions/transformation.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Spring Cloud Gateway Transformation [Enterprise]",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "VMware Tanzu Spring Enterprise Extensions"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "tanzu-spring-starter",
+            "bom": "tanzu-spring-sdk",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "The Tanzu Spring SDK is a Spring Boot BOM with optional libraries for exposing observability and using OpenFeature based feature flags in Tanzu Platform.",
+            "facets": [
+              "tanzu-spring-enterprise"
+            ],
+            "groupId": "com.vmware.tanzu.spring",
+            "id": "tanzu-spring-sdk",
+            "links": [
+              {
+                "href": "https://techdocs.broadcom.com/us/en/vmware-tanzu/spring/tanzu-spring/commercial/spring-tanzu/tanzu-spring-sdk-getting-started.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Tanzu Spring SDK [Enterprise]",
+            "scope": "compile",
+            "starter": false
+          }
+        ],
+        "name": "VMware Tanzu Spring SDK"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-azure-starter",
+            "bom": "spring-cloud-azure",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Auto-configuration for Azure Services (Service Bus, Storage, Active Directory, Key Vault, and more).",
+            "groupId": "com.azure.spring",
+            "id": "azure-support",
+            "links": [
+              {
+                "description": "Deploying a Spring Boot app to Azure",
+                "href": "https://spring.io/guides/gs/spring-boot-for-azure/",
+                "rel": "guide"
+              },
+              {
+                "description": "Spring Cloud Azure developer guide",
+                "href": "https://aka.ms/spring/msdocs/developer-guide",
+                "rel": "reference"
+              },
+              {
+                "description": "Azure Samples",
+                "href": "https://aka.ms/spring/samples",
+                "rel": "sample"
+              }
+            ],
+            "name": "Azure Support",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-azure-starter-active-directory",
+            "bom": "spring-cloud-azure",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Spring Security integration with Azure Active Directory for authentication.",
+            "groupId": "com.azure.spring",
+            "id": "azure-active-directory",
+            "links": [
+              {
+                "description": "Securing a Java Web App with the Spring Boot Starter for Azure Active Directory",
+                "href": "https://aka.ms/spring/msdocs/aad",
+                "rel": "guide"
+              },
+              {
+                "href": "https://microsoft.github.io/spring-cloud-azure/current/reference/html/index.html#spring-security-with-azure-active-directory",
+                "rel": "reference"
+              },
+              {
+                "description": "Azure Active Directory Sample",
+                "href": "https://aka.ms/spring/samples/latest/aad",
+                "rel": "sample"
+              }
+            ],
+            "name": "Azure Active Directory",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-azure-starter-data-cosmos",
+            "bom": "spring-cloud-azure",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "Fully managed NoSQL database service for modern app development, including Spring Data support.",
+            "groupId": "com.azure.spring",
+            "id": "azure-cosmos-db",
+            "links": [
+              {
+                "description": "How to use Spring Boot Starter with Azure Cosmos DB SQL API",
+                "href": "https://aka.ms/spring/msdocs/cosmos",
+                "rel": "guide"
+              },
+              {
+                "href": "https://microsoft.github.io/spring-cloud-azure/current/reference/html/index.html#spring-data-support",
+                "rel": "reference"
+              },
+              {
+                "description": "Azure Cosmos DB Sample",
+                "href": "https://aka.ms/spring/samples/latest/cosmos",
+                "rel": "sample"
+              }
+            ],
+            "name": "Azure Cosmos DB",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-azure-starter-keyvault",
+            "bom": "spring-cloud-azure",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "All key vault features are supported, e.g. manage application secrets and certificates.",
+            "groupId": "com.azure.spring",
+            "id": "azure-keyvault",
+            "links": [
+              {
+                "description": "Read Secrets from Azure Key Vault in a Spring Boot Application",
+                "href": "https://aka.ms/spring/msdocs/keyvault",
+                "rel": "guide"
+              },
+              {
+                "description": "Securing Spring Boot Applications with Azure Key Vault Certificates",
+                "href": "https://aka.ms/spring/msdocs/keyvault/certificates",
+                "rel": "guide"
+              },
+              {
+                "href": "https://microsoft.github.io/spring-cloud-azure/current/reference/html/index.html#secret-management",
+                "rel": "reference"
+              },
+              {
+                "description": "Azure Key Vault Sample",
+                "href": "https://aka.ms/spring/samples/latest/keyvault",
+                "rel": "sample"
+              }
+            ],
+            "name": "Azure Key Vault",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-azure-starter-storage",
+            "bom": "spring-cloud-azure",
+            "compatibilityRange": "[4.0.0,4.2.0-M1)",
+            "description": "All Storage features are supported, e.g. blob, fileshare and queue.",
+            "groupId": "com.azure.spring",
+            "id": "azure-storage",
+            "links": [
+              {
+                "description": "How to use the Spring Boot starter for Azure Storage",
+                "href": "https://aka.ms/spring/msdocs/storage",
+                "rel": "guide"
+              },
+              {
+                "href": "https://microsoft.github.io/spring-cloud-azure/current/reference/html/index.html#resource-handling",
+                "rel": "reference"
+              },
+              {
+                "description": "Azure Storage Sample",
+                "href": "https://aka.ms/spring/samples/latest/storage",
+                "rel": "sample"
+              }
+            ],
+            "name": "Azure Storage",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Microsoft Azure"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-cloud-gcp-starter",
+            "bom": "spring-cloud-gcp",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Contains auto-configuration support for every Google Cloud integration. Most of the auto-configuration code is only enabled if other dependencies are added to the classpath.",
+            "groupId": "com.google.cloud",
+            "id": "cloud-gcp",
+            "links": [
+              {
+                "href": "https://googlecloudplatform.github.io/spring-cloud-gcp/reference/html/index.html",
+                "rel": "reference"
+              },
+              {
+                "description": "Google Cloud Samples",
+                "href": "https://github.com/GoogleCloudPlatform/spring-cloud-gcp/tree/main/spring-cloud-gcp-samples",
+                "rel": "guide"
+              }
+            ],
+            "name": "Google Cloud Support",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-gcp-starter-pubsub",
+            "bom": "spring-cloud-gcp",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Adds the Google Cloud Support entry and all the required dependencies so that the Google Cloud Pub/Sub integration work out of the box.",
+            "groupId": "com.google.cloud",
+            "id": "cloud-gcp-pubsub",
+            "links": [
+              {
+                "href": "https://googlecloudplatform.github.io/spring-cloud-gcp/reference/html/index.html#cloud-pubsub",
+                "rel": "reference"
+              },
+              {
+                "description": "Google Cloud Pub/Sub Sample",
+                "href": "https://github.com/GoogleCloudPlatform/spring-cloud-gcp/tree/main/spring-cloud-gcp-samples/spring-cloud-gcp-pubsub-sample",
+                "rel": "guide"
+              }
+            ],
+            "name": "Google Cloud Messaging",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-cloud-gcp-starter-storage",
+            "bom": "spring-cloud-gcp",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Adds the Google Cloud Support entry and all the required dependencies so that the Google Cloud Storage integration work out of the box.",
+            "groupId": "com.google.cloud",
+            "id": "cloud-gcp-storage",
+            "links": [
+              {
+                "href": "https://googlecloudplatform.github.io/spring-cloud-gcp/reference/html/index.html#cloud-storage",
+                "rel": "reference"
+              },
+              {
+                "href": "https://github.com/GoogleCloudPlatform/spring-cloud-gcp/tree/main/spring-cloud-gcp-samples/spring-cloud-gcp-storage-resource-sample",
+                "rel": "guide"
+              }
+            ],
+            "name": "Google Cloud Storage",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "Google Cloud"
+      },
+      {
+        "content": [
+          {
+            "artifactId": "spring-ai-starter-model-anthropic",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Anthropic Claude AI models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-anthropic",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat/anthropic-chat.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Anthropic Claude",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-azure",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Azure AI Search. It is an AI-powered information retrieval platform and part of Microsoft’s larger AI platform. Among other features, it allows users to query information using vector-based storage and retrieval.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-azure",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/azure.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Azure AI Search",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-bedrock",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Amazon Bedrock Cohere and Titan Embedding Models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-bedrock",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/bedrock-chat.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Amazon Bedrock",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-bedrock-converse",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Amazon Bedrock Converse. It provides a unified interface for conversational AI models with enhanced capabilities including function/tool calling, multimodal inputs, and streaming responses.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-bedrock-converse",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat/bedrock-converse.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Amazon Bedrock Converse",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-bedrock-knowledgebase",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Amazon Bedrock Knowledge Base. It provides fully managed Retrieval-Augmented Generation (RAG) capabilities with enterprise-grade security and privacy.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-bedrock-knowledgebase",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/bedrock-knowledge-base.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Amazon Bedrock Knowledge Base",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-deepseek",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for DeepSeek AI models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-deepseek",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat/deepseek-chat.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "DeepSeek",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-elevenlabs",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for ElevenLabs text-to-speech models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-elevenlabs",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/audio/speech/elevenlabs-speech.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "ElevenLabs",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-google-genai",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Google GenAI (Gemini) models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-google-genai",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat/google-genai-chat.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Google GenAI",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-google-genai-embedding",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Google GenAI embedding models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-google-genai-embedding",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/embeddings/google-genai-embeddings-text.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Google GenAI Embeddings",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-google-genai-image",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Google GenAI (Gemini) image generation models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-google-genai-image",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/image/google-genai-image.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Google GenAI Image",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-google-genai-tts",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+            "description": "Spring AI support for Google GenAI (Gemini) text-to-speech models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-google-genai-tts",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/audio/speech/google-genai-speech.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Google GenAI Text-to-Speech",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-google-genai-transcription",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+            "description": "Spring AI support for Google GenAI (Gemini) audio transcription models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-google-genai-transcription",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/audio/transcriptions/google-genai-transcriptions.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Google GenAI Transcription",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-cassandra",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Apache Cassandra.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-cassandra",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/apache-cassandra.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Apache Cassandra Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-chroma",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Chroma. It is an open-source embedding database and gives you the tools to store document embeddings, content, and metadata. It also allows to search through those embeddings, including metadata filtering.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-chroma",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/chroma.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Chroma Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-couchbase",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Couchbase.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-couchbase",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/couchbase.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Couchbase Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-elasticsearch",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Elasticsearch.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-elasticsearch",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/elasticsearch.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Elasticsearch Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-gemfire",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for GemFire.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-gemfire",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/gemfire.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "GemFire Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-mcp-server",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Model Context Protocol (MCP) servers.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-mcp-server",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/mcp/mcp-server-boot-starter-docs.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Model Context Protocol Server",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-mcp-client",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Model Context Protocol (MCP) clients.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-mcp-client",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/mcp/mcp-client-boot-starter-docs.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Model Context Protocol Client",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-tool-search-advisor",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI Starter for the Tool Search Advisor, enabling dynamic tool discovery via a search index.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-tool-search-advisor",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/tools/tool-search-tool.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Tool Search Advisor",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "mcp-server-security",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Provides security for Spring AI's MCP server and client, and for the OAuth2 Authorization Server.",
+            "groupId": "org.springaicommunity",
+            "id": "mcp-security",
+            "links": [
+              {
+                "href": "https://github.com/spring-ai-community/mcp-security?tab=readme-ov-file#mcp-security",
+                "rel": "reference"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.0.0,4.3.0-M1)",
+                "version": "0.1.15"
+              }
+            ],
+            "name": "Model Context Protocol Security [Experimental]",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-ai-agent",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+            "description": "Agentic abstraction for Spring AI.",
+            "groupId": "org.springframework.experimental.ai",
+            "id": "spring-ai-agent",
+            "links": [
+              {
+                "href": "https://github.com/spring-projects-experimental/spring-ai-agent#spring-ai-agent",
+                "rel": "reference"
+              }
+            ],
+            "mappings": [
+              {
+                "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+                "version": "0.8.0"
+              }
+            ],
+            "name": "Spring AI Agent [Experimental]",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-milvus",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Milvus. It is an open-source vector database that has garnered significant attention in the fields of data science and machine learning. One of its standout features lies in its robust support for vector indexing and querying.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-milvus",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/milvus.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Milvus Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-mistral-ai",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Mistral AI, the open and portable generative AI for devs and businesses.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-mistral",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat/mistralai-chat.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Mistral AI",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-mongodb-atlas",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for MongoDB Atlas. Is is a fully managed cloud database service that provides an easy way to deploy, operate, and scale a MongoDB database in the cloud.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-mongodb-atlas",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/mongodb.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "MongoDB Atlas Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-neo4j",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Neo4j's Vector Search. It allows users to query vector embeddings from large datasets.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-neo4j",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/neo4j.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Neo4j Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-opensearch",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for OpenSearch.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-opensearch",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/opensearch.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "OpenSearch Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-aws-opensearch",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for AWS OpenSearch Service.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-aws-opensearch",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/opensearch.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "AWS OpenSearch Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-ollama",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Ollama. It allows you to run various Large Language Models (LLMs) locally and generate text from them.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-ollama",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Ollama",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-openai",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for ChatGPT, the AI language model and DALL-E, the Image generation model from OpenAI.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-openai",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat/openai-chat.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "OpenAI",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-chat-memory",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for in-memory chat memory repository.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-chat-memory-repository-in-memory",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat-memory.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "In-memory Chat Memory Repository",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-chat-memory-repository-jdbc",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for JDBC based chat memory.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-chat-memory-repository-jdbc",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat-memory.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "JDBC Chat Memory Repository",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-chat-memory-repository-cassandra",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Cassandra based chat memory.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-chat-memory-repository-cassandra",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat-memory.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Cassandra Chat Memory Repository",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-chat-memory-repository-mongodb",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for MongoDB based chat memory.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-chat-memory-repository-mongodb",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat-memory.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "MongoDB Chat Memory Repository",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-chat-memory-repository-neo4j",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Neo4j based chat memory.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-chat-memory-repository-neo4j",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat-memory.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Neo4j Chat Memory Repository",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-chat-memory-repository-redis",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Redis based chat memory.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-chat-memory-repository-redis",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/chat-memory.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Redis Chat Memory Repository",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-session-jdbc",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+            "description": "Spring AI support for JDBC based session memory.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-session-jdbc",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/session/jdbc.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "JDBC AI Session Repository",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-oracle",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Oracle. Enables storing, indexing and searching vector embeddings in Oracle Database 23ai.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-oracle",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/oracle.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Oracle Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-pgvector",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for PGvector. It is an open-source extension for PostgreSQL that enables storing and searching over machine learning-generated embeddings.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-pgvector",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "PGvector Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-pinecone",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Pinecone. It is a popular cloud-based vector database and allows you to store and search vectors efficiently.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-pinecone",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/pinecone.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Pinecone Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-postgresml-embedding",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for the PostgresML text embeddings models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-postgresml",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/embeddings/postgresml-embeddings.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "PostgresML",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-redis",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Redis Search and Query. It extends the core features of Redis OSS and allows you to use Redis as a vector database.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-redis",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/redis.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Redis Search and Query Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-s3",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for AWS S3. Store and retrieve vector embeddings using Amazon S3 object storage with efficient search capabilities.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-s3",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/s3-vector-store.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "S3 Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-mariadb",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for MariaDB. MariaDB Vector Store support is part of MariaDB 11.7. It provides efficient vector similarity search capabilities using vector indexes, supporting both cosine similarity and Euclidean distance metrics.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-mariadb",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/mariadb.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "MariaDB Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-stability-ai",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Stability AI's text to image generation model.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-stabilityai",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/image/stabilityai-image.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Stability AI",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-systemone",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.2.0-M1,4.3.0-M1)",
+            "description": "Spring AI support for System One decision models (classification with probabilities).",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-systemone",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/decision/systemone-decision.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "System One",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-transformers",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for pre-trained transformer models, serialized into the Open Neural Network Exchange (ONNX) format.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-transformers",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/embeddings/onnx.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Transformers (ONNX) Embeddings",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-model-vertex-ai-embedding",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI support for Google Vertex text and multimodal embedding models.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vertexai-embeddings",
+            "links": [
+              {
+                "description": "Text embedding reference",
+                "href": "https://docs.spring.io/spring-ai/reference/api/embeddings/vertexai-embeddings-text.html",
+                "rel": "reference"
+              },
+              {
+                "description": "Multimodal embedding reference",
+                "href": "https://docs.spring.io/spring-ai/reference/api/embeddings/vertexai-embeddings-multimodal.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Vertex AI Embeddings",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-qdrant",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Qdrant. It is an open-source, high-performance vector search engine/database.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-qdrant",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/qdrant.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Qdrant Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-typesense",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Typesense.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-typesense",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/typesense.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Typesense Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-starter-vector-store-weaviate",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI vector database support for Weaviate, an open-source vector database. It allows you to store data objects and vector embeddings from your favorite ML-models and scale seamlessly into billions of data objects.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-vectordb-weaviate",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/vectordbs/weaviate.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Weaviate Vector Database",
+            "scope": "compile",
+            "starter": true
+          },
+          {
+            "artifactId": "spring-ai-markdown-document-reader",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI Markdown document reader. It allows to load Markdown documents, converting them into a list of Spring AI Document objects.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-markdown-document-reader",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html#_markdown",
+                "rel": "reference"
+              }
+            ],
+            "name": "Markdown Document Reader",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-ai-tika-document-reader",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI Tika document reader. It uses Apache Tika to extract text from a variety of document formats, such as PDF, DOC/DOCX, PPT/PPTX, and HTML. The documents are converted into a list of Spring AI Document objects.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-tika-document-reader",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html#_tika_docx_pptx_html",
+                "rel": "reference"
+              }
+            ],
+            "name": "Tika Document Reader",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-ai-pdf-document-reader",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI PDF document reader. It uses Apache PdfBox to extract text from PDF documents and converting them into a list of Spring AI Document objects.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-pdf-document-reader",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html#_pdf_page",
+                "rel": "reference"
+              }
+            ],
+            "name": "PDF Document Reader",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "spring-ai-jsoup-document-reader",
+            "bom": "spring-ai",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "Spring AI HTML document reader using JSoup. It parses HTML documents and converts them into a list of Spring AI Document objects.",
+            "groupId": "org.springframework.ai",
+            "id": "spring-ai-jsoup-document-reader",
+            "links": [
+              {
+                "href": "https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html",
+                "rel": "reference"
+              }
+            ],
+            "name": "JSoup Document Reader",
+            "scope": "compile",
+            "starter": false
+          },
+          {
+            "artifactId": "timefold-solver-spring-boot-starter",
+            "bom": "timefold-solver",
+            "compatibilityRange": "[4.0.0,4.3.0-M1)",
+            "description": "AI solver to optimize operations and scheduling.",
+            "groupId": "ai.timefold.solver",
+            "id": "timefold-solver",
+            "links": [
+              {
+                "href": "https://timefold.ai/docs/timefold-solver/latest/quickstart/spring-boot/spring-boot-quickstart#springBootJavaQuickStart",
+                "rel": "reference"
+              },
+              {
+                "description": "Timetabling sample. Assign lessons to timeslots and rooms to produce a better schedule for teachers and students",
+                "href": "https://github.com/TimefoldAI/timefold-quickstarts/tree/stable/java/spring-boot-integration",
+                "rel": "sample"
+              }
+            ],
+            "name": "Timefold Solver",
+            "scope": "compile",
+            "starter": true
+          }
+        ],
+        "name": "AI"
+      }
+    ],
+    "description": "dependency identifiers (comma-separated)",
+    "id": "dependencies",
+    "title": "Project dependencies",
+    "type": "HIERARCHICAL_MULTI_SELECT"
+  },
+  "description": {
+    "id": "description",
+    "content": "",
+    "description": "project description",
+    "title": "Description",
+    "type": "TEXT"
+  },
+  "groupId": {
+    "id": "groupId",
+    "content": "com.example",
+    "description": "project coordinates",
+    "title": "Group",
+    "type": "TEXT"
+  },
+  "javaVersions": {
+    "id": "javaVersion",
+    "content": [
+      {
+        "default": false,
+        "id": "27",
+        "name": "27"
+      },
+      {
+        "default": false,
+        "id": "25",
+        "name": "25"
+      },
+      {
+        "default": false,
+        "id": "21",
+        "name": "21"
+      },
+      {
+        "default": true,
+        "id": "17",
+        "name": "17"
+      }
+    ],
+    "description": "language level",
+    "title": "Java Version",
+    "type": "SINGLE_SELECT"
+  },
+  "languages": {
+    "id": "language",
+    "content": [
+      {
+        "default": true,
+        "id": "java",
+        "name": "Java"
+      },
+      {
+        "default": false,
+        "id": "kotlin",
+        "name": "Kotlin"
+      },
+      {
+        "default": false,
+        "id": "groovy",
+        "name": "Groovy"
+      }
+    ],
+    "description": "programming language",
+    "title": "Language",
+    "type": "SINGLE_SELECT"
+  },
+  "name": {
+    "id": "name",
+    "content": "",
+    "description": "project name (infer application name)",
+    "title": "Name",
+    "type": "TEXT"
+  },
+  "packageName": {
+    "content": "com.example.demo",
+    "description": "root package",
+    "id": "packageName",
+    "title": "Package Name",
+    "type": "TEXT"
+  },
+  "packagings": {
+    "id": "packaging",
+    "content": [
+      {
+        "default": true,
+        "id": "jar",
+        "name": "Jar"
+      },
+      {
+        "default": false,
+        "id": "war",
+        "name": "War"
+      }
+    ],
+    "description": "project packaging",
+    "title": "Packaging",
+    "type": "SINGLE_SELECT"
+  },
+  "types": {
+    "content": [
+      {
+        "action": "/starter.zip",
+        "default": true,
+        "description": "Generate a Gradle based project archive using the Groovy DSL.",
+        "id": "gradle-project",
+        "name": "Gradle - Groovy",
+        "tags": {
+          "build": "gradle",
+          "dialect": "groovy",
+          "format": "project"
+        }
+      },
+      {
+        "action": "/starter.zip",
+        "default": false,
+        "description": "Generate a Gradle based project archive using the Kotlin DSL.",
+        "id": "gradle-project-kotlin",
+        "name": "Gradle - Kotlin",
+        "tags": {
+          "build": "gradle",
+          "dialect": "kotlin",
+          "format": "project"
+        }
+      },
+      {
+        "action": "/build.gradle",
+        "default": false,
+        "description": "Generate a Gradle build file.",
+        "id": "gradle-build",
+        "name": "Gradle Config",
+        "tags": {
+          "build": "gradle",
+          "format": "build"
+        }
+      },
+      {
+        "action": "/starter.zip",
+        "default": false,
+        "description": "Generate a Maven based project archive.",
+        "id": "maven-project",
+        "name": "Maven",
+        "tags": {
+          "build": "maven",
+          "format": "project"
+        }
+      },
+      {
+        "action": "/pom.xml",
+        "default": false,
+        "description": "Generate a Maven pom.xml.",
+        "id": "maven-build",
+        "name": "Maven POM",
+        "tags": {
+          "build": "maven",
+          "format": "build"
+        }
+      }
+    ],
+    "description": "project type",
+    "id": "type",
+    "title": "Type",
+    "type": "ACTION"
+  },
+  "version": {
+    "id": "version",
+    "content": "0.0.1-SNAPSHOT",
+    "description": "project version",
+    "title": "Version",
+    "type": "TEXT"
+  }
+}
