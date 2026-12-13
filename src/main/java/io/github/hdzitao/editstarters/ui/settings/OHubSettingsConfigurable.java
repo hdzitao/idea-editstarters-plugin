@@ -161,7 +161,13 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         hint.setBorder(JBUI.Borders.emptyTop(8));
 
         JPanel content = new JPanel(new BorderLayout(0, JBUI.scale(4)));
-        content.add(decorator.createPanel(), BorderLayout.CENTER);
+        JPanel decorated = decorator.createPanel();
+        JScrollPane scroll = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, entryTable);
+        if (scroll != null) {
+            scroll.setPreferredSize(JBUI.size(360, 180));
+            scroll.setMinimumSize(new java.awt.Dimension(0, 100));
+        }
+        content.add(decorated, BorderLayout.CENTER);
 
         JPanel footer = new JPanel(new BorderLayout(JBUI.scale(8), 0));
         footer.add(statusLabel, BorderLayout.WEST);
