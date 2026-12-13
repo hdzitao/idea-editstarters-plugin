@@ -27,24 +27,18 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs << '-Xlint:deprecation'
 }
 
-sourceSets {
-    metadataTool
-    metadataToolTest
-}
-
-sourceSets.metadataToolTest.compileClasspath += sourceSets.metadataTool.output
-sourceSets.metadataToolTest.runtimeClasspath += sourceSets.metadataTool.output
-
 configurations {
-    metadataToolTestImplementation.extendsFrom metadataToolImplementation
+    metadataToolRuntime
 }
 
 dependencies {
     testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
 
-    metadataToolImplementation 'com.google.code.gson:gson:2.10.1'
-    metadataToolImplementation 'org.yaml:snakeyaml:2.2'
-    metadataToolTestImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
+    // metadata tool 只在 CLI 运行时需要，SnakeYAML 不打包进插件
+    compileOnly 'org.yaml:snakeyaml:2.2'
+    testImplementation 'org.yaml:snakeyaml:2.2'
+    metadataToolRuntime 'com.google.code.gson:gson:2.10.1'
+    metadataToolRuntime 'org.yaml:snakeyaml:2.2'
 
     intellijPlatform {
         def ideLocalPath = project.providers.gradleProperty('ideLocalPath')
@@ -64,20 +58,9 @@ dependencies {
 tasks.register('runMetadataTool', JavaExec) {
     group = 'metadata'
     description = 'Run the metadata tool (update/backfill/verify).'
-    classpath = sourceSets.metadataTool.runtimeClasspath
+    classpath = sourceSets.main.output + configurations.metadataToolRuntime
     mainClass = 'io.github.hdzitao.editstarters.metadata.Main'
     workingDir = rootProject.projectDir
-}
-
-tasks.register('metadataToolTest', Test) {
-    group = 'verification'
-    description = 'Runs metadata-tool tests.'
-    testClassesDirs = sourceSets.metadataToolTest.output.classesDirs
-    classpath = sourceSets.metadataToolTest.runtimeClasspath
-}
-
-tasks.named('check') {
-    dependsOn 'metadataToolTest'
 }
 
 intellijPlatform {

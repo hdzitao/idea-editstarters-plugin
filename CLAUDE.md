@@ -18,12 +18,11 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 
 ./gradlew runMetadataTool --args="update --data-dir bootVersion"   # 抓取并索引旧版本数据
 ./gradlew runMetadataTool --args="verify --data-dir bootVersion"   # 校验数据
-./gradlew metadataToolTest                                        # metadata-tool 测试
 ```
 
-- 单 Gradle 项目：插件在主源码，metadata-tool 在 `src/metadataTool/java` 的独立 source set（不依赖 IntelliJ，不打包进插件）。
+- 单 Gradle 项目、单一源码树：插件在 `src/main/java`，metadata tool 在同项目的 `...editstarters.metadata` 包；SnakeYAML 用 `compileOnly`，CLI 通过独立的 `metadataToolRuntime` classpath 运行，不打包进插件。
 - 构建需 JDK 25（2026.3 平台 class 版本为 25）；本机已装 IDEA 时可用 `./gradlew -PideLocalPath="C:/Program Files/JetBrains/IntelliJ IDEA 2026.3.1" buildPlugin` 避免下载平台。
-- 纯逻辑单元测试在 `src/test/java`，`./gradlew test` 可运行；PSI/对话框仍需手动 `runIde` 冒烟。
+- 单元测试在 `src/test/java`（插件 + metadata tool），`./gradlew test` 运行；PSI/对话框仍需手动 `runIde` 冒烟。
 - 仓库用 `maven.aliyun.com` 镜像 + mavenCentral + JetBrains 平台仓库（国内网络考虑）。
 - 版本号、IDE 版本等属性集中在根目录 `gradle.properties`（当前 `PROJECT_VERSION=5.0.0-beta`）。
 
@@ -64,11 +63,12 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 
 **维护数据**：用 `metadataTool`（见下）抓取当前版本或从 start.spring.io 历史 `application.yml` 回填旧版本，生成带 sha256 的 map；`.github/workflows/metadata.yml` 每周一定时执行并提交 `bootVersion/`。
 
-### metadataTool（独立 source set）
-- 不依赖 IntelliJ SDK，`Main` 提供 `update` / `backfill` / `verify`。
+### metadataTool（同项目 CLI）
+- 代码在 `...editstarters.metadata` 包，`Main` 提供 `update` / `backfill` / `verify`。
 - `update`：拉取 `start.spring.io/metadata/config`，按当前稳定版本线写一份快照，并把这些 range 都指向同一文件；版本线从 `bootVersions.content` 推导。
 - `backfill --version 3.5`：**只用官方数据**自动定位旧版本快照——`spring-projects/spring-boot` Release API 取 GA 日期，`spring-io/start.spring.io` commits API 找 `application.yml` 候选，从新到旧做覆盖率校验；转换时把 `group-id` 等 kebab 字段归一化。设置 `GITHUB_TOKEN` / `GH_TOKEN` 可提高 GitHub API 限额。
 - `verify`：检查文件存在、JSON 可解析、`dependencies.content` 存在、sha256 匹配、版本区间合法且不重叠。
+- sha256 计算前会把 CRLF 归一化为 LF；`.gitattributes` 也强制 LF，避免 Windows/Linux checkout 差异。
 - 数据目录默认仓库根 `bootVersion/`；CI 只在该目录有 diff 时提交。
 
 **GitHub Actions**（`.github/workflows/metadata.yml`）：
