@@ -4,10 +4,11 @@ plugins {
 }
 
 dependencies {
-    // 工具是插件/runtime 的公共依赖
+    // version 解析是插件和 runtime 共用的
     implementation project(':metadata-tool')
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'org.yaml:snakeyaml:2.2'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
 
     testImplementation group: 'junit', name: 'junit', version: JUNIT_VERSION
 }

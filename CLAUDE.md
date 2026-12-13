@@ -23,19 +23,18 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 ./gradlew :plugin:buildPlugin      # 打插件 zip 包（plugin/build/distributions/）
 ./gradlew :plugin:patchPluginXml   # 写入 sinceBuild/untilBuild 和 changeNotes
 
-./gradlew :metadata-tool:test                                      # metadata 工具测试
+./gradlew :metadata-tool-runtime:test                              # metadata 工具测试
 ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="update --data-dir bootVersion"
 ./gradlew -Pmetadata-only :metadata-tool-runtime:run --args="verify --data-dir bootVersion"
 ```
 
-- Gradle 多项目：父项目只做聚合和 `subprojects` 公共配置，不承载代码；`metadata-tool/` 是插件和 runtime 共用的库（含
-  `version/`、核心 metadata、`metadata.command`）；`plugin/` 是 IDEA 插件（依赖 metadata-tool）；`metadata-tool-runtime/` 是
-  GitHub 工作流入口（也依赖 metadata-tool）。
+- Gradle 多项目：父项目只做聚合和 `subprojects` 公共配置，不承载代码；`metadata-tool/` 只剩 `version/`（插件和 runtime
+  共用的版本解析）；`plugin/` 是 IDEA 插件（依赖 metadata-tool）；`metadata-tool-runtime/` 是 GitHub 工作流入口，抓取、
+  校验和命令都在这里（也依赖 metadata-tool）。
 - CI 用 `-Pmetadata-only` 排除 `plugin`，不会配置/下载 IntelliJ 平台。
 - 构建需 JDK 25（2026.3 平台 class 版本为 25）；本机已装 IDEA 时可用
   `./gradlew -PideLocalPath="C:/Program Files/JetBrains/IntelliJ IDEA 2026.3.1" :plugin:buildPlugin` 避免下载平台。
-- 单元测试：`./gradlew :plugin:test :metadata-tool:test :metadata-tool-runtime:test`；PSI/对话框仍需手动 `:plugin:runIde`
-  冒烟。
+- 单元测试：`./gradlew :plugin:test :metadata-tool-runtime:test`；PSI/对话框仍需手动 `:plugin:runIde` 冒烟。
 - 仓库用 `maven.aliyun.com` 镜像 + mavenCentral + JetBrains 平台仓库（国内网络考虑）。
 - 版本号、IDE 版本等属性集中在根目录 `gradle.properties`（当前 `PROJECT_VERSION=242.5.0.0-beta`）。
 
@@ -67,7 +66,7 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 ### OHub / `bootVersion/` 旧版本机制
 
 start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bootVersion/` 保存数据（`metadata_map.json` +
-`metadata_config_X_Y_0.json`），由 `metadata-tool` 模块生成和校验。
+`metadata_config_X_Y_0.json`），由 `metadata-tool-runtime` 生成和校验。
 
 - **统一配置**：`Settings > Tools > Edit Starters`（`ui/settings/OHubSettingsConfigurable`）集中管理 Spring Initializr URL、缓存开关、一个 OHub 地址和一张 OHub 版本表；点击 Edit Starters 不再弹出 URL 对话框。
 - **OHub 地址**：默认 GitHub 的 `bootVersion` raw 地址；支持 HTTP(S) 或本地绝对目录。
@@ -82,11 +81,11 @@ start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bo
 
 ### metadata 工具（`metadata-tool` + `metadata-tool-runtime`）
 
-- `metadata-tool` 是插件和 runtime 的公共依赖：包含 `version/` 版本解析、`HttpFetcher`、`MetadataMap`、`MetadataStore`、
-  `MetadataVerifier`、`StartSpringIoClient`、`VersionRanges`，以及 `metadata.command` 下的 `UpdateCommand` /
-  `VerifyCommand`。Gson 为 `compileOnly`，不再依赖 commons-lang3 / SnakeYAML。
-- `metadata-tool-runtime` 放 GitHub / CI 相关逻辑：`metadata.runtime.Main`、`metadata.github` 下的 `GitHubApi`、
-  `GitHubApiClient`、`MetadataDiscoverer`、`BackfillCommand`、`YamlConverter`；依赖 metadata-tool、Gson、SnakeYAML。
+- `metadata-tool` 只剩 `version/`：`Version`、`VersionRange`、`Versions`，插件和 runtime 共用的版本解析，无第三方依赖。
+- `metadata-tool-runtime` 放所有抓取、校验、命令和 GitHub / CI 逻辑：`HttpFetcher`、`MetadataMap`、`MetadataStore`、
+  `MetadataVerifier`、`StartSpringIoClient`、`VersionRanges`、`metadata.command` 下的 `UpdateCommand` / `VerifyCommand`、
+  `metadata.runtime.Main`、`metadata.github` 下的 `GitHubApi`、`GitHubApiClient`、`MetadataDiscoverer`、`BackfillCommand`、
+  `YamlConverter`；依赖 metadata-tool、Gson、SnakeYAML。
 - `update`：拉取 `start.spring.io/metadata/config`，按当前稳定版本线写一份快照，并把这些 range 都指向同一文件；版本线从 `bootVersions.content` 推导。
 - `backfill --version 3.5`：**只用官方数据**自动定位旧版本快照——`spring-projects/spring-boot` Release API 取 GA 日期，`spring-io/start.spring.io` commits API 找 `application.yml` 候选，从新到旧做覆盖率校验；转换时把 `group-id` 等 kebab 字段归一化。设置 `GITHUB_TOKEN` / `GH_TOKEN` 可提高 GitHub API 限额。
 - `verify`：检查文件存在、JSON 可解析、`dependencies.content` 存在、sha256 匹配、版本区间合法且不重叠。
