@@ -5,7 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 这是什么
 
 IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化「Edit Starters」功能——勾选增删 starter 依赖，并直接改写
-`pom.xml` / `build.gradle` / `build.gradle.kts`。Java 8 字节码（JDK 11 工具链编译），基于 IDEA 2020.1 到 2026.3 的 API 兼容范围（
+`pom.xml` / `build.gradle` / `build.gradle.kts`。Java 11 字节码（JDK 11 工具链编译），基于 IDEA 2020.1 到 2026.3 的 API
+兼容范围（
 `sinceBuild 201`，`untilBuild` 无上限）。
 
 插件已恢复维护，与 IDEA 原生 edit starters 共存。
@@ -27,7 +28,9 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
   `version/`、核心 metadata、`metadata.command`）；`plugin/` 是 IDEA 插件（依赖 metadata-tool）；`metadata-tool-runtime/` 是
   GitHub 工作流入口（也依赖 metadata-tool）。
 - CI 用 `-Pmetadata-only` 排除 `plugin`，不会配置/下载 IntelliJ 平台。
-- 构建需 JDK 11（编译目标 Java 8；平台 2020.1 的 class 版本为 52）；本机已装对应版本 IDEA 时可用
+- 构建统一用 **JDK 11**（编译目标 Java 11；2020.1 自带 JBR 11）。Gradle 也必须用 JDK 11 启动，根
+  `build.gradle` 会直接拒绝 17/21；原因是 2020.1 的默认 vmoptions 含 JDK 14+ 已移除的 CMS 参数，且
+  `buildSearchableOptions`/单测都需要平台的 JVM 参数。本机已装对应版本的 IDEA 时可用
   `-PideLocalPath=/path/to/idea` 避免下载平台，路径应与 `INTELLIJ_IDEA_VERSION` 一致。
 - 单元测试：`./gradlew :plugin:test :metadata-tool:test :metadata-tool-runtime:test`；PSI/对话框仍需手动 `:plugin:runIde`
   冒烟。

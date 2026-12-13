@@ -1,3 +1,11 @@
+// 构建统一使用 JDK 11：编译工具链、Gradle daemon、2020.1 平台的 JVM 参数都以 11 为准。
+// 用 17/21 跑 Gradle 会触发 2020.1 vmoptions 中已移除的 CMS 参数，直接拒绝。
+if (JavaVersion.current() != JavaVersion.VERSION_11) {
+    throw new GradleException(
+            "This build must run on JDK 11 (current Gradle JVM: ${JavaVersion.current()}). " +
+                    "Set JAVA_HOME or the Gradle JVM in the IDE to a JDK 11 installation.")
+}
+
 // 父项目只做聚合和子项目公共配置，不承载代码，也不被任何子项目依赖。
 subprojects {
     group = PROJECT_GROUP
@@ -13,12 +21,11 @@ subprojects {
             toolchain {
                 languageVersion = JavaLanguageVersion.of(11)
             }
-            sourceCompatibility = JavaVersion.VERSION_1_8
-            targetCompatibility = JavaVersion.VERSION_1_8
+            sourceCompatibility = JavaVersion.toVersion(PROJECT_COMPATIBILITY)
+            targetCompatibility = JavaVersion.toVersion(PROJECT_COMPATIBILITY)
         }
         tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'
-            options.release = PROJECT_COMPATIBILITY.toInteger()
         }
     }
 }

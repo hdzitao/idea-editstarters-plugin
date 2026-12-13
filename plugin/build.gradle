@@ -15,33 +15,17 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     workingDir = rootProject.projectDir
-    // 2020.1 的默认 vmoptions 含 JDK 14+ 已移除的 CMS 参数；单测不需要平台的 JVM 参数
-    doFirst {
-        jvmArgumentProviders.removeAll {
-            it.class.name.endsWith('IntelliJPlatformArgumentProvider')
-        }
-    }
 }
 
-// 1.x 插件在 Windows 的本地 IDE 上只找 jbr/bin/java，实际文件是 java.exe，
-// 找不到就退回构建 JDK；而 2020.1 的 vmoptions 含 JDK 14+ 已移除的 CMS 参数。
+// runIde 使用 IDE 自带的 JBR 启动（仅本地 IDE 路径可用时）
 def jbrJava = providers.gradleProperty('ideLocalPath').map { path ->
     def javaName = System.getProperty('os.name').toLowerCase().contains('win') ? 'java.exe' : 'java'
     new File(path, "jbr/bin/${javaName}")
 }
-['runIde'].each { taskName ->
-    tasks.named(taskName) {
-        if (jbrJava.isPresent() && jbrJava.get().exists()) {
-            executable = jbrJava.get().absolutePath
-        }
+tasks.named('runIde') {
+    if (jbrJava.isPresent() && jbrJava.get().exists()) {
+        executable = jbrJava.get().absolutePath
     }
-}
-
-// buildSearchableOptions 会用 JDK 17 启动 2020.1 的 IDE，默认 vmoptions 含
-// JDK 14+ 已移除的 CMS 参数；插件没有需要写入索引的配置项，直接跳过。
-// （如需生成索引，在 Linux/或旧 JDK 环境中单独执行该任务）
-tasks.named('buildSearchableOptions') {
-    enabled = false
 }
 
 dependencies {
@@ -76,9 +60,7 @@ patchPluginXml {
     if (INTELLIJ_IDEA_UNTIL_BUILD) {
         untilBuild = INTELLIJ_IDEA_UNTIL_BUILD
     }
-    changeNotes = provider {
-        changelog.renderItem(changelog.getLatest(), org.jetbrains.changelog.Changelog.OutputType.HTML)
-    }
+    changeNotes = provider { changelog.getLatest().toHTML() }
 }
 
 publishPlugin {
