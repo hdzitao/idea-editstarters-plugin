@@ -11,16 +11,20 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 ## 常用命令
 
 ```bash
-./gradlew build            # 编译
-./gradlew runIde           # 启动 IDEA 沙箱实例调试插件
-./gradlew buildPlugin      # 打插件 zip 包（build/distributions/）
-./gradlew patchPluginXml   # 按 build.gradle 的 pluginConfiguration 写入 sinceBuild/untilBuild 和 changeNotes
+./gradlew :plugin:build            # 编译插件
+./gradlew :plugin:runIde           # 启动 IDEA 沙箱实例调试插件
+./gradlew :plugin:buildPlugin      # 打插件 zip 包（plugin/build/distributions/）
+./gradlew :plugin:patchPluginXml   # 按 build.gradle 的 pluginConfiguration 写入 sinceBuild/untilBuild 和 changeNotes
+
+./gradlew :metadata-tool:run --args="update --data-dir bootVersion"   # 抓取并索引旧版本数据
+./gradlew :metadata-tool:run --args="verify --data-dir bootVersion"   # 校验数据
 ```
 
-- 构建需 JDK 25（2026.3 平台 class 版本为 25）；本机已装 IDEA 时可用 `./gradlew -PideLocalPath="C:/Program Files/JetBrains/IntelliJ IDEA 2026.3.1" buildPlugin` 避免下载平台。
-- 仓库有纯逻辑单元测试（`src/test/java`），`./gradlew test` 可运行；PSI/对话框仍需手动 `runIde` 冒烟。
+- 仓库是 Gradle 多项目：`plugin/`（IDEA 插件）+ `metadata-tool/`（独立 Java CLI，无 IntelliJ 依赖）。
+- 构建需 JDK 25（2026.3 平台 class 版本为 25）；本机已装 IDEA 时可用 `./gradlew -PideLocalPath="C:/Program Files/JetBrains/IntelliJ IDEA 2026.3.1" :plugin:buildPlugin` 避免下载平台。
+- 纯逻辑单元测试在 `plugin/src/test/java`，`./gradlew :plugin:test` 可运行；PSI/对话框仍需手动 `runIde` 冒烟。
 - 仓库用 `maven.aliyun.com` 镜像 + mavenCentral + JetBrains 平台仓库（国内网络考虑）。
-- 版本号、IDE 版本等属性集中在 `gradle.properties`（当前 `PROJECT_VERSION=5.0.0`）。
+- 版本号、IDE 版本等属性集中在根目录 `gradle.properties`（当前 `PROJECT_VERSION=5.0.0`）。
 
 ## 架构（跨文件才能看懂的部分）
 
@@ -48,11 +52,24 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 - `OHubInitializr` 处理 start.spring.io 已下架的旧 Boot 版本。
 
 ### OHub / `bootVersion/` 旧版本机制
-start.spring.io 升级后不再保留旧版本 metadata，本项目把旧版本 metadata 固化在仓库根目录 `bootVersion/`，通过 **raw URL 远程下发**（不打包进插件）：
-- `bootVersion/metadata_map.json`：Spring Boot 版本区间 → `metadata_config_X_Y_Z.json` 的映射。
-- `ohub/GitHub.java`、`ohub/Gitee.java`：`basePath()` 指向 **master 分支** 的 raw 地址（GitHub raw + Gitee raw，Gitee 供国内）。
+start.spring.io 升级后不再保留旧版本 metadata。仓库根目录的 `bootVersion/` 保存数据（`metadata_map.json` + `metadata_config_X_Y_0.json`），由独立工具 `metadata-tool` 生成和校验。
 
-**新增旧版本支持**：往 `bootVersion/` 加 `metadata_config_*.json`，在 `metadata_map.json` 加版本区间条目，**并 push 到 master 分支**才生效。
+- **数据源可配置**：`Settings > Tools > Edit Starters`（`ui/settings/OHubSettingsConfigurable`）维护一个有序源列表，每项是 `Name + Location + Enabled`。
+  - `Location` 支持 `http(s)://...` 或本地绝对目录（`D:\metadata\bootVersion`、`/home/user/bootVersion`、`file:///...`）。
+  - 默认只预填 GitHub；它是普通配置项，可改名、禁用、删除，全部删光即关闭旧版本支持。
+  - 配置存在应用级 `OHubSettings`（`editstarters.xml`），`initialized` 标记保证「删光后不会自动恢复默认」。
+- **运行期**：`InitializrRequest` 携带启用源列表；URL 对话框下拉框是 `Auto` + 各源。`OHubInitializr` 按顺序尝试，单个源 IOException 会跳过并继续，全部失败才抛聚合异常。
+- **读取**：`OHubRepository` 接口，`DefaultOHubRepository` 按 source 类型分派 HTTP（`JsonHttp`）或本地文件（`Files.readString` + Gson）。
+- **缓存**：键为 `源 id + location`（Auto 用 `auto`），同时保存 `oHubName` 用于 tooltip；改地址后缓存自动失效。
+
+**维护数据**：用 `metadata-tool`（见下）抓取当前版本或从 start.spring.io 历史 `application.yml` 回填旧版本，生成带 sha256 的 map；`.github/workflows/metadata.yml` 每周一定时执行并提交 `bootVersion/`。
+
+### metadata-tool（独立子项目）
+- 不依赖 IntelliJ SDK，`Main` 提供 `update` / `backfill` / `verify`。
+- `update`：拉取 `start.spring.io/metadata/config`，按当前稳定版本线写一份快照，并把这些 range 都指向同一文件；版本线从 `bootVersions.content` 推导。
+- `backfill`：读取 start.spring.io 历史 `application.yml`，把 `initializr.env` / `initializr.dependencies` 转成插件 JSON（`group-id` 等 kebab 字段统一归一化）。
+- `verify`：检查文件存在、JSON 可解析、`dependencies.content` 存在、sha256 匹配、版本区间合法且不重叠。
+- 数据目录默认仓库根 `bootVersion/`；CI 只在该目录有 diff 时提交。
 
 ### 构建系统 / PSI（`buildsystem/`）
 - `BuildSystem.from(dataContext)` 从 **IDEA 项目模型**读已存在依赖（Maven 用 `MavenProject.getDependencies()`，Gradle 用 ExternalSystem 的 `LibraryData`），不是解析文件文本。

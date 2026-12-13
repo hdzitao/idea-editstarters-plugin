@@ -6,6 +6,7 @@ import io.github.hdzitao.editstarters.ohub.metadata.OHubBootVersion;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubMetaData;
 import io.github.hdzitao.editstarters.startspringio.MetadataMapper;
 import io.github.hdzitao.editstarters.startspringio.metadata.MetadataConfig;
+import io.github.hdzitao.editstarters.springboot.SpringBoot;
 import io.github.hdzitao.editstarters.version.Version;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
@@ -48,7 +49,12 @@ public class OHubInitializr implements Initializr {
                     continue;
                 }
 
-                return new InitializrResult(new MetadataMapper(version).map(metadata), source.name(), false, 0L);
+                SpringBoot springBoot = new MetadataMapper(version).map(metadata);
+                if (springBoot.getModules().isEmpty()) {
+                    continue;
+                }
+
+                return new InitializrResult(springBoot, source.name(), false, 0L);
             } catch (IOException | RuntimeException e) {
                 errors.add(source.name() + ": " + StringUtils.defaultIfBlank(e.getMessage(), e.getClass().getSimpleName()));
             }

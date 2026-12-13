@@ -30,6 +30,8 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
      * 缓存bean
      */
     public static class State {
+        private static final int CURRENT_CACHE_VERSION = 2;
+
         @OptionTag(converter = SpringBootConverter.class)
         private SpringBoot springBoot;
         private String url;
@@ -38,6 +40,7 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
         private String oHubName;
         private String version;
         private long updateTime;
+        private int cacheVersion = CURRENT_CACHE_VERSION;
 
         public SpringBoot getSpringBoot() {
             return springBoot;
@@ -94,6 +97,14 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
         public void setUpdateTime(long updateTime) {
             this.updateTime = updateTime;
         }
+
+        public int getCacheVersion() {
+            return cacheVersion;
+        }
+
+        public void setCacheVersion(int cacheVersion) {
+            this.cacheVersion = cacheVersion;
+        }
     }
 
     public static class SpringBootConverter extends JSONConverter<SpringBoot> {
@@ -121,6 +132,7 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
      */
     public @Nullable CachedMetadata get(String url, String version, String selectionKey) {
         if (!enable()
+                || state.cacheVersion != State.CURRENT_CACHE_VERSION
                 || !Objects.equals(url, state.url)
                 || !Objects.equals(version, state.version)
                 || state.springBoot == null) {
@@ -146,6 +158,7 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
             state = new State();
         }
 
+        state.cacheVersion = State.CURRENT_CACHE_VERSION;
         state.url = url;
         state.version = version;
         state.oHubKey = selectionKey;

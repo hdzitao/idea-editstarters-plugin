@@ -46,6 +46,8 @@ dependencies {
 }
 
 intellijPlatform {
+    projectName = rootProject.name
+
     pluginConfiguration {
         ideaVersion {
             sinceBuild = INTELLIJ_IDEA_SINCE_BUILD
