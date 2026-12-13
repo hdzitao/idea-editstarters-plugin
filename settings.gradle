@@ -1,8 +1,1 @@
 rootProject.name = 'idea-editstarters-plugin'
-
-include 'metadata-tool'
-
-// CI 只跑 metadata-tool 时加 -Pmetadata-only，避免配置/下载 IntelliJ 平台
-if (!providers.gradleProperty('metadata-only').isPresent()) {
-    include 'plugin'
-}

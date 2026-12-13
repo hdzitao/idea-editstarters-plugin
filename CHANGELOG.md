@@ -1,5 +1,13 @@
 # Change Log
 
+## 5.0.0-beta
+
+- 可配置旧版本数据源：Settings > Tools > Edit Starters，默认 GitHub 可删除/替换，支持 HTTP(S) 和本地目录
+- 旧版本数据自动发现与定时更新（metadata-tool + GitHub Actions），覆盖 Boot 1.5 - 4.2
+- 详情面板支持 guide/reference 超链接
+- 对话框改用代码布局，不再依赖 GUI Designer
+- 修复 Gradle Kotlin DSL、重复依赖、间接依赖删除提示等问题
+
 ## 5.0.0
 
 - 支持 IDEA 2024.2 - 2026.3（最低版本 242）
