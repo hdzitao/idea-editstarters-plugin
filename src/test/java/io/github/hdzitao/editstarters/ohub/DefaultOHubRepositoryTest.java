@@ -20,7 +20,7 @@ public class DefaultOHubRepositoryTest {
     public final TemporaryFolder folder = new TemporaryFolder();
 
     @Test
-    public void loadsMapAndConfigFromLocalDirectory() throws Exception {
+    public void loadsMapAndConfigFromLocalFiles() throws Exception {
         Path dir = folder.getRoot().toPath();
         Files.writeString(dir.resolve("metadata_map.json"), """
                 {
@@ -46,27 +46,25 @@ public class DefaultOHubRepositoryTest {
                 }
                 """, StandardCharsets.UTF_8);
 
-        OHubSource source = new OHubSource("local", "Local", dir.toString(), true);
         DefaultOHubRepository repository = new DefaultOHubRepository();
-
-        OHubBootVersion map = repository.loadMap(source);
+        OHubBootVersion map = repository.loadMap(dir.resolve("metadata_map.json").toString());
         assertNotNull(map);
         assertNotNull(map.match(Versions.parse("3.1.5")));
 
-        MetadataConfig config = repository.loadConfig(source, "metadata_config_3_1_0.json");
+        MetadataConfig config = repository.loadConfig(dir.resolve("metadata_config_3_1_0.json").toString());
         assertNotNull(config);
         assertTrue(config.getDependencies().getContent().size() > 0);
     }
 
     @Test
     public void loadsFromFileUri() throws Exception {
-        Path dir = folder.getRoot().toPath();
-        Files.writeString(dir.resolve("metadata_map.json"), """
+        Path map = folder.newFile("metadata_map.json").toPath();
+        Files.writeString(map, """
                 {"masterEnable": true, "metaDataList": []}
                 """, StandardCharsets.UTF_8);
 
-        OHubSource source = new OHubSource("local", "Local", dir.toUri().toString(), true);
+        OHubBootVersion result = new DefaultOHubRepository().loadMap(map.toUri().toString());
 
-        assertEquals(0, new DefaultOHubRepository().loadMap(source).getMetaDataList().size());
+        assertEquals(0, result.getMetaDataList().size());
     }
 }

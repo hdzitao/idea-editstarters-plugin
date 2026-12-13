@@ -82,9 +82,8 @@ public abstract class EditStartersButtonAction extends AnAction {
         request.setVersion(version);
         request.setUrl(settings.getUrl());
         request.setEnableCache(enableCache);
-        request.setSupportedOHubs(settings.getEnabledSources());
-        request.setSelectedOHubId(settings.getSelectedOHubId());
-        request.setCustomVersions(settings.getCustomVersions());
+        request.setOhubUrl(settings.getOhubUrl());
+        request.setOhubVersions(settings.getEntries());
 
         // 直接加载，不再弹出 URL 对话框
         InitializrResult result;

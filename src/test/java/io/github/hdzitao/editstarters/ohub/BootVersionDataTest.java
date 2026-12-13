@@ -24,9 +24,8 @@ public class BootVersionDataTest {
     @Test
     public void repositoryDataMapsToStarters() throws Exception {
         Path dataDir = Path.of("bootVersion").toAbsolutePath().normalize();
-        OHubSource source = new OHubSource("local", "Local", dataDir.toString(), true);
         DefaultOHubRepository repository = new DefaultOHubRepository();
-        OHubBootVersion map = repository.loadMap(source);
+        OHubBootVersion map = repository.loadMap(dataDir.resolve("metadata_map.json").toString());
 
         for (Map.Entry<String, String> expected : expectedFiles().entrySet()) {
             String version = expected.getKey();
@@ -35,7 +34,8 @@ public class BootVersionDataTest {
             assertEquals("wrong metadata file for " + version,
                     expected.getValue(), match.getMetadataConfig());
 
-            MetadataConfig config = repository.loadConfig(source, match.getMetadataConfig());
+            MetadataConfig config = repository.loadConfig(
+                    dataDir.resolve(match.getMetadataConfig()).toString());
             SpringBoot springBoot = new MetadataMapper(Versions.parse(version)).map(config);
 
             assertFalse("no modules for " + version, springBoot.getModules().isEmpty());

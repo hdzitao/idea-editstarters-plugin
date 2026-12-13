@@ -1,8 +1,8 @@
 package io.github.hdzitao.editstarters.initializr;
 
 import io.github.hdzitao.editstarters.cache.InitializrCache;
-import io.github.hdzitao.editstarters.ohub.CustomVersion;
-import io.github.hdzitao.editstarters.ohub.OHubSource;
+import io.github.hdzitao.editstarters.ohub.OHubVersionEntry;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.stream.Collectors;
@@ -13,11 +13,6 @@ import java.util.stream.Collectors;
  * @version 5.0.0
  */
 public final class CachedInitializr implements Initializr {
-    /**
-     * Auto 选择的缓存键
-     */
-    private static final String AUTO_KEY = "auto";
-
     private final Initializr delegate;
 
     public CachedInitializr(Initializr delegate) {
@@ -31,14 +26,6 @@ public final class CachedInitializr implements Initializr {
         String version = request.getVersion().getOriginalText();
         String selectionKey = selectionKey(request);
 
-        String customKey = request.getCustomVersions().stream()
-                .filter(CustomVersion::enabled)
-                .map(custom -> custom.id() + "@" + custom.location() + "#" + custom.versionRange())
-                .collect(Collectors.joining("|"));
-        if (!customKey.isEmpty()) {
-            selectionKey = selectionKey + "|custom:" + customKey;
-        }
-
         if (request.isEnableCache()) {
             InitializrCache.CachedMetadata cached = cache.get(url, version, selectionKey);
             if (cached != null) {
@@ -49,16 +36,18 @@ public final class CachedInitializr implements Initializr {
         InitializrResult result = delegate.initialize(request);
         if (result != null && result.getSpringBoot() != null
                 && !result.getSpringBoot().getModules().isEmpty()) {
-            // 通用数据不记录 OHub 键，对任意选择都有效
-            String oHubKey = result.hasOHub() ? selectionKey : null;
-            cache.put(url, version, oHubKey, request.getSelectedOHubId(), result.getOHubName(),
-                    result.getSpringBoot());
+            cache.put(url, version, result.hasOHub() ? selectionKey : null, null,
+                    result.getOHubName(), result.getSpringBoot());
         }
         return result;
     }
 
     private static String selectionKey(InitializrRequest request) {
-        OHubSource selected = request.getSelectedOHub();
-        return selected == null ? AUTO_KEY : selected.selectionKey();
+        String entries = request.getOhubVersions().stream()
+                .filter(OHubVersionEntry::enabled)
+                .map(entry -> entry.id() + "@" + entry.metadata() + "#" + entry.versionRange()
+                        + "#" + entry.official())
+                .collect(Collectors.joining("|"));
+        return "ohub:" + StringUtils.defaultString(request.getOhubUrl()) + "|" + entries;
     }
 }

@@ -12,29 +12,43 @@ import java.nio.file.Paths;
 import java.util.regex.Pattern;
 
 /**
- * 用户自定义的版本映射：名称 + 版本范围 + 一份 metadata JSON（本地文件或 HTTP）。
+ * OHub 统一匹配表中的一条版本映射。
+ * <p>
+ * official=true：metadata 是文件名，运行时拼到 OHub 地址下；
+ * official=false：metadata 是用户提供的完整文件路径或 HTTP(S) 地址。
  *
  * @version 5.0.0
  */
-public record CustomVersion(String id, String name, String versionRange, String location, boolean enabled) {
+public record OHubVersionEntry(String id, String name, String versionRange, String metadata,
+                               boolean official, boolean enabled) {
+    private static final Pattern METADATA_FILE = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*");
     private static final Pattern RANGE = Pattern.compile("^[\\[(].+,\\s*.+[\\])]$");
 
-    public CustomVersion {
+    public OHubVersionEntry {
         id = StringUtils.defaultIfBlank(id, name);
         name = StringUtils.defaultString(name);
         versionRange = StringUtils.trimToEmpty(versionRange);
-        location = StringUtils.trimToEmpty(location);
-    }
-
-    public boolean isRemote() {
-        return location.startsWith("http://") || location.startsWith("https://");
+        metadata = StringUtils.trimToEmpty(metadata);
     }
 
     public boolean matches(Version version) {
         return enabled && Versions.matchRange(versionRange, version);
     }
 
-    public static @Nullable String validate(String name, String range, String location) {
+    /**
+     * 解析实际要读取的 metadata 位置
+     */
+    public String resolveLocation(String ohubUrl) {
+        if (!official) {
+            return metadata;
+        }
+        if (!METADATA_FILE.matcher(metadata).matches()) {
+            throw new IllegalArgumentException("Invalid metadata file: " + metadata);
+        }
+        return stripTrailingSlash(ohubUrl) + "/" + metadata;
+    }
+
+    public static @Nullable String validateUser(String name, String range, String metadata) {
         if (StringUtils.isBlank(name)) {
             return "Name must not be empty.";
         }
@@ -48,7 +62,7 @@ public record CustomVersion(String id, String name, String versionRange, String 
             return "Invalid version range: " + value;
         }
 
-        String target = StringUtils.trimToEmpty(location);
+        String target = StringUtils.trimToEmpty(metadata);
         if (target.isEmpty()) {
             return "Metadata file or URL must not be empty.";
         }
@@ -77,5 +91,35 @@ public record CustomVersion(String id, String name, String versionRange, String 
             return "Invalid file path: " + target;
         }
         return null;
+    }
+
+    public static @Nullable String validateOfficial(String range, String file) {
+        if (StringUtils.isBlank(range)) {
+            return "Empty version range in metadata_map.json";
+        }
+        if (!METADATA_FILE.matcher(StringUtils.trimToEmpty(file)).matches()) {
+            return "Invalid metadata file: " + file;
+        }
+        return null;
+    }
+
+    public static String stripTrailingSlash(String value) {
+        String result = value == null ? "" : value.trim();
+        while (result.length() > 1 && result.endsWith("/")) {
+            result = result.substring(0, result.length() - 1);
+        }
+        return result;
+    }
+
+    public static Path toPath(String location) {
+        if (location.startsWith("file:")) {
+            return Paths.get(URI.create(location)).toAbsolutePath().normalize();
+        }
+        return Paths.get(location).toAbsolutePath().normalize();
+    }
+
+    @Override
+    public String toString() {
+        return name;
     }
 }

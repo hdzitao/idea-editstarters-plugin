@@ -2,8 +2,7 @@ package io.github.hdzitao.editstarters.initializr;
 
 import com.google.gson.Gson;
 import io.github.hdzitao.editstarters.ohub.OHubRepository;
-import io.github.hdzitao.editstarters.ohub.OHubSource;
-import io.github.hdzitao.editstarters.ohub.OHubVersion;
+import io.github.hdzitao.editstarters.ohub.OHubVersionEntry;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubBootVersion;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubMetaData;
 import io.github.hdzitao.editstarters.startspringio.metadata.MetadataConfig;
@@ -14,8 +13,8 @@ import java.io.IOException;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 public class OHubInitializrTest {
@@ -26,12 +25,8 @@ public class OHubInitializrTest {
                   {
                     "name": "Web",
                     "content": [
-                      {
-                        "id": "web",
-                        "name": "Spring Web",
-                        "groupId": "org.springframework.boot",
-                        "artifactId": "spring-boot-starter-web"
-                      }
+                      {"id": "web", "name": "Spring Web", "groupId": "org.springframework.boot",
+                       "artifactId": "spring-boot-starter-web"}
                     ]
                   }
                 ]
@@ -42,137 +37,93 @@ public class OHubInitializrTest {
     private static final MetadataConfig CONFIG = new Gson().fromJson(CONFIG_JSON, MetadataConfig.class);
 
     @Test
-    public void fallsBackToNextSourceWhenFirstFails() throws Exception {
-        OHubSource first = new OHubSource("first", "First", "https://first.example.com", true);
-        OHubSource second = new OHubSource("second", "Second", "https://second.example.com", true);
+    public void usesMatchingCustomEntry() throws Exception {
+        OHubVersionEntry entry = new OHubVersionEntry("id", "My Boot", "[3.0.0,4.0.0)",
+                "https://example.com/metadata.json", false, true);
 
-        OHubRepository repository = new StubRepository() {
-            @Override
-            public OHubBootVersion loadMap(OHubSource source) throws IOException {
-                if (source == first) {
-                    throw new IOException("boom");
-                }
-                return map("3.1.0", "metadata_config_3_1_0.json");
-            }
-        };
+        InitializrResult result = new OHubInitializr(new StubRepository())
+                .initialize(request("https://official/base", entry));
 
-        InitializrResult result = new OHubInitializr(repository).initialize(request(first, second));
-
-        assertEquals("Second", result.getOHubName());
+        assertNotNull(result);
+        assertEquals("My Boot", result.getOHubName());
         assertEquals(1, result.getSpringBoot().getModules().size());
     }
 
     @Test
-    public void throwsAggregatedErrorWhenAllSourcesFail() {
-        OHubSource first = new OHubSource("first", "First", "https://first.example.com", true);
-        OHubSource second = new OHubSource("second", "Second", "https://second.example.com", true);
+    public void officialEntryResolvesAgainstOhubUrl() throws Exception {
+        OHubVersionEntry entry = new OHubVersionEntry("id", "Official", "3.1.0",
+                "metadata_config_3_1_0.json", true, true);
+        StubRepository repository = new StubRepository();
 
-        OHubRepository repository = new StubRepository() {
-            @Override
-            public OHubBootVersion loadMap(OHubSource source) throws IOException {
-                throw new IOException(source.name() + " down");
-            }
-        };
+        InitializrResult result = new OHubInitializr(repository)
+                .initialize(request("https://official/base/", entry));
 
-        InitializrException exception = assertThrows(InitializrException.class,
-                () -> new OHubInitializr(repository).initialize(request(first, second)));
-
-        assertTrue(exception.getMessage().contains("First"));
-        assertTrue(exception.getMessage().contains("Second"));
+        assertNotNull(result);
+        assertEquals("https://official/base/metadata_config_3_1_0.json", repository.lastConfigLocation);
     }
 
     @Test
-    public void returnsNullWhenNoSourceSupportsVersion() throws Exception {
-        OHubSource source = new OHubSource("github", "GitHub", "https://example.com", true);
+    public void fallsBackToMapWhenNoOfficialEntries() throws Exception {
+        OHubVersionEntry nonMatching = new OHubVersionEntry("id", "Old", "[2.0.0,3.0.0)",
+                "https://example.com/old.json", false, true);
+        StubRepository repository = new StubRepository();
 
-        OHubRepository repository = new StubRepository() {
-            @Override
-            public OHubBootVersion loadMap(OHubSource source) {
-                return map("[4.0.0,4.1.0)", "metadata_config_4_0_0.json");
-            }
-        };
+        InitializrResult result = new OHubInitializr(repository)
+                .initialize(request("https://official/base", nonMatching));
 
-        assertNull(new OHubInitializr(repository).initialize(request(source)));
+        assertNotNull(result);
+        assertEquals("OHub", result.getOHubName());
+        assertEquals("https://official/base/metadata_map.json", repository.lastMapLocation);
     }
 
     @Test
-    public void onlyTriesSelectedSource() throws Exception {
-        OHubSource first = new OHubSource("first", "First", "https://first.example.com", true);
-        OHubSource second = new OHubSource("second", "Second", "https://second.example.com", true);
+    public void doesNotLoadMapWhenOfficialEntryMatches() throws Exception {
+        OHubVersionEntry entry = new OHubVersionEntry("id", "Official", "3.1.0",
+                "metadata_config_3_1_0.json", true, true);
+        StubRepository repository = new StubRepository();
 
-        OHubRepository repository = new StubRepository() {
-            @Override
-            public OHubBootVersion loadMap(OHubSource source) {
-                if (source == first) {
-                    throw new AssertionError("should not load first source");
-                }
-                return map("3.1.0", "metadata_config_3_1_0.json");
-            }
-        };
+        new OHubInitializr(repository).initialize(request("https://official/base", entry));
 
-        InitializrRequest request = request(first, second);
-        request.setSelectedOHubId("second");
-
-        InitializrResult result = new OHubInitializr(repository).initialize(request);
-
-        assertEquals("Second", result.getOHubName());
+        assertNull(repository.lastMapLocation);
     }
 
     @Test
-    public void usesSavedVersionsBeforeLoadingMap() throws Exception {
-        OHubSource source = new OHubSource("github", "GitHub", "https://example.com", true,
-                List.of(new OHubVersion("3.1.0", "metadata_config_3_1_0.json", true)), true, 1L);
+    public void returnsNullWhenNothingMatches() throws Exception {
+        OHubVersionEntry entry = new OHubVersionEntry("id", "Old", "[2.0.0,3.0.0)",
+                "https://example.com/old.json", false, true);
 
-        OHubRepository repository = new StubRepository() {
-            @Override
-            public OHubBootVersion loadMap(OHubSource source) {
-                throw new AssertionError("saved versions should avoid loading the map");
-            }
-        };
-
-        InitializrResult result = new OHubInitializr(repository).initialize(request(source));
-
-        assertEquals("GitHub", result.getOHubName());
-        assertEquals(1, result.getSpringBoot().getModules().size());
+        assertNull(new OHubInitializr(new StubRepository()).initialize(request("", entry)));
     }
 
-    @Test
-    public void fallsBackToMapWhenSavedVersionsDoNotMatch() throws Exception {
-        OHubSource source = new OHubSource("github", "GitHub", "https://example.com", true,
-                List.of(new OHubVersion("[4.0.0,5.0.0)", "metadata_config_4_2_0.json", true)), true, 1L);
-
-        InitializrResult result = new OHubInitializr(new StubRepository()).initialize(request(source));
-
-        assertEquals("GitHub", result.getOHubName());
-    }
-
-    private static InitializrRequest request(OHubSource... sources) {
+    private static InitializrRequest request(String ohubUrl, OHubVersionEntry... entries) {
         InitializrRequest request = new InitializrRequest();
         request.setVersion(Versions.parse("3.1.0"));
-        request.setSupportedOHubs(List.of(sources));
+        request.setOhubUrl(ohubUrl);
+        request.setOhubVersions(List.of(entries));
         return request;
     }
 
-    private static OHubBootVersion map(String range, String file) {
-        OHubMetaData metaData = new OHubMetaData();
-        metaData.setVersionRange(range);
-        metaData.setMetadataConfig(file);
-        metaData.setEnable(true);
-
-        OHubBootVersion map = new OHubBootVersion();
-        map.setMasterEnable(true);
-        map.setMetaDataList(List.of(metaData));
-        return map;
-    }
-
     private static class StubRepository implements OHubRepository {
+        String lastMapLocation;
+        String lastConfigLocation;
+
         @Override
-        public OHubBootVersion loadMap(OHubSource source) throws IOException {
-            return map("3.1.0", "metadata_config_3_1_0.json");
+        public OHubBootVersion loadMap(String location) throws IOException {
+            lastMapLocation = location;
+            OHubMetaData entry = new OHubMetaData();
+            entry.setVersionRange("3.1.0");
+            entry.setMetadataConfig("metadata_config_3_1_0.json");
+            entry.setEnable(true);
+
+            OHubBootVersion map = new OHubBootVersion();
+            map.setMasterEnable(true);
+            map.setMetaDataList(List.of(entry));
+            return map;
         }
 
         @Override
-        public MetadataConfig loadConfig(OHubSource source, String fileName) {
+        public MetadataConfig loadConfig(String location) throws IOException {
+            lastConfigLocation = location;
             return CONFIG;
         }
     }

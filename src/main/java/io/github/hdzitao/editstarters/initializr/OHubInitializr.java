@@ -1,8 +1,7 @@
 package io.github.hdzitao.editstarters.initializr;
 
 import io.github.hdzitao.editstarters.ohub.OHubRepository;
-import io.github.hdzitao.editstarters.ohub.OHubSource;
-import io.github.hdzitao.editstarters.ohub.OHubVersion;
+import io.github.hdzitao.editstarters.ohub.OHubVersionEntry;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubBootVersion;
 import io.github.hdzitao.editstarters.ohub.metadata.OHubMetaData;
 import io.github.hdzitao.editstarters.springboot.SpringBoot;
@@ -17,10 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 旧版本初始化。
+ * 旧版本初始化：使用统一的 OHub 版本匹配表。
  * <p>
- * 优先使用设置页 Load 保存的版本映射；没有命中时再拉取源上的 metadata_map.json 分析。
- * 单个源失败不影响下一个源。
+ * 表里可以同时有官方加载的条目和用户自定义条目，按表顺序匹配；
+ * 如果表里还没有官方条目，运行时再拉一次 OHub 地址下的 metadata_map.json 兜底。
  *
  * @version 5.0.0
  */
@@ -34,70 +33,57 @@ public class OHubInitializr implements Initializr {
     @Override
     public @Nullable InitializrResult initialize(InitializrRequest request) throws InitializrException {
         Version version = request.getVersion();
-        List<OHubSource> candidates = request.getOHubCandidates();
-        if (candidates.isEmpty()) {
-            return null;
-        }
+        String ohubUrl = StringUtils.trimToEmpty(request.getOhubUrl());
+        List<OHubVersionEntry> entries = request.getOhubVersions();
 
         List<String> errors = new ArrayList<>();
-        for (OHubSource source : candidates) {
-            String error = null;
+        boolean hasOfficial = entries.stream().anyMatch(OHubVersionEntry::official);
 
-            // 1. 用户保存的版本配置
+        for (OHubVersionEntry entry : entries) {
+            if (!entry.matches(version)) {
+                continue;
+            }
             try {
-                InitializrResult saved = trySavedVersions(source, version);
-                if (saved != null) {
-                    return saved;
+                InitializrResult result = result(
+                        repository.loadConfig(entry.resolveLocation(ohubUrl)), version, entry.name());
+                if (result != null) {
+                    return result;
                 }
             } catch (IOException | RuntimeException e) {
-                error = message(e);
-            }
-
-            // 2. 兜底：拉取并分析 metadata_map.json
-            try {
-                InitializrResult analyzed = tryAnalyzeMap(source, version);
-                if (analyzed != null) {
-                    return analyzed;
-                }
-            } catch (IOException | RuntimeException e) {
-                if (error == null) {
-                    error = message(e);
-                }
-            }
-
-            if (error != null) {
-                errors.add(source.name() + ": " + error);
+                errors.add(entry.name() + ": " + message(e));
             }
         }
 
-        if (!errors.isEmpty() && errors.size() == candidates.size()) {
+        if (!hasOfficial && StringUtils.isNotBlank(ohubUrl)) {
+            try {
+                InitializrResult result = analyzeMap(ohubUrl, version);
+                if (result != null) {
+                    return result;
+                }
+            } catch (IOException | RuntimeException e) {
+                errors.add("OHub: " + message(e));
+            }
+        }
+
+        if (!errors.isEmpty()) {
             throw new InitializrException("Failed to load OHub metadata:\n" + String.join("\n", errors));
         }
         return null;
     }
 
-    private @Nullable InitializrResult trySavedVersions(OHubSource source, Version version) throws IOException {
-        OHubVersion saved = source.match(version);
-        if (saved == null) {
+    private @Nullable InitializrResult analyzeMap(String ohubUrl, Version version) throws IOException {
+        String base = OHubVersionEntry.stripTrailingSlash(ohubUrl);
+        OHubBootVersion map = repository.loadMap(base + "/metadata_map.json");
+        OHubMetaData metadata = map == null ? null : map.match(version);
+        if (metadata == null || OHubVersionEntry.validateOfficial(
+                metadata.getVersionRange(), metadata.getMetadataConfig()) != null) {
             return null;
         }
 
-        MetadataConfig metadata = repository.loadConfig(source, saved.metadataConfig());
-        return result(metadata, version, source);
+        return result(repository.loadConfig(base + "/" + metadata.getMetadataConfig()), version, "OHub");
     }
 
-    private @Nullable InitializrResult tryAnalyzeMap(OHubSource source, Version version) throws IOException {
-        OHubBootVersion oHubBootVersion = repository.loadMap(source);
-        OHubMetaData oHubMetaData = oHubBootVersion == null ? null : oHubBootVersion.match(version);
-        if (oHubMetaData == null || StringUtils.isBlank(oHubMetaData.getMetadataConfig())) {
-            return null;
-        }
-
-        MetadataConfig metadata = repository.loadConfig(source, oHubMetaData.getMetadataConfig());
-        return result(metadata, version, source);
-    }
-
-    private @Nullable InitializrResult result(MetadataConfig metadata, Version version, OHubSource source) {
+    private @Nullable InitializrResult result(MetadataConfig metadata, Version version, String name) {
         if (metadata == null) {
             return null;
         }
@@ -106,7 +92,7 @@ public class OHubInitializr implements Initializr {
         if (springBoot.getModules().isEmpty()) {
             return null;
         }
-        return new InitializrResult(springBoot, source.name(), false, 0L);
+        return new InitializrResult(springBoot, name, false, 0L);
     }
 
     private static String message(Exception e) {
