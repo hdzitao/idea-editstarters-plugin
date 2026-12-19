@@ -1,6 +1,6 @@
 # Change Log
 
-## 201.5.0.0-beta
+## 3.4.0
 
 - 设置页统一配置 Spring Initializr URL、缓存开关、OHub Address 和版本匹配表
 - OHub 表可从地址加载官方版本，也可通过弹窗添加自定义「名称 + 版本范围 + 文件/URL」
@@ -9,17 +9,6 @@
 - 详情面板支持 guide/reference 超链接
 - 对话框改用代码布局，不再依赖 GUI Designer
 - 修复 Gradle Kotlin DSL、重复依赖、间接依赖删除提示等问题
-
-## 5.0.0
-
-- 支持 IDEA 2024.2 - 2026.3（最低版本 242）
-- 升级构建工具链：IntelliJ Platform Gradle Plugin 2.20.1、Gradle 9.9.4、JDK 25
-- 恢复插件维护，取消弃用标记
-
-## 4.0.0
-
-- 新版本重构UI流程
-- 随着jdk版本升高，删除lombok
 
 ## 3.3.0
 

@@ -12,12 +12,10 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
 
 ## 版本与分支
 
-- 版本号规则：`起始兼容版本.大版本.小版本.补丁`，预发布加 `-beta`；第一位等于 `INTELLIJ_IDEA_SINCE_BUILD`。
-- **git 分支名 = 版本号去掉 `-beta`**（分支代表线路起点，后续补丁仍在该分支上发布，用 tag 标记具体版本）。
-- **`201.5.0.0` 分支**：支持 **201–241**，版本从 `201.5.0.0-beta` 起，只修 bug，`until-build=241.*`。
+- 版本号规则：`主版本.次版本.补丁`（如 `3.4.0`），预发布加 `-beta`。
+- **`3.x` 分支**（当前）：支持 **201–241**，`until-build=241.*`，只修 bug。
 - **`242.5.0.0` 分支**：支持 **242+**，版本从 `242.5.0.0-beta` 起，新功能都在这里，`until-build` 留空。
-- 同一线内功能/修复递增后三位（如 `201.5.0.1`、`201.5.1.0`）；第一位只在最低 IDE 版本变化时改。
-- `master` 保留为 `242.5.0.0` 的集成分支；`5.0.0`、`3.x` 等为历史分支。
+- `master` 保留为 `242.5.0.0` 的集成分支；`5.0.0` 等为历史分支。
 
 ## 常用命令
 
@@ -36,7 +34,7 @@ IntelliJ IDEA 插件（EditStarters），给 Spring Boot 项目提供图形化�
   `-PideLocalPath=/path/to/idea` 避免下载平台，路径应与 `INTELLIJ_IDEA_VERSION` 一致。
 - 单元测试：`./gradlew :plugin:test`；PSI/对话框仍需手动 `:plugin:runIde` 冒烟。
 - 仓库用 `maven.aliyun.com` 镜像 + mavenCentral + JetBrains 平台仓库（国内网络考虑）。
-- 版本号、IDE 版本等属性集中在根目录 `gradle.properties`（当前 `PROJECT_VERSION=201.5.0.0-beta`）。
+- 版本号、IDE 版本等属性集中在根目录 `gradle.properties`（当前 `PROJECT_VERSION=3.4.0`）。
 
 ## 架构（跨文件才能看懂的部分）
 
@@ -98,7 +96,7 @@ start.spring.io 升级后不再保留旧版本 metadata。数据由 `master` 分
 
 ## 备注 / 易踩坑
 
-- 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 201.5.0.0-beta）。
+- 代码注释是中文；类上 `@version 3.2.0` 是包重命名残留，**不等于当前版本**（实际 3.4.0）。
 - 发版：改 `gradle.properties` 的 `PROJECT_VERSION`，`patchPluginXml` 会写入 sinceBuild/untilBuild，并从 `CHANGELOG.md` 生成
   changeNotes。
 - 拉取 metadata 是**同步**网络调用，连接超时 5s、读取超时 15s；改动时注意不要在 EDT 上长时间阻塞。
