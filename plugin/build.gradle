@@ -68,6 +68,8 @@ patchPluginXml {
 publishPlugin {
     // 预发布版本发到 beta，正式版本发到默认（stable）渠道
     channels = [PROJECT_VERSION.contains('-') ? 'beta' : 'default']
+    // 1.17.x 不会自动读取 PUBLISH_TOKEN 环境变量
+    token.set(providers.environmentVariable('PUBLISH_TOKEN'))
 }
 
 tasks.named('runPluginVerifier') {
