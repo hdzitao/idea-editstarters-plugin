@@ -42,4 +42,21 @@ public class OHubVersionEntryTest {
         assertNull(OHubVersionEntry.validateUser("Name", "[3.5.0,3.6.0)",
                 "https://example.com/metadata.json"));
     }
+
+    @Test
+    public void rejectsReversedVersionRange() {
+        assertNotNull(OHubVersionEntry.validateNameAndRange("Name", "[3.6.0,3.5.0)"));
+        assertNotNull(OHubVersionEntry.validateNameAndRange("Name", "[3.5.0,3.5.0)"));
+    }
+
+    @Test
+    public void equalEntriesHaveValueSemantics() {
+        OHubVersionEntry first = new OHubVersionEntry("id", "Custom", "[3.5.0,3.6.0)",
+                "https://example.com/metadata.json", false, true);
+        OHubVersionEntry second = new OHubVersionEntry("id", "Custom", "[3.5.0,3.6.0)",
+                "https://example.com/metadata.json", false, true);
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+    }
 }

@@ -1,6 +1,7 @@
 package io.github.hdzitao.editstarters.ohub;
 
 import io.github.hdzitao.editstarters.version.Version;
+import io.github.hdzitao.editstarters.version.VersionRange;
 import io.github.hdzitao.editstarters.version.Versions;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
@@ -9,6 +10,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -126,25 +128,35 @@ public final class OHubVersionEntry {
         if (!RANGE.matcher(value).matches()) {
             return "Version range must look like [3.5.0,3.6.0)";
         }
-        try {
-            Versions.parseRange(value);
-        } catch (RuntimeException e) {
-            return "Invalid version range: " + value;
-        }
-        return null;
+        return validateVersionRange(value);
     }
 
     public static @Nullable String validateOfficial(String range, String file) {
         if (StringUtils.isBlank(range)) {
             return "Empty version range in metadata_map.json";
         }
-        try {
-            Versions.parseRange(range);
-        } catch (RuntimeException e) {
-            return "Invalid version range: " + range;
+        String rangeError = validateVersionRange(StringUtils.trimToEmpty(range));
+        if (rangeError != null) {
+            return rangeError;
         }
         if (!METADATA_FILE.matcher(StringUtils.trimToEmpty(file)).matches()) {
             return "Invalid metadata file: " + file;
+        }
+        return null;
+    }
+
+    private static @Nullable String validateVersionRange(String value) {
+        try {
+            VersionRange parsed = Versions.parseRange(value);
+            if (parsed.getLowerVersion() != null && parsed.getHigherVersion() != null) {
+                int comparison = parsed.getLowerVersion().compareTo(parsed.getHigherVersion());
+                if (comparison > 0 || (comparison == 0
+                        && (!parsed.isLowerInclusive() || !parsed.isHigherInclusive()))) {
+                    return "Version range must not be empty: " + value;
+                }
+            }
+        } catch (RuntimeException e) {
+            return "Invalid version range: " + value;
         }
         return null;
     }
@@ -162,6 +174,28 @@ public final class OHubVersionEntry {
             return Paths.get(URI.create(location)).toAbsolutePath().normalize();
         }
         return Paths.get(location).toAbsolutePath().normalize();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof OHubVersionEntry)) {
+            return false;
+        }
+        OHubVersionEntry that = (OHubVersionEntry) o;
+        return official == that.official
+                && enabled == that.enabled
+                && Objects.equals(id, that.id)
+                && Objects.equals(name, that.name)
+                && Objects.equals(versionRange, that.versionRange)
+                && Objects.equals(metadata, that.metadata);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, versionRange, metadata, official, enabled);
     }
 
     @Override

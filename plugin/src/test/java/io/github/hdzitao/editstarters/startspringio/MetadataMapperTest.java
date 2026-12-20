@@ -89,12 +89,45 @@ public class MetadataMapperTest {
                 + "  \"dependencies\": {\n"
                 + "    \"content\": [\n"
                 + "      {\"name\": \"Empty\", \"content\": []},\n"
-                + "      {\"name\": \"NoCoordinates\", \"content\": [{\"id\": \"x\", \"name\": \"X\"}]}\n"
+                + "      {\"name\": \"NoCoordinates\", \"content\": [{\"name\": \"X\"}]}\n"
                 + "    ]\n"
                 + "  }\n"
                 + "}", MetadataConfig.class);
 
         SpringBoot springBoot = new MetadataMapper(Versions.parse("3.1.0")).map(config);
+
+        assertEquals(0, springBoot.getModules().size());
+    }
+
+    @Test
+    public void mapsImplicitSpringBootStarterCoordinates() {
+        MetadataConfig config = new Gson().fromJson("{\n"
+                + "  \"dependencies\": {\n"
+                + "    \"content\": [\n"
+                + "      {\"name\": \"Web\", \"content\": [{\"id\": \"web\", \"name\": \"Spring Web\"}]}\n"
+                + "    ]\n"
+                + "  }\n"
+                + "}", MetadataConfig.class);
+
+        SpringBoot springBoot = new MetadataMapper(Versions.parse("3.4.0")).map(config);
+        Starter web = springBoot.getModules().get(0).getValues().get(0);
+
+        assertEquals("org.springframework.boot", web.getGroupId());
+        assertEquals("spring-boot-starter-web", web.getArtifactId());
+    }
+
+    @Test
+    public void dropsDependenciesWithPartialCoordinates() {
+        MetadataConfig config = new Gson().fromJson("{\n"
+                + "  \"dependencies\": {\n"
+                + "    \"content\": [\n"
+                + "      {\"name\": \"Broken\", \"content\": [{\"id\": \"broken\", \"name\": \"Broken\",\n"
+                + "       \"groupId\": \"org.springframework.boot\"}]}\n"
+                + "    ]\n"
+                + "  }\n"
+                + "}", MetadataConfig.class);
+
+        SpringBoot springBoot = new MetadataMapper(Versions.parse("3.4.0")).map(config);
 
         assertEquals(0, springBoot.getModules().size());
     }
@@ -120,8 +153,7 @@ public class MetadataMapperTest {
                 + "              },\n"
                 + "              {\n"
                 + "                \"rel\": \"reference\",\n"
-                + "                \"href\": \"https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html\",\n"
-                + "                \"templated\": true\n"
+                + "                \"href\": \"https://docs.spring.io/spring-boot/{bootVersion}/reference/web/servlet.html\"\n"
                 + "              }\n"
                 + "            ]\n"
                 + "          }\n"
@@ -139,5 +171,46 @@ public class MetadataMapperTest {
         assertEquals("Building a RESTful Web Service", web.getLinks().get(0).getDescription());
         assertEquals("https://docs.spring.io/spring-boot/3.1.0/reference/web/servlet.html",
                 web.getLinks().get(1).getHref());
+    }
+
+    @Test
+    public void mapsAdditionalBomsReferencedBySelectedBom() {
+        MetadataConfig config = new Gson().fromJson("{\n"
+                + "  \"configuration\": {\n"
+                + "    \"env\": {\n"
+                + "      \"boms\": {\n"
+                + "        \"composite\": {\n"
+                + "          \"groupId\": \"com.example\",\n"
+                + "          \"artifactId\": \"composite-bom\",\n"
+                + "          \"additionalBoms\": [\"base\"],\n"
+                + "          \"mappings\": [{\"compatibilityRange\": \"3.0.0\", \"version\": \"1.0.0\"}]\n"
+                + "        },\n"
+                + "        \"base\": {\n"
+                + "          \"groupId\": \"com.example\",\n"
+                + "          \"artifactId\": \"base-bom\",\n"
+                + "          \"version\": \"2.0.0\"\n"
+                + "        }\n"
+                + "      }\n"
+                + "    }\n"
+                + "  },\n"
+                + "  \"dependencies\": {\n"
+                + "    \"content\": [\n"
+                + "      {\"name\": \"Web\", \"content\": [{\n"
+                + "        \"id\": \"web\", \"name\": \"Spring Web\",\n"
+                + "        \"groupId\": \"org.springframework.boot\",\n"
+                + "        \"artifactId\": \"spring-boot-starter-web\", \"bom\": \"composite\"\n"
+                + "      }]}\n"
+                + "    ]\n"
+                + "  }\n"
+                + "}", MetadataConfig.class);
+
+        SpringBoot springBoot = new MetadataMapper(Versions.parse("3.4.0")).map(config);
+        Starter web = springBoot.getModules().get(0).getValues().get(0);
+
+        assertEquals(2, web.getBoms().size());
+        assertEquals("com.example:composite-bom", web.getBoms().get(0).point());
+        assertEquals("1.0.0", web.getBoms().get(0).getVersion());
+        assertEquals("com.example:base-bom", web.getBoms().get(1).point());
+        assertEquals("2.0.0", web.getBoms().get(1).getVersion());
     }
 }

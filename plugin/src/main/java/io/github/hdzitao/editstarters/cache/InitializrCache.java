@@ -30,7 +30,7 @@ public class InitializrCache implements PersistentStateComponent<InitializrCache
      * 缓存bean
      */
     public static class State {
-        private static final int CURRENT_CACHE_VERSION = 2;
+        private static final int CURRENT_CACHE_VERSION = 3;
 
         @OptionTag(converter = SpringBootConverter.class)
         private SpringBoot springBoot;

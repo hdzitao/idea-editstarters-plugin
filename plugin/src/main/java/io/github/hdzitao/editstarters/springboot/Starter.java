@@ -24,7 +24,7 @@ public final class Starter extends Dependency {
 
     private final List<Repository> repositories = new ArrayList<>();
     private final List<Link> links = new ArrayList<>();
-    private Bom bom;
+    private final List<Bom> boms = new ArrayList<>();
 
     public String getId() {
         return id;
@@ -73,11 +73,22 @@ public final class Starter extends Dependency {
     }
 
     public Bom getBom() {
-        return bom;
+        return boms.isEmpty() ? null : boms.get(0);
     }
 
     public void setBom(Bom bom) {
-        this.bom = bom;
+        boms.clear();
+        addBom(bom);
+    }
+
+    public List<Bom> getBoms() {
+        return boms;
+    }
+
+    public void addBom(Bom bom) {
+        if (bom != null && !Points.contains(boms, bom)) {
+            boms.add(bom);
+        }
     }
 
     public void addRepository(String id, Repository repository) {

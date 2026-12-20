@@ -85,7 +85,7 @@ public abstract class ProjectFile<Psi extends PsiElement> {
             if (existingPoints.add(starter.point())) {
                 toCreate.add(starter);
             }
-            Points.addUniq(boms, starter.getBom());
+            Points.addAllUniq(boms, starter.getBoms());
             Points.addAllUniq(repositories, starter.getRepositories());
         }
 
