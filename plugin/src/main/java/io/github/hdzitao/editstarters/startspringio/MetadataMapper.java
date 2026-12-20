@@ -12,8 +12,9 @@ import io.github.hdzitao.editstarters.version.Versions;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 /**
  * metadata DTO -> SpringBoot
@@ -80,12 +81,8 @@ public final class MetadataMapper {
         starter.setVersion(content.getVersion());
         starter.setScope(content.getScope());
 
-        Map<String, MetaDataBom> boms = env == null ? null : env.getBoms();
-        MetaDataBom bom = boms == null ? null : boms.get(content.getBom());
-        if (bom != null) {
-            MetaDataBom resolvedBom = resolveBom(bom);
-            starter.setBom(new Bom(resolvedBom.getGroupId(), resolvedBom.getArtifactId(), resolvedBom.getVersion()));
-            addRepositories(starter, resolvedBom.getRepositories(), env);
+        if (env != null && env.getBoms() != null) {
+            addBom(starter, content.getBom(), env, new HashSet<>());
         }
 
         addRepository(starter, content.getRepository(), env);
@@ -96,27 +93,32 @@ public final class MetadataMapper {
     private MetadataDependency resolveDependency(MetadataDependency source) {
         MetadataDependency resolved = copyDependency(source);
         MetadataDependency mapping = firstDependencyMapping(source.getMappings());
-        if (mapping == null) {
-            return resolved;
+        if (mapping != null) {
+            if (StringUtils.isNotBlank(mapping.getGroupId())) {
+                resolved.setGroupId(mapping.getGroupId());
+            }
+            if (StringUtils.isNotBlank(mapping.getArtifactId())) {
+                resolved.setArtifactId(mapping.getArtifactId());
+            }
+            if (StringUtils.isNotBlank(mapping.getVersion())) {
+                resolved.setVersion(mapping.getVersion());
+            }
+            if (StringUtils.isNotBlank(mapping.getBom())) {
+                resolved.setBom(mapping.getBom());
+            }
+            if (StringUtils.isNotBlank(mapping.getRepository())) {
+                resolved.setRepository(mapping.getRepository());
+            }
+            if (mapping.getLinks() != null && !mapping.getLinks().isEmpty()) {
+                resolved.setLinks(mapping.getLinks());
+            }
         }
 
-        if (StringUtils.isNotBlank(mapping.getGroupId())) {
-            resolved.setGroupId(mapping.getGroupId());
-        }
-        if (StringUtils.isNotBlank(mapping.getArtifactId())) {
-            resolved.setArtifactId(mapping.getArtifactId());
-        }
-        if (StringUtils.isNotBlank(mapping.getVersion())) {
-            resolved.setVersion(mapping.getVersion());
-        }
-        if (StringUtils.isNotBlank(mapping.getBom())) {
-            resolved.setBom(mapping.getBom());
-        }
-        if (StringUtils.isNotBlank(mapping.getRepository())) {
-            resolved.setRepository(mapping.getRepository());
-        }
-        if (mapping.getLinks() != null && !mapping.getLinks().isEmpty()) {
-            resolved.setLinks(mapping.getLinks());
+        if (StringUtils.isBlank(resolved.getGroupId())
+                && StringUtils.isBlank(resolved.getArtifactId())
+                && StringUtils.isNotBlank(resolved.getId())) {
+            resolved.setGroupId("org.springframework.boot");
+            resolved.setArtifactId("spring-boot-starter-" + resolved.getId());
         }
         return resolved;
     }
@@ -155,6 +157,7 @@ public final class MetadataMapper {
         resolved.setArtifactId(source.getArtifactId());
         resolved.setVersion(source.getVersion());
         resolved.setRepositories(source.getRepositories());
+        resolved.setAdditionalBoms(source.getAdditionalBoms());
 
         MetaDataBom mapping = firstBomMapping(source.getMappings());
         if (mapping == null) {
@@ -173,6 +176,9 @@ public final class MetadataMapper {
         if (mapping.getRepositories() != null && !mapping.getRepositories().isEmpty()) {
             resolved.setRepositories(mapping.getRepositories());
         }
+        if (mapping.getAdditionalBoms() != null && !mapping.getAdditionalBoms().isEmpty()) {
+            resolved.setAdditionalBoms(mapping.getAdditionalBoms());
+        }
         return resolved;
     }
 
@@ -186,6 +192,30 @@ public final class MetadataMapper {
             }
         }
         return null;
+    }
+
+    private void addBom(Starter starter, String bomId, Env env, Set<String> visited) {
+        if (StringUtils.isBlank(bomId) || !visited.add(bomId)) {
+            return;
+        }
+
+        MetaDataBom source = env.getBoms().get(bomId);
+        if (source == null) {
+            return;
+        }
+
+        MetaDataBom resolvedBom = resolveBom(source);
+        if (StringUtils.isNoneBlank(resolvedBom.getGroupId(), resolvedBom.getArtifactId())) {
+            starter.addBom(new Bom(resolvedBom.getGroupId(), resolvedBom.getArtifactId(),
+                    resolvedBom.getVersion()));
+            addRepositories(starter, resolvedBom.getRepositories(), env);
+        }
+
+        if (resolvedBom.getAdditionalBoms() != null) {
+            for (String additionalBom : resolvedBom.getAdditionalBoms()) {
+                addBom(starter, additionalBom, env, visited);
+            }
+        }
     }
 
     private void addRepositories(Starter starter, List<String> repositoryIds, Env env) {
@@ -225,15 +255,13 @@ public final class MetadataMapper {
                 continue;
             }
 
-            String href = source.isTemplated()
-                    ? source.getHref().replace("{bootVersion}", bootVersion)
-                    : source.getHref();
+            String href = source.getHref().replace("{bootVersion}", bootVersion);
             starter.addLink(new Link(source.getRel(), href, source.getTitle(), source.getDescription()));
         }
     }
 
     private boolean isValid(Starter starter) {
-        if (StringUtils.isBlank(starter.getGroupId())) {
+        if (StringUtils.isBlank(starter.getGroupId()) || StringUtils.isBlank(starter.getArtifactId())) {
             return false;
         }
         return StringUtils.isBlank(starter.getVersionRange())

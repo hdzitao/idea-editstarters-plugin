@@ -13,6 +13,7 @@ public class MetaDataBom {
     private String version;
 
     private List<String> repositories;
+    private List<String> additionalBoms;
     private List<MetaDataBom> mappings;
     // mapping 字段
     private String compatibilityRange;
@@ -47,6 +48,14 @@ public class MetaDataBom {
 
     public void setRepositories(List<String> repositories) {
         this.repositories = repositories;
+    }
+
+    public List<String> getAdditionalBoms() {
+        return additionalBoms;
+    }
+
+    public void setAdditionalBoms(List<String> additionalBoms) {
+        this.additionalBoms = additionalBoms;
     }
 
     public List<MetaDataBom> getMappings() {

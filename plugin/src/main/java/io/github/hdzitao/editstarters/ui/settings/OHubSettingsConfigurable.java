@@ -27,11 +27,12 @@ import org.jetbrains.annotations.Nullable;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import java.awt.*;
+import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
 
 /**
@@ -41,6 +42,7 @@ import java.util.List;
  */
 public class OHubSettingsConfigurable implements SearchableConfigurable {
     private final OHubEntryTableModel entryModel = new OHubEntryTableModel();
+    private final Set<Path> pendingDeletedFiles = new LinkedHashSet<>();
 
     private JPanel panel;
     private JTextField urlField;
@@ -243,22 +245,57 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
 
         OHubVersionEntry entry = entryModel.getEntry(row);
         entryModel.removeEntry(row);
-        deleteUploadedFile(entry);
+        Path managedFile = managedCustomFile(PathManager.getConfigDir(), entry);
+        if (managedFile != null) {
+            pendingDeletedFiles.add(managedFile);
+        }
     }
 
-    private void deleteUploadedFile(OHubVersionEntry entry) {
-        if (entry.official()) {
-            return;
+    static @Nullable Path managedCustomFile(Path configDir, OHubVersionEntry entry) {
+        if (configDir == null || entry == null || entry.official() || StringUtils.isBlank(entry.metadata())) {
+            return null;
         }
         try {
-            Path base = PathManager.getConfigDir().resolve("editstarters/custom")
-                    .toAbsolutePath().normalize();
-            Path file = Path.of(entry.metadata()).toAbsolutePath().normalize();
-            if (file.startsWith(base)) {
-                Files.deleteIfExists(file);
+            Path base = configDir.resolve("editstarters/custom").toAbsolutePath().normalize();
+            Path file = OHubVersionEntry.toPath(entry.metadata());
+            return file.startsWith(base) ? file : null;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    static void deleteUnreferencedFiles(Path configDir, Collection<Path> pendingFiles,
+                                        Collection<OHubVersionEntry> finalEntries) {
+        if (configDir == null || pendingFiles == null || pendingFiles.isEmpty()) {
+            return;
+        }
+
+        Set<Path> referenced = new HashSet<>();
+        if (finalEntries != null) {
+            for (OHubVersionEntry entry : finalEntries) {
+                Path managedFile = managedCustomFile(configDir, entry);
+                if (managedFile != null) {
+                    referenced.add(managedFile);
+                }
             }
-        } catch (Exception ignored) {
-            // 清理失败不影响配置
+        }
+
+        Path base = configDir.resolve("editstarters/custom").toAbsolutePath().normalize();
+        for (Path pendingFile : pendingFiles) {
+            if (pendingFile == null) {
+                continue;
+            }
+            Path file = pendingFile.toAbsolutePath().normalize();
+            if (!file.startsWith(base) || referenced.contains(file)) {
+                continue;
+            }
+            try {
+                if (Files.isRegularFile(file)) {
+                    Files.deleteIfExists(file);
+                }
+            } catch (IOException ignored) {
+                // Cleanup failure must not block saving settings.
+            }
         }
     }
 
@@ -337,10 +374,13 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         settings.setEnableCache(cachedBox.isSelected());
         settings.setOhubUrl(ohubUrl);
         settings.setEntries(entries);
+        deleteUnreferencedFiles(PathManager.getConfigDir(), pendingDeletedFiles, entries);
+        pendingDeletedFiles.clear();
     }
 
     @Override
     public void reset() {
+        pendingDeletedFiles.clear();
         OHubSettings settings = OHubSettings.getInstance();
         urlField.setText(settings.getUrl());
         cachedBox.setSelected(settings.isEnableCache());
@@ -359,6 +399,7 @@ public class OHubSettingsConfigurable implements SearchableConfigurable {
         ohubUrlField = null;
         entryTable = null;
         statusLabel = null;
+        pendingDeletedFiles.clear();
     }
 
     private static @Nullable String validateUrl(String raw) {
