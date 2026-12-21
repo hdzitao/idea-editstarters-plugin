@@ -72,19 +72,19 @@
       "versionRange": "[4.2.0,4.3.0)",
       "metadataConfig": "metadata_config_4_2_0.json",
       "enable": true,
-      "sha256": "6c7c0aca403c15fdb840a50b9ced4cd33b8612bcf6c0bfc6f62d37c94db6331a"
+      "sha256": "528c2eb8e919d49898c957834ae2a2f2b8896cda3ba34e92047e7a6f7f0291d0"
     },
     {
       "versionRange": "[4.1.0,4.2.0)",
       "metadataConfig": "metadata_config_4_2_0.json",
       "enable": true,
-      "sha256": "6c7c0aca403c15fdb840a50b9ced4cd33b8612bcf6c0bfc6f62d37c94db6331a"
+      "sha256": "528c2eb8e919d49898c957834ae2a2f2b8896cda3ba34e92047e7a6f7f0291d0"
     },
     {
       "versionRange": "[4.0.0,4.1.0)",
       "metadataConfig": "metadata_config_4_2_0.json",
       "enable": true,
-      "sha256": "6c7c0aca403c15fdb840a50b9ced4cd33b8612bcf6c0bfc6f62d37c94db6331a"
+      "sha256": "528c2eb8e919d49898c957834ae2a2f2b8896cda3ba34e92047e7a6f7f0291d0"
     }
   ]
 }
